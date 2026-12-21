@@ -1,3 +1,4 @@
+import { runningMetrics, walkingMetrics } from "./metrics.ts";
 import type { Activity } from "./types";
 import { serializeActivityRequest } from "./rawPayload.ts";
 
@@ -15,17 +16,28 @@ export function exportActivityJson(activity: Activity): string {
     activitySubtype,
   } = activity;
   const running = activity.running
-    ? Object.fromEntries(
-        Object.entries(activity.running).filter(
-          ([key]) => key !== "activityId",
+    ? {
+        ...Object.fromEntries(
+          runningMetrics.map(([key]) => [key, activity.running![key]]),
         ),
-      )
+        laps: activity.running.laps?.map(
+          ({
+            lapNumber,
+            distanceKm,
+            durationSeconds,
+            averagePaceSecondsPerKm,
+          }) => ({
+            lapNumber,
+            distanceKm,
+            durationSeconds,
+            averagePaceSecondsPerKm,
+          }),
+        ),
+      }
     : null;
   const walking = activity.walking
     ? Object.fromEntries(
-        Object.entries(activity.walking).filter(
-          ([key]) => key !== "activityId",
-        ),
+        walkingMetrics.map(([key]) => [key, activity.walking![key]]),
       )
     : type === "Walking"
       ? {}

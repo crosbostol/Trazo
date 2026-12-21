@@ -3,7 +3,7 @@ import { exportActivityJson } from '../frontend/src/exportActivity.ts'
 import { field, formatActivityJson, updateSubjective, validateActivityJson } from '../frontend/src/importActivity.ts'
 
 export async function checkImport(request, today) {
-  const source = `{"date":"${today}","type":"Running","durationSeconds":1800,"mood":null,"energy":null,"rpe":null,"subjectiveNotes":null,"notes":null,"running":{"distanceKm":5,"averagePaceSecondsPerKm":360,"averageHeartRate":null},"rawPayload":{"id":9007199254740993,"big":1e400,"small":1.234567890123456789,"quoted":"{\\\"mood\\\":2}","nested":[{},[],null,true,false],"mood":1}}`
+  const source = `{"date":"${today}","type":"Running","durationSeconds":1800,"mood":null,"energy":null,"rpe":null,"subjectiveNotes":null,"notes":null,"running":{"distanceKm":5,"averagePaceSecondsPerKm":360,"averageHeartRate":null,"laps":[{"lapNumber":1,"durationSeconds":360,"distanceKm":1}]},"rawPayload":{"id":9007199254740993,"big":1e400,"small":1.234567890123456789,"quoted":"{\\\"mood\\\":2}","nested":[{},[],null,true,false],"mood":1}}`
   const formatted = formatActivityJson(source)
   assert.equal(formatted.replace(/\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/g, ''), source)
   assert.match(formatted, /9007199254740993/)
@@ -39,6 +39,8 @@ export async function checkImport(request, today) {
   const exported = exportActivityJson(read)
   assert.equal(JSON.parse(exported).id, undefined)
   assert.equal(JSON.parse(exported).running.activityId, undefined)
+  assert.equal(JSON.parse(exported).running.laps[0].activityId, undefined)
+  assert.equal(JSON.parse(exported).running.laps[0].durationSeconds, 360)
   assert.match(exported, /9007199254740993/)
   assert.match(exported, /1e400/)
   assert.match(exported, /1\.234567890123456789/)
