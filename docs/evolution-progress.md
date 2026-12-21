@@ -1,0 +1,96 @@
+# Evolución de Trazo · Seguimiento por fases
+
+Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
+
+**Última fase completada:** 0. **Siguiente:** 1, razonamiento **Alto**. Esperar autorización del usuario antes de empezar. El usuario selecciona manualmente el nivel en la interfaz.
+
+| Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
+|---|---|---|---|---|
+| 0 | Preparación y documentación del plan | Medio | Completada | Plan aprobado |
+| 1 | Errores detallados de importación | Alto | Pendiente de autorización | 0 |
+| 2 | Documentación pública para IA | Medio | Pendiente | 1 |
+| 3 | Paletas de colores y fondos animados | Alto | Pendiente | 2 en la secuencia acordada |
+| 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3 en la secuencia acordada |
+| 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
+| 6 | Integración, regresiones y optimización | Alto | Pendiente | 1 a 5 |
+| 7 | Revisión económica y despliegue | Alto | Pendiente | 6 y permisos independientes |
+
+La numeración de esta tabla sustituye la del desglose inicial. La fase 1 reúne backend y móvil para comprobar el flujo completo. La 3 reúne tokens y animaciones. La 4 incluye persistencia y API para que la 5 reciba un contrato probado. Se conserva el orden técnico original. La revisión económica es transversal y se consolida en la fase 7.
+
+## Protocolo de trabajo
+
+1. Confirmar la fase autorizada, revisar `git status --short --branch`, el historial y el último registro. Respetar el trabajo preexistente, incluido `.vite/` sin seguimiento al comenzar la fase 0. No repetir la planificación general.
+2. Ejecutar solo esa fase. Actualizar esta hoja al alcanzar hitos o antes de una interrupción con trabajo realizado, pruebas y resultados, pendientes, riesgos de costo y próximo paso. Identificar pruebas omitidas y motivo.
+3. Usar solo entornos locales desechables y datos sintéticos. Sin push, operaciones sobre Azure o producción, publicación de imágenes, despliegues intermedios ni cambios de capacidad o facturación. Evitar secretos, datos personales y artefactos temporales.
+4. Hacer commits locales separados por funcionalidad con pruebas y títulos imperativos en inglés. Verificar el diff preparado y el estado posterior. Registrar hashes de los commits previos y el título del de cierre si incluye esta hoja, recuperable con `git log --oneline -- docs/evolution-progress.md`.
+5. Al cerrar, actualizar tabla, punto de reanudación y registro. Informar con el formato siguiente y detenerse. El usuario debe seleccionar el razonamiento y autorizar la siguiente fase por separado.
+
+```text
+FASE COMPLETADA:
+COMMITS:
+PRUEBAS:
+PENDIENTES:
+SIGUIENTE FASE:
+RAZONAMIENTO RECOMENDADO:
+INSTRUCCIÓN PARA CONTINUAR:
+```
+
+## Criterios de salida y pruebas previstas
+
+### 0. Preparación y documentación del plan
+
+- [x] Conservar el plan, decisiones, restricciones y referencias en Markdown.
+- [x] Crear seguimiento e incorporarlo junto al plan en el [índice](README.md).
+- [x] Verificar enlaces, formato, cobertura de fases, niveles y alcance del commit.
+
+### 1. Errores detallados de importación
+
+- [ ] Ampliar Problem Details de ambos proveedores con rutas precisas, códigos y errores múltiples. Mantener el contrato y validación actuales.
+- [ ] Conservar JSON y vista previa local hasta confirmar. Añadir navegación a errores y copia saneada para ChatGPT. Cubrir sesión vencida, CSRF, fallos de red, tamaño, mantenimiento y doble envío.
+- [ ] Corregir IDs anidados exportados. Probar ida y vuelta con vueltas, sets, números extremos, claves duplicadas, Unicode y CRLF.
+- [ ] Ampliar [import-checks](../tests/import-checks.mjs) y automatizar el [flujo móvil](../tests/import-ui.md). Comprobar errores independientes y que el resumen no filtre valores privados.
+
+### 2. Documentación pública para IA
+
+- [ ] Servir `/ai-import.txt` en el build y añadir abrir, copiar URL y copiar prompt en Importar.
+- [ ] Validar seis ejemplos ficticios contra frontend, POST y lectura local. Comprobar campos y enums, HTTP anónimo, MIME, ausencia de datos privados y API protegida. Probar portapapeles denegado.
+
+### 3. Paletas de colores y fondos animados
+
+- [ ] Implementar tokens, seis paletas y fondos, verde inicial, previsualización, cancelación y persistencia por navegador.
+- [ ] Probar teclado, contraste, recarga, preferencia inválida, movimiento reducido y pausa al ocultar pestaña. Revisar gráficos, semántica, batería y ausencia de tráfico periódico. Guardar evidencia visual local.
+
+### 4. Motor estadístico de inteligencia deportiva
+
+- [ ] Compartir fuerza y crear métricas de carrera, carga, consistencia, interrupciones y relaciones. Centralizar umbrales configurables y documentar justificación.
+- [ ] Devolver descripción útil, cobertura, válidas, mínimo y faltantes incluso con muestras insuficientes. Probar extremos justo por debajo, en y por encima del mínimo.
+- [ ] Implementar endpoint autenticado y proyecciones SQL y Cosmos acotadas. Probar paginación, cancelación, paridad, ausencia de payload y N+1, alta y borrado.
+- [ ] Probar nulos, ceros, atípicos, empates, correlación indefinida, series incompletas, fechas futuras, Santiago, año nuevo, históricos y sesiones no comparables. Medir localmente con 100, 1.000 y 10.000 actividades.
+
+### 5. Frontend de Evolución
+
+- [ ] Integrar Evolución y Fuerza dentro de Progreso y acceso desde Resumen sin precarga. Mantener enlaces existentes.
+- [ ] Mostrar conclusiones, explicación, cobertura, evidencia y sesiones. Verificar utilidad desde la primera actividad y mostrar cuántas observaciones válidas hay, cuántas se requieren y cuántas faltan.
+- [ ] Probar historial vacío y parcial, filtros, cancelación, navegación, seis temas y vistas móvil y escritorio. Verificar que expandir resultados no repita consultas.
+
+### 6. Integración, regresiones y optimización
+
+- [ ] Ejecutar build y lint, pruebas de backend, codecs, SQL desechable, autenticación, importación, dashboard, caminatas, fuerza, cuerpo, Evolución y flujo completo con Playwright. Documentar límites de los dobles de Cosmos.
+- [ ] Revisar visualmente 320, 390, 430, 768, 1440 y 1920 px. Conservar rutas de evidencia local sin incluir temporales en Git. Distinguir emulación de dispositivos físicos.
+- [ ] Verificar consumo, transferencia y latencia con historiales sintéticos. Actualizar guías y entregar informe integrado de cambios, pruebas, evidencia, commits y deuda.
+
+### 7. Revisión económica y despliegue
+
+- [ ] Comparar escenarios y mediciones con el plan. Separar costos históricos, supuestos y datos faltantes. Revisar workflows, versión conjunta, digest previsto y estrategia de rollback.
+- [ ] Presentar revisión y detenerse antes de publicar u operar externamente. La autorización de la fase no permite push, Azure ni producción.
+- [ ] Solo bajo autorización explícita independiente que cubra las operaciones necesarias, realizar el único despliegue conjunto, verificar y registrar resultados. Mientras siga prohibido, dejar este punto pendiente.
+
+## Registro de avance
+
+### Fase 0 · Documentación
+
+- Completado: rama local, plan aprobado, seguimiento, vínculos del índice y criterios verificables por fase. Sin cambios de aplicación o infraestructura.
+- Validación documental superada en los tres Markdown preparados. Se comprobaron 50 enlaces locales, UTF-8, bloques de código, ocho fases con sus niveles, referencias cruzadas y `git diff --cached --check`. Sin pruebas de aplicación por tratarse de documentación.
+- Commit de cierre: `Document approved Trazo evolution plan and phase tracking`.
+- Pendiente: toda la implementación. La cobertura de actividades reales, el estado vigente de Azure y el costo efectivo siguen sin verificarse. No consultar producción.
+- Reanudar solo al recibir «Autorizar fase 1» o equivalente con razonamiento Alto.

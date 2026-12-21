@@ -2,6 +2,11 @@
 
 Revisión documental: 12-11-2026. La guía de producción registra los despliegues del botón de copia y del diseño Ritmo del 12-11-2026; las mediciones de latencia y costos conservan la fecha del 08-11-2026.
 
+## Evolución de Trazo
+
+- [Plan aprobado](evolution-plan.md) con alcance, contratos, metodología estadística y criterios de costo.
+- [Seguimiento por fases](evolution-progress.md) con estado, pruebas, commits y próxima autorización.
+
 ## Guías vigentes
 
 | Documento | Uso |
