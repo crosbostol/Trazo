@@ -141,6 +141,15 @@ app.Use(async (context, next) =>
 });
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
+    ExceptionHandler = async context =>
+    {
+        var error = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
+        var persistence = error is DbUpdateException or CosmosPersistenceException;
+        await Results.Problem(statusCode: context.Response.StatusCode,
+            title: persistence ? "No se pudo confirmar el guardado." : null,
+            extensions: persistence ? new Dictionary<string, object?> { ["code"] = "storage_failure" } : null)
+            .ExecuteAsync(context);
+    },
     StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
         ? badRequest.StatusCode : StatusCodes.Status500InternalServerError
 });
@@ -181,7 +190,7 @@ app.Use(async (context, next) =>
         try { await context.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(context); }
         catch (AntiforgeryValidationException)
         {
-            await Results.Problem(statusCode: 400, title: "Sesión de formulario vencida o solicitud no válida. Recarga la página.").ExecuteAsync(context);
+            await Results.Problem(statusCode: 400, extensions: new Dictionary<string, object?> { ["code"] = "csrf_invalid" }, title: "Sesión de formulario vencida o solicitud no válida. Recarga la página.").ExecuteAsync(context);
             return;
         }
     }

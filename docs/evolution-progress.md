@@ -2,12 +2,12 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 0. **Siguiente:** 1, razonamiento **Alto**. Esperar autorización del usuario antes de empezar. El usuario selecciona manualmente el nivel en la interfaz.
+**Última fase completada:** 0. **En curso:** 1, autorizada con razonamiento recomendado **Alto**. El usuario selecciona manualmente el nivel en la interfaz.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
 | 0 | Preparación y documentación del plan | Medio | Completada | Plan aprobado |
-| 1 | Errores detallados de importación | Alto | Pendiente de autorización | 0 |
+| 1 | Errores detallados de importación | Alto | En curso | 0 |
 | 2 | Documentación pública para IA | Medio | Pendiente | 1 |
 | 3 | Paletas de colores y fondos animados | Alto | Pendiente | 2 en la secuencia acordada |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3 en la secuencia acordada |
@@ -45,7 +45,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 1. Errores detallados de importación
 
-- [ ] Ampliar Problem Details de ambos proveedores con rutas precisas, códigos y errores múltiples. Mantener el contrato y validación actuales.
+- [x] Ampliar Problem Details de ambos proveedores con rutas precisas, códigos y errores múltiples. Mantener el contrato y validación actuales.
 - [ ] Conservar JSON y vista previa local hasta confirmar. Añadir navegación a errores y copia saneada para ChatGPT. Cubrir sesión vencida, CSRF, fallos de red, tamaño, mantenimiento y doble envío.
 - [ ] Corregir IDs anidados exportados. Probar ida y vuelta con vueltas, sets, números extremos, claves duplicadas, Unicode y CRLF.
 - [ ] Ampliar [import-checks](../tests/import-checks.mjs) y automatizar el [flujo móvil](../tests/import-ui.md). Comprobar errores independientes y que el resumen no filtre valores privados.
@@ -94,3 +94,8 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Commit de cierre: `Document approved Trazo evolution plan and phase tracking`.
 - Pendiente: toda la implementación. La cobertura de actividades reales, el estado vigente de Azure y el costo efectivo siguen sin verificarse. No consultar producción.
 - Reanudar solo al recibir «Autorizar fase 1» o equivalente con razonamiento Alto.
+
+### Fase 1 · Importación
+
+- Hito de backend. Lector compartido por los dos POST, diagnósticos por campo y validación cruzada. Build de backend y pruebas HTTP locales de `tests/ImportChecks` superadas. Falta completar cliente, exportación y verificación visual.
+- Sin Docker ni SQL Server local disponibles. Las pruebas HTTP del lector usan Kestrel en loopback, sin bases de datos ni accesos externos.

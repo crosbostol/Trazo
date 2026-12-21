@@ -50,10 +50,11 @@ public static class CosmosApiEndpoints
             }
             return activity is null ? Results.NotFound() : Results.Ok(activity);
         });
-        activities.MapPost("/", async Task<IResult> (CreateActivityRequest request, CosmosRecordStore store, CancellationToken ct) =>
+        activities.MapPost("/", async Task<IResult> (HttpRequest http, CosmosRecordStore store, CancellationToken ct) =>
         {
-            var errors = RequestValidation.Validate(request);
-            if (errors.Count > 0) return Results.ValidationProblem(errors);
+            var input = await ActivityInput.ReadAsync(http, ct);
+            if (input.Error is not null) return input.Error;
+            var request = input.Request!;
             var activity = new Activity
             {
                 Date = request.Date, Type = request.Type, ActivitySubtype = request.ActivitySubtype?.Trim(),
@@ -90,7 +91,7 @@ public static class CosmosApiEndpoints
             }
             await store.CreateActivityAsync(activity, ct);
             return Results.Created($"/api/activities/{activity.Id}", activity);
-        });
+        }).Accepts<CreateActivityRequest>("application/json");
         activities.MapDelete("/{id:guid}", async Task<IResult> (Guid id, CosmosRecordStore store, CancellationToken ct) =>
             await store.DeleteActivityAsync(id, ct) ? Results.NoContent() : Results.NotFound());
         app.MapGet("/api/dashboard", async Task<IResult> (string? from, string? to, CosmosDashboardService service, CancellationToken ct) =>

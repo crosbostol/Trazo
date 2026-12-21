@@ -80,6 +80,14 @@ export async function checkImport(request, today) {
   validateActivityJson(badDomain)
   const problem = await request('/api/activities', 'POST', badDomain, 400)
   assert.ok(Object.keys(problem.errors).some(k => /distance/i.test(k)))
+  const invalidTypes = await request('/api/activities', 'POST', JSON.stringify({
+    type: 'Running', date: '2026-02-30', durationSeconds: 800, notes: 'private-marker',
+    running: { laps: [{ lapNumber: 1, durationSeconds: 417.6 }] },
+  }), 400)
+  assert.deepEqual(invalidTypes.issues.map(i => i.path), ['date', 'running.laps[0].durationSeconds'])
+  assert.ok(!JSON.stringify(invalidTypes).includes('private-marker'))
+  assert.equal(invalidTypes.issues[1].code, 'integer_required')
+  assert.equal(invalidTypes.issues[1].received, 417.6)
   // Provider-specific JSONB numeric/NUL limits no longer apply to opaque JSON text.
   for (const payload of ['1e200000', '9007199254740993', '1e400', '"\\u0000"', 'true', 'null', '[]']) {
     const fixture = await request('/api/activities', 'POST', JSON.stringify({date:today,type:'Walking',durationSeconds:60,walking:{}}).slice(0,-1) + ',"rawPayload":' + payload + '}', 201)
