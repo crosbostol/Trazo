@@ -1,3 +1,14 @@
+import type { ImportIssue } from "./importIssues";
+
+export class ApiError extends Error {
+  status: number;
+  issues: ImportIssue[];
+  constructor(message: string, status: number, issues: ImportIssue[] = []) {
+    super(message);
+    this.status = status;
+    this.issues = issues;
+  }
+}
 let csrfToken = "";
 export function setCsrfToken(value: string) {
   csrfToken = value;
@@ -27,24 +38,36 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
           )
           .join("\n")
       : null;
-    throw new Error(
-      errors ||
-        (response.status === 429
-          ? "Demasiados intentos. Espera un minuto antes de volver a entrar."
-          : null) ||
-        (response.status === 401
-          ? "Contraseña incorrecta o sesión vencida."
-          : null) ||
-        (response.status === 400
-          ? problem?.title ===
-            "Sesión de formulario vencida o solicitud no válida. Recarga la página."
-            ? problem.title
-            : "El registro no cumple el formato esperado. Revisa los tipos de datos, nombres de campos y valores del JSON."
-          : response.status === 404
-            ? path.startsWith("/strength/progress?")
-              ? "Este ejercicio no está en tu historial de fuerza."
-              : "No encontramos esta actividad."
-            : "No se pudo conectar con la API. Comprueba que el servicio esté disponible e inténtalo de nuevo."),
+    const csrf =
+      response.status === 400 &&
+      (problem?.code === "csrf_invalid" ||
+        problem?.title ===
+          "Sesión de formulario vencida o solicitud no válida. Recarga la página.");
+    if (csrf) window.dispatchEvent(new Event("trazo-session-expired"));
+    const messages: Record<number, string> = {
+      400: csrf
+        ? "La sesión del formulario venció. Comprueba la sesión y vuelve a confirmar."
+        : "Revisa los datos del registro.",
+      401: "Contraseña incorrecta o sesión vencida.",
+      403: "No tienes permiso para realizar esta acción.",
+      404: path.startsWith("/strength/progress?")
+        ? "Este ejercicio no está en tu historial de fuerza."
+        : "No encontramos esta actividad.",
+      413: "La actividad supera el tamaño admitido. Revisa el tamaño de los detalles y del JSON.",
+      415: "Envía el registro como JSON.",
+      429: "Demasiados intentos. Espera un momento antes de volver a intentarlo.",
+      503: "Servicio temporalmente no disponible. Espera antes de volver a intentarlo.",
+    };
+    throw new ApiError(
+      (response.status === 400 && errors) ||
+        (problem?.code === "storage_failure"
+          ? "No se pudo confirmar el guardado en el almacenamiento."
+          : messages[response.status]) ||
+        "El servidor no pudo completar la solicitud.",
+      response.status,
+      response.status === 400 && Array.isArray(problem?.issues)
+        ? problem.issues
+        : [],
     );
   }
   return response.status === 204 ? (undefined as T) : response.json();

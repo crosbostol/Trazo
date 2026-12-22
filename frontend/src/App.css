@@ -1124,3 +1124,71 @@ footer span {
     white-space: normal;
   }
 }
+
+/* Keep long indexed JSON paths readable above the fixed mobile navigation. */
+.import-problems {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 20px 90px;
+  border-color: #c88d7766;
+}
+.import-problems h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  color: #ffc3a9;
+}
+.import-problems ol {
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: issue;
+}
+.import-problems li {
+  border-top: 1px solid var(--border);
+  padding: 18px 0 14px 36px;
+  position: relative;
+  line-height: 1.55;
+}
+.import-problems li::before {
+  counter-increment: issue;
+  content: counter(issue);
+  position: absolute;
+  left: 0;
+  width: 24px;
+  text-align: center;
+  color: #ffc3a9;
+  border-radius: 6px;
+  background: #ffc3a914;
+}
+.import-problems code {
+  color: #ffd6c4;
+}
+.import-problems p {
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+.import-problems small {
+  display: block;
+  color: var(--text-muted);
+}
+.import-problems button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.import-problems li button {
+  background: transparent;
+  color: var(--accent);
+  margin-top: 8px;
+  padding: 6px 10px;
+}
+.import-problems button svg {
+  flex-shrink: 0;
+}
+@media (max-width: 560px) {
+  .import-source { font-size: 16px; }
+  .copy-issues { width: 100%; }
+  .import-problems { scroll-margin-bottom: 96px; }
+}
