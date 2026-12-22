@@ -70,7 +70,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 3B. Motor matemático extensible y composición
 
-- [ ] Implementar el catálogo definido en la sección 8 del plan y justificar exclusiones. Validar contrato versionado y reproducción.
+- [x] Implementar el catálogo definido en la sección 8 del plan y justificar exclusiones. Validar contrato versionado y reproducción.
 - [ ] Probar dos capas y al menos una composición matemática real con control de influencia, compatibilidad, finitud, continuidad y presupuesto compartido. Medir rendimiento móvil.
 - [x] Empezar con razonamiento Alto. Si un punto concreto requiere Muy alto, avisar antes de abordarlo para permitir la selección manual.
 
@@ -158,3 +158,4 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 - Inicio autorizado sobre `42e040d`. Alcance de esta fase según la sección 8 del plan. Pendientes catálogo, contrato, presupuestos compartidos, composición, renderizado y pruebas locales.
 - Catálogo de 12 familias con controles, recomendaciones y restricciones. Se aplaza la mariposa de Fay por el riesgo de perder detalle en su recorrido de múltiples vueltas a 256 puntos como máximo, especialmente al compartir presupuesto. Es un criterio de diseño pendiente de comparar visualmente. Build, lint y tres pruebas de catálogo superados, incluidos valores extremos, continuidad y cierre.
+- `2d95d1a` incorpora el catálogo. Segundo hito de contrato y geometría. Superadas siete pruebas Node, build y lint. Se validaron 144 pares ordenados, modulación con influencia, versiones, reproducción JSON, rechazo de entradas inválidas y límites antes de generar. Pendientes renderizado SVG y evaluación en navegador.
