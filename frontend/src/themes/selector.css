@@ -158,9 +158,33 @@ body:has(.theme-dialog[open]) {
   border-top: 1px solid var(--border);
   margin-top: 10px;
 }
+.theme-dialog.compact {
+  margin-top: auto;
+  margin-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-top: 0;
+}
+.theme-dialog.compact::backdrop {
+  background: transparent;
+}
+.theme-dialog.compact > :not(.theme-actions) {
+  display: none;
+}
+.theme-dialog.compact .theme-actions {
+  margin-top: 0;
+  border: none;
+}
+.theme-actions .theme-preview {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  color: var(--accent);
+}
 .theme-actions button {
   flex: 1;
   min-height: 44px;
+  padding-inline: 10px;
 }
 .theme-notice {
   position: fixed;

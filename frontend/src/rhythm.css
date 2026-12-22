@@ -7,6 +7,17 @@
   z-index: -1;
   background: var(--background);
 }
+:root[data-motion="on"] .rhythm-backdrop {
+  animation: reveal-pattern 0.45s ease-out;
+}
+@keyframes reveal-pattern {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .breath-halo {
   position: absolute;
   width: 1000px;
@@ -30,7 +41,7 @@
 }
 .lane-runner {
   stroke-dasharray: 3 97;
-  animation: run-lane 16s linear infinite;
+  animation: breath-dot 8s ease-in-out infinite;
   opacity: 0.45;
 }
 .breath-orbit {
@@ -142,15 +153,10 @@
 @keyframes breath-dot {
   0%,
   100% {
-    opacity: 0.3;
+    opacity: 0.18;
   }
   50% {
-    opacity: 1;
-  }
-}
-@keyframes run-lane {
-  to {
-    stroke-dashoffset: -100;
+    opacity: 0.55;
   }
 }
 @media (max-width: 700px) {

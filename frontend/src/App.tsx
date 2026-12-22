@@ -19,7 +19,7 @@ const ProgressPage = lazy(() => import("./pages/ProgressPage"));
 import DatabaseBadge from "./DatabaseBadge";
 import { AuthProvider, AuthGate, LogoutButton } from "./Auth";
 import "./App.css";
-import { RhythmBackdrop } from "./RhythmBackdrop";
+import ThemeBackdrop from "./themes/ThemeBackdrop";
 import "./rhythm.css";
 import ThemeProvider from "./themes/ThemeProvider";
 import ThemeSelector from "./themes/ThemeSelector";
@@ -41,7 +41,7 @@ function AppShell({ showBackdrop }: { showBackdrop: boolean }) {
       <AuthProvider>
         <AuthGate>
           <div className="app-shell rhythm-theme">
-            {showBackdrop && <RhythmBackdrop />}
+            {showBackdrop && <ThemeBackdrop />}
             <aside className="sidebar">
               <Link className="brand" to="/">
                 <span>

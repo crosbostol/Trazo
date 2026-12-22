@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Palette, Pause, Play, X } from "lucide-react";
+import { Check, Eye, Palette, Pause, Play, X } from "lucide-react";
 import { themes, type ThemeId } from "./preference";
 import { useTheme } from "./themeContext";
 import "./selector.css";
@@ -60,6 +60,7 @@ function Swatch({ id }: { id: ThemeId }) {
 export default function ThemeSelector() {
   const dialog = useRef<HTMLDialogElement>(null);
   const { appearance, preview, apply, reduced } = useTheme();
+  const [compact, setCompact] = useState(false);
   const [temporary, setTemporary] = useState(false);
   useEffect(() => () => preview(null), [preview]);
 
@@ -80,7 +81,8 @@ export default function ThemeSelector() {
         <Palette size={18} /> <span>Apariencia</span>
       </button>
       <dialog
-        className="theme-dialog"
+        className={compact ? "theme-dialog compact" : "theme-dialog"}
+        onClose={() => setCompact(false)}
         ref={dialog}
         aria-labelledby="appearance-title"
         onCancel={(event) => {
@@ -135,6 +137,16 @@ export default function ThemeSelector() {
         </label>
         {reduced && <p>El sistema tiene activado el movimiento reducido.</p>}
         <div className="theme-actions">
+          <button
+            className="theme-preview"
+            aria-label={
+              compact ? "Volver a los temas" : "Ver tema en el diario"
+            }
+            title={compact ? "Volver a los temas" : "Ver tema en el diario"}
+            onClick={() => setCompact(!compact)}
+          >
+            {compact ? <Palette size={18} /> : <Eye size={18} />}
+          </button>
           <button onClick={cancel}>Cancelar</button>
           <button
             className="primary"

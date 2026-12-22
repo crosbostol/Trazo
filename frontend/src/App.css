@@ -53,8 +53,10 @@
   border-radius: 8px;
   color: var(--text-muted);
 }
-.sidebar nav a:hover {
-  background: var(--surface-hover);
+@media (hover: hover) {
+  .sidebar nav a:hover {
+    background: var(--surface-hover);
+  }
 }
 .sidebar nav a.active {
   color: var(--accent);
