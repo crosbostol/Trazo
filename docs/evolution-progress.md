@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 3. **Punto de reanudación:** esperar la decisión sobre personalización avanzada. El siguiente paso del plan original es la fase 4, con razonamiento **Muy alto** y autorización independiente.
+**Última fase completada:** 3. **En curso:** 3A, independencia entre paletas y fondos. Ampliación 3A–3C aprobada. Solo 3A autorizada para implementación en esta ejecución.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -10,7 +10,10 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 1 | Errores detallados de importación | Alto | Completada | 0 |
 | 2 | Documentación pública para IA | Medio | Completada | 1 |
 | 3 | Paletas de colores y fondos animados | Alto | Completada | 2 en la secuencia acordada |
-| 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3 en la secuencia acordada |
+| 3A | Independencia entre paletas y fondos | Alto | En curso | 3 |
+| 3B | Motor matemático extensible y composición | Alto | Pendiente | 3A |
+| 3C | Editor visual y biblioteca de diseños | Alto | Pendiente | 3B |
+| 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3C en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
 | 6 | Integración, regresiones y optimización | Alto | Pendiente | 1 a 5 |
 | 7 | Revisión económica y despliegue | Alto | Pendiente | 6 y permisos independientes |
@@ -59,6 +62,22 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 - [x] Implementar tokens, seis paletas y fondos, verde inicial, previsualización, cancelación y persistencia por navegador.
 - [x] Probar teclado, contraste, recarga, preferencia inválida, movimiento reducido y pausa al ocultar pestaña. Revisar gráficos, semántica, batería y ausencia de tráfico periódico. Guardar evidencia visual local.
+
+### 3A. Independencia entre paletas y fondos
+
+- [ ] Mantener los seis presets, separar preferencias, migrar la selección anterior y comprobar recuperación.
+- [ ] Probar las 36 combinaciones, miniaturas, pausa, vista previa, cancelar, aplicar y recargar en móvil y escritorio. Revisar contraste, gráficos y solicitudes.
+
+### 3B. Motor matemático extensible y composición
+
+- [ ] Implementar el catálogo definido en la sección 8 del plan y justificar exclusiones. Validar contrato versionado y reproducción.
+- [ ] Probar dos capas y al menos una composición matemática real con control de influencia, compatibilidad, finitud, continuidad y presupuesto compartido. Medir rendimiento móvil.
+- [ ] Empezar con razonamiento Alto. Si un punto concreto requiere Muy alto, avisar antes de abordarlo para permitir la selección manual.
+
+### 3C. Editor visual y biblioteca de diseños
+
+- [ ] Generar controles desde el catálogo en modos simple y avanzado. Probar capas, composición, bloqueos, aleatorización, deshacer y previsualización completa.
+- [ ] Verificar biblioteca local, restauración, validación y reproducción de JSON simple y compuesto, carga bajo demanda y limpieza de recursos.
 
 ### 4. Motor estadístico de inteligencia deportiva
 
@@ -124,3 +143,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Contrastes mínimos medidos en los pares de tokens probados, redondeados a dos decimales, de 5,06 a 1 para texto y 5,25 a 1 para elementos gráficos. Un fondo montado y hasta cinco animaciones CSS activas en las muestras del resumen. Cero solicitudes al recorrer los seis temas después de la carga. La personalización se procesa en el navegador, sin consultas propias a Cosmos DB ni servicios nuevos. La batería y el consumo de GPU en teléfono físico quedan por medir en integración.
 - Para repetir con Node 24 y Playwright disponible según [las instrucciones de UI](../tests/import-ui.md), ejecutar desde la raíz `npm --prefix frontend run build`, `npm --prefix frontend run lint`, `node --test tests/themes.test.mjs tests/import-issues.test.mjs tests/import-export.test.mjs tests/ai-guide.test.mjs`, `node tests/themes-ui.mjs` y `node tests/import-ui.mjs`.
 - Punto de recuperación local mediante el commit `Record phase three verification and save the original themes baseline`. La solicitud posterior sobre paletas independientes, editor y biblioteca queda en análisis, pendiente de aprobación. Sin push, despliegue ni operaciones en Azure.
+
+### Fase 3A · Independencia entre paletas y fondos
+
+- Ampliación aprobada sobre `1499214`. La composición exige en 3B un presupuesto global y compatibilidad entre dos geometrías. En 3C añade controles condicionales, bloqueos por geometría y persistencia de diseños compuestos. Se mantiene el alcance local y el despliegue conjunto sujeto a autorización independiente.
