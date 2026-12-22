@@ -1,0 +1,49 @@
+.procedural-pattern {
+  --glow: var(--glow-soft);
+}
+.curve-motion {
+  transform-origin: 0 0;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.curve-motion[data-motion-kind="rotate"] {
+  animation-name: curve-turn;
+  animation-timing-function: linear;
+}
+.curve-motion[data-motion-kind="drift"] {
+  animation-name: curve-drift;
+}
+.curve-motion[data-motion-kind="breathe"] {
+  animation-name: curve-breathe;
+}
+@keyframes curve-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes curve-drift {
+  0%,
+  100% {
+    transform: translate(-42px, -12px);
+  }
+  25% {
+    transform: translate(0, -22px);
+  }
+  50% {
+    transform: translate(42px, 12px);
+  }
+  75% {
+    transform: translate(0, 22px);
+  }
+}
+@keyframes curve-breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.68;
+  }
+  38% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}

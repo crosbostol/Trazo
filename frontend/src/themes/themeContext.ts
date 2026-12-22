@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { Design } from "./procedural/design";
 import type { Preference } from "./preference";
 
 type ThemeState = {
@@ -9,6 +10,8 @@ type ThemeState = {
   apply: () => boolean;
 };
 
+// Isolate high-frequency geometry changes from the charts and the dashboard.
+export const DesignContext = createContext<Design | undefined>(undefined);
 export const ThemeContext = createContext<ThemeState | null>(null);
 
 export function useTheme() {

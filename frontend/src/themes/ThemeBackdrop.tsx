@@ -1,7 +1,12 @@
+import { lazy, Suspense, useContext } from "react";
 import { RhythmBackdrop } from "../RhythmBackdrop";
-import { useTheme } from "./themeContext";
+import { DesignContext, useTheme } from "./themeContext";
 import type { PresetId } from "./preference";
 import "./backdrop.css";
+
+const ProceduralBackdrop = lazy(
+  () => import("./procedural/ProceduralBackdrop"),
+);
 
 function Pattern({ id }: { id: Exclude<PresetId, "ritmo"> }) {
   switch (id) {
@@ -82,7 +87,14 @@ function Pattern({ id }: { id: Exclude<PresetId, "ritmo"> }) {
 }
 
 export default function ThemeBackdrop() {
+  const design = useContext(DesignContext);
   const { id } = useTheme().appearance.background;
+  if (design)
+    return (
+      <Suspense fallback={null}>
+        <ProceduralBackdrop design={design} />
+      </Suspense>
+    );
   if (id === "ritmo") return <RhythmBackdrop />;
   return (
     <div className="rhythm-backdrop" key={id} aria-hidden="true">
