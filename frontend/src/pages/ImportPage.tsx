@@ -449,7 +449,7 @@ export default function ImportPage() {
                 </strong>
               </p>
               {database?.hasLegacySeedHistory && (
-                <p className="error">
+                <p className="warning">
                   Esta base conserva historial del MVP anterior y puede incluir
                   ejemplos. Revisa el procedimiento de base real limpia del
                   README antes de mezclar datos.

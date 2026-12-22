@@ -5,7 +5,7 @@
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
-  background: #0b1110;
+  background: var(--background);
 }
 .breath-halo {
   position: absolute;
@@ -16,8 +16,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    #54745d30 0%,
-    #345d4e22 32%,
+    var(--glow) 0%,
+    var(--glow-soft) 32%,
     transparent 66%
   );
   animation: ambient-breath 8s cubic-bezier(0.45, 0, 0.35, 1) infinite;
@@ -43,13 +43,13 @@
 }
 .breath-ring {
   position: absolute;
-  border: 1px solid #97baa124;
+  border: 1px solid var(--glow);
   border-radius: 50%;
   inset: 0;
   animation: ambient-breath 8s cubic-bezier(0.45, 0, 0.35, 1) infinite;
 }
 .ring-one {
-  border-color: #a7c3a438;
+  border-color: var(--border);
 }
 .ring-two {
   inset: 40px;
@@ -59,17 +59,17 @@
   inset: 80px;
   animation-delay: -0.7s;
   border-style: dashed;
-  border-color: #a7c3a420;
+  border-color: var(--glow);
 }
 .orbit-point {
   position: absolute;
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #bad0ac;
+  background: var(--accent);
   top: 50%;
   left: 0;
-  box-shadow: 0 0 24px #bad0ac;
+  box-shadow: 0 0 24px var(--accent);
   opacity: 0.7;
 }
 .rhythm-caption {
@@ -79,7 +79,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #adc2ad;
+  color: var(--text-muted);
   font-size: 9px;
   letter-spacing: 2.4px;
 }
@@ -87,16 +87,16 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #bad0ac;
+  background: var(--accent);
   animation: breath-dot 8s ease-in-out infinite;
 }
 .rhythm-ticks {
-  color: #789481;
+  color: var(--text-muted);
   letter-spacing: 5px;
 }
 .rhythm-theme .panel {
-  background: rgba(17, 26, 23, 0.82);
-  border-color: #a2bea419;
+  background: var(--surface);
+  border-color: var(--border);
 }
 .rhythm-theme .page-title {
   min-height: 150px;
@@ -109,23 +109,23 @@
   font-weight: 500;
 }
 .rhythm-theme .eyebrow {
-  color: #99b19c;
+  color: var(--text-muted);
   letter-spacing: 2.5px;
 }
 .rhythm-theme .page-title > svg {
   width: 58px;
   height: 58px;
   padding: 17px;
-  border: 1px solid #b5cead30;
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: #1c3024a6;
+  background: var(--surface-raised);
 }
 .rhythm-theme .metric-grid strong,
 .rhythm-theme .subjective strong {
   font-variant-numeric: tabular-nums;
 }
 .rhythm-theme .activity-export {
-  background: linear-gradient(110deg, #25392ed9, #14221de8);
+  background: linear-gradient(110deg, var(--surface-raised), var(--surface));
 }
 @keyframes ambient-breath {
   0%,
@@ -143,11 +143,9 @@
   0%,
   100% {
     opacity: 0.3;
-    box-shadow: 0 0 0 0 #b4cfab00;
   }
   50% {
     opacity: 1;
-    box-shadow: 0 0 0 7px #b4cfab09;
   }
 }
 @keyframes run-lane {
@@ -191,23 +189,12 @@
     margin-top: 12px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .breath-halo,
-  .breath-ring,
-  .rhythm-caption i,
-  .lane-runner {
-    animation: none;
-  }
-}
 
 .rhythm-theme {
   isolation: isolate;
 }
-.rhythm-theme .sidebar {
-  backdrop-filter: blur(16px);
-}
 .rhythm-theme .topbar {
-  background: #0e16144d;
+  background: var(--topbar);
 }
 .rhythm-theme main {
   max-width: 1200px;
@@ -215,8 +202,7 @@
 }
 .rhythm-theme .panel {
   border-radius: 18px;
-  box-shadow: 0 12px 44px #00000018;
-  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 44px var(--shadow);
 }
 .rhythm-theme .section-heading {
   padding-top: 28px;
@@ -243,7 +229,7 @@
 .rhythm-theme .activity-export button {
   border-radius: 10px;
   background: var(--accent);
-  color: #18231c;
+  color: var(--on-accent);
   border-color: transparent;
   padding: 14px 20px;
 }
@@ -251,7 +237,7 @@
   background: var(--accent-hover);
 }
 .rhythm-theme .raw {
-  background: #111b18a6;
+  background: var(--surface);
 }
 .rhythm-theme .delete-area {
   padding: 12px 4px;

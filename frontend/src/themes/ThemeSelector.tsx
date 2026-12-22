@@ -1,0 +1,161 @@
+import { useEffect, useRef, useState } from "react";
+import { Check, Palette, Pause, Play, X } from "lucide-react";
+import { themes, type ThemeId } from "./preference";
+import { useTheme } from "./themeContext";
+import "./selector.css";
+
+function Swatch({ id }: { id: ThemeId }) {
+  return (
+    <svg
+      className="swatch"
+      viewBox="0 0 110 80"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+    >
+      {Array.from({ length: 8 }, (_, i) => {
+        const offset = i * 6;
+        switch (id) {
+          case "ritmo":
+            return (
+              <path key={i} d={`M${i * 9} 90 Q145 -40 20 ${-45 + offset}`} />
+            );
+          case "marea":
+            return (
+              <path
+                key={i}
+                transform={`translate(0 ${offset})`}
+                d="M-10 25 C35 66 60 -22 122 22"
+              />
+            );
+          case "orbita":
+            return (
+              <ellipse
+                key={i}
+                cx="65"
+                cy="37"
+                rx={50 - i * 2}
+                ry="21"
+                transform={`rotate(${i * 16 - 90} 65 37)`}
+              />
+            );
+          case "pulso":
+            return <circle key={i} cx="78" cy="55" r={7 + offset} />;
+          case "impulso":
+            return (
+              <path
+                key={i}
+                transform={`translate(${offset} 0)`}
+                d="M-20 87 Q45 58 74 -16"
+              />
+            );
+          case "alba":
+            return <circle key={i} cx="51" cy="83" r={22 + offset} />;
+        }
+      })}
+    </svg>
+  );
+}
+
+export default function ThemeSelector() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { appearance, preview, apply, reduced } = useTheme();
+  const [temporary, setTemporary] = useState(false);
+  useEffect(() => () => preview(null), [preview]);
+
+  function cancel() {
+    preview(null);
+    dialog.current?.close();
+  }
+
+  return (
+    <>
+      <button
+        className="theme-trigger"
+        aria-label="Apariencia"
+        aria-haspopup="dialog"
+        title="Apariencia"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <Palette size={18} /> <span>Apariencia</span>
+      </button>
+      <dialog
+        className="theme-dialog"
+        ref={dialog}
+        aria-labelledby="appearance-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          cancel();
+        }}
+      >
+        <div className="theme-heading">
+          <h2 id="appearance-title">Apariencia</h2>
+          <button aria-label="Cerrar sin aplicar" onClick={cancel}>
+            <X size={20} />
+          </button>
+        </div>
+        <p>Elige un tema para verlo en tu diario.</p>
+        <fieldset className="theme-options">
+          <legend className="sr-only">Tema</legend>
+          {themes.map(({ id, name, color }) => (
+            <label key={id} data-theme={id}>
+              <input
+                className="sr-only"
+                type="radio"
+                name="theme"
+                value={id}
+                checked={appearance.theme === id}
+                onChange={() => preview({ ...appearance, theme: id })}
+              />
+              <Swatch id={id} />
+              <strong>{name}</strong>
+              <small>{color}</small>
+              {appearance.theme === id && (
+                <Check aria-hidden="true" size={18} />
+              )}
+            </label>
+          ))}
+        </fieldset>
+        <label className="theme-motion">
+          {appearance.paused || reduced ? (
+            <Pause size={17} />
+          ) : (
+            <Play size={17} />
+          )}
+          Pausar animaciones
+          <input
+            type="checkbox"
+            role="switch"
+            checked={appearance.paused || reduced}
+            disabled={reduced}
+            onChange={(event) =>
+              preview({ ...appearance, paused: event.target.checked })
+            }
+          />
+        </label>
+        {reduced && <p>El sistema tiene activado el movimiento reducido.</p>}
+        <div className="theme-actions">
+          <button onClick={cancel}>Cancelar</button>
+          <button
+            className="primary"
+            onClick={() => {
+              setTemporary(!apply());
+              dialog.current?.close();
+            }}
+          >
+            Aplicar
+          </button>
+        </div>
+      </dialog>
+      {temporary && (
+        <span role="status" className="theme-notice">
+          El navegador no permite guardar la preferencia. Se aplicó solo a esta
+          sesión.
+          <button aria-label="Cerrar aviso" onClick={() => setTemporary(false)}>
+            <X size={16} />
+          </button>
+        </span>
+      )}
+    </>
+  );
+}

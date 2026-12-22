@@ -10,9 +10,9 @@ export function RhythmBackdrop() {
       >
         <defs>
           <linearGradient id="lane-light" x1="0" y1="1" x2="1" y2="0">
-            <stop stopColor="#91b59c" stopOpacity="0" />
-            <stop offset=".5" stopColor="#91b59c" stopOpacity=".28" />
-            <stop offset="1" stopColor="#91b59c" stopOpacity=".05" />
+            <stop stopColor="var(--light)" stopOpacity="0" />
+            <stop offset=".5" stopColor="var(--light)" stopOpacity=".28" />
+            <stop offset="1" stopColor="var(--light)" stopOpacity=".05" />
           </linearGradient>
         </defs>
         <g fill="none" stroke="url(#lane-light)">
@@ -28,7 +28,7 @@ export function RhythmBackdrop() {
           className="lane-runner"
           pathLength="100"
           fill="none"
-          stroke="#a9c5a3"
+          stroke="var(--accent)"
           strokeWidth="2"
           strokeLinecap="round"
           d="M 246 1250 L 956 530 C 1296 134, 802 -245, 592 -100"

@@ -16,7 +16,11 @@ export default function DatabaseBadge() {
     );
   return (
     <span
-      className="personal-badge database-badge"
+      className={
+        data?.hasLegacySeedHistory
+          ? "personal-badge database-badge review"
+          : "personal-badge database-badge"
+      }
       title={
         data?.hasLegacySeedHistory
           ? "Esta base tiene historial del MVP anterior. Puede contener datos demo: revisa el procedimiento de base limpia del README."

@@ -21,11 +21,21 @@ import { AuthProvider, AuthGate, LogoutButton } from "./Auth";
 import "./App.css";
 import { RhythmBackdrop } from "./RhythmBackdrop";
 import "./rhythm.css";
+import ThemeProvider from "./themes/ThemeProvider";
+import ThemeSelector from "./themes/ThemeSelector";
 export default function App({
   showBackdrop = true,
 }: {
   showBackdrop?: boolean;
 }) {
+  return (
+    <ThemeProvider>
+      <AppShell showBackdrop={showBackdrop} />
+    </ThemeProvider>
+  );
+}
+
+function AppShell({ showBackdrop }: { showBackdrop: boolean }) {
   return (
     <BrowserRouter>
       <AuthProvider>
@@ -79,6 +89,7 @@ export default function App({
               <header className="topbar">
                 <span>Tu diario de entrenamiento</span>
                 <DatabaseBadge />
+                <ThemeSelector />
                 <LogoutButton />
               </header>
               <main>

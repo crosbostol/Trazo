@@ -1,3 +1,4 @@
+import { useTheme } from "./themes/themeContext";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -188,7 +189,7 @@ export function TrendChart({
   y,
   kind = "line",
   pace = false,
-  color = "var(--accent)",
+  color = "var(--chart-primary)",
   unit = "",
 }: {
   data: object[];
@@ -199,6 +200,7 @@ export function TrendChart({
   color?: string;
   unit?: string;
 }) {
+  const { motion } = useTheme();
   if (!data.length) return <Empty>Tus registros aparecerán aquí.</Empty>;
   const axis = {
     stroke: "var(--text-muted)",
@@ -240,8 +242,11 @@ export function TrendChart({
   );
   const tooltip = (
     <Tooltip
+      isAnimationActive={motion}
+      cursor={{ stroke: "var(--chart-secondary)", fill: "var(--highlight)" }}
+      itemStyle={{ color: "var(--text)" }}
       contentStyle={{
-        background: "var(--surface-raised)",
+        background: "var(--tooltip)",
         border: "1px solid var(--border)",
         borderRadius: 10,
         color: "var(--text)",
@@ -273,6 +278,7 @@ export function TrendChart({
             {yAxis}
             {tooltip}
             <Bar
+              isAnimationActive={motion}
               dataKey={y}
               fill={color}
               radius={[4, 4, 0, 0]}
@@ -289,6 +295,7 @@ export function TrendChart({
             {yAxis}
             {tooltip}
             <Line
+              isAnimationActive={motion}
               type="linear"
               dataKey={y}
               stroke={color}

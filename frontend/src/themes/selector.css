@@ -1,0 +1,213 @@
+body:has(.theme-dialog[open]) {
+  overflow: hidden;
+}
+.theme-trigger {
+  padding: 7px 12px;
+  min-height: 44px;
+  flex: none;
+  background: var(--highlight);
+  color: var(--accent);
+}
+.theme-dialog {
+  margin: 70px 42px auto auto;
+  width: 390px;
+  max-height: calc(100dvh - 84px);
+  padding: 20px 24px 0;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 18px 65px var(--shadow);
+  overscroll-behavior: contain;
+}
+.theme-dialog::backdrop {
+  background: var(--scrim);
+}
+.theme-heading,
+.theme-motion,
+.theme-actions,
+.theme-notice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.theme-heading {
+  justify-content: space-between;
+}
+.theme-heading h2 {
+  font-size: 22px;
+}
+.theme-heading button,
+.theme-notice button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+}
+.theme-heading button:hover,
+.theme-notice button:hover {
+  background: var(--highlight);
+}
+.theme-dialog p {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 20px 0 10px;
+}
+.theme-options label {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 4px;
+  padding: 16px 12px;
+  cursor: pointer;
+  background: radial-gradient(
+    ellipse at right bottom,
+    var(--surface-raised),
+    var(--background) 85%
+  );
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--accent);
+}
+.theme-options strong {
+  font-size: 15px;
+}
+.theme-options small {
+  font-size: 12px;
+}
+.swatch {
+  position: absolute;
+  z-index: -1;
+  height: 100%;
+  right: -12px;
+  bottom: 0;
+  opacity: 0.62;
+  mask-image: linear-gradient(90deg, transparent 10%, black 85%);
+}
+.theme-options label:hover {
+  border-color: var(--control-border);
+}
+.theme-options label:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.theme-options label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.theme-options .lucide-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 50%;
+  stroke-width: 3;
+}
+.theme-motion {
+  min-height: 48px;
+  color: var(--text);
+  cursor: pointer;
+}
+.theme-motion input {
+  appearance: none;
+  width: 42px;
+  padding: 3px;
+  background: var(--surface-raised);
+  margin: 0 0 0 auto;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.theme-motion input::before {
+  content: "";
+  display: block;
+  background: var(--text);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.theme-motion input:checked {
+  background: var(--accent);
+}
+.theme-motion input:checked::before {
+  background: var(--on-accent);
+  transform: translateX(18px);
+}
+.theme-motion:has(:disabled),
+.theme-motion input:disabled {
+  cursor: default;
+}
+.theme-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 16px 0 max(20px, env(safe-area-inset-bottom));
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+}
+.theme-actions button {
+  flex: 1;
+  min-height: 44px;
+}
+.theme-notice {
+  position: fixed;
+  top: 66px;
+  right: 12px;
+  max-width: min(330px, calc(100% - 24px));
+  background: var(--panel);
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--warning);
+  font-size: 13px;
+  z-index: 11;
+}
+@media (max-width: 960px) {
+  .theme-trigger {
+    width: 44px;
+  }
+  .theme-trigger span {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .theme-dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    padding: 10px 18px 0;
+  }
+  .theme-options {
+    margin-top: 14px;
+  }
+  .theme-options label {
+    padding: 12px;
+  }
+}
+@media (max-height: 600px) {
+  .theme-dialog {
+    margin-top: auto;
+    max-height: 96dvh;
+  }
+  .theme-options label {
+    padding-block: 8px;
+  }
+  .theme-actions {
+    padding-block: 10px;
+  }
+}
