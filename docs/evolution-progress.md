@@ -65,7 +65,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 3A. Independencia entre paletas y fondos
 
-- [ ] Mantener los seis presets, separar preferencias, migrar la selección anterior y comprobar recuperación.
+- [x] Mantener los seis presets, separar preferencias, migrar la selección anterior y comprobar recuperación.
 - [ ] Probar las 36 combinaciones, miniaturas, pausa, vista previa, cancelar, aplicar y recargar en móvil y escritorio. Revisar contraste, gráficos y solicitudes.
 
 ### 3B. Motor matemático extensible y composición
@@ -147,3 +147,4 @@ INSTRUCCIÓN PARA CONTINUAR:
 ### Fase 3A · Independencia entre paletas y fondos
 
 - Ampliación aprobada sobre `1499214`. La composición exige en 3B un presupuesto global y compatibilidad entre dos geometrías. En 3C añade controles condicionales, bloqueos por geometría y persistencia de diseños compuestos. Se mantiene el alcance local y el despliegue conjunto sujeto a autorización independiente.
+- Hito de preferencias. Lectura compatible con v1, validación de v2 y selección independiente de tokens y fondo. Build, lint y cuatro pruebas Node superados, incluidos los 36 pares con ambos valores de pausa. Pendientes el selector y la verificación visual.

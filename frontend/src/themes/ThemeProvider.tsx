@@ -31,7 +31,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   // Synchronize the root before the first paint, including the login screen.
   useLayoutEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = appearance.theme;
+    root.dataset.theme = appearance.palette;
     root.dataset.motion = motion ? "on" : "off";
     document
       .querySelector('meta[name="theme-color"]')
@@ -39,7 +39,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
         "content",
         getComputedStyle(root).getPropertyValue("--background").trim(),
       );
-  }, [appearance.theme, motion]);
+  }, [appearance.palette, motion]);
 
   function apply() {
     setSaved(appearance);

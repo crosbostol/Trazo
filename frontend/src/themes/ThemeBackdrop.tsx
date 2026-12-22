@@ -1,10 +1,10 @@
 import { RhythmBackdrop } from "../RhythmBackdrop";
 import { useTheme } from "./themeContext";
-import type { ThemeId } from "./preference";
+import type { PresetId } from "./preference";
 import "./backdrop.css";
 
-function Pattern({ theme }: { theme: Exclude<ThemeId, "ritmo"> }) {
-  switch (theme) {
+function Pattern({ id }: { id: Exclude<PresetId, "ritmo"> }) {
+  switch (id) {
     case "marea":
       return (
         <g className="tide">
@@ -82,19 +82,17 @@ function Pattern({ theme }: { theme: Exclude<ThemeId, "ritmo"> }) {
 }
 
 export default function ThemeBackdrop() {
-  const {
-    appearance: { theme },
-  } = useTheme();
-  if (theme === "ritmo") return <RhythmBackdrop />;
+  const { id } = useTheme().appearance.background;
+  if (id === "ritmo") return <RhythmBackdrop />;
   return (
-    <div className="rhythm-backdrop" key={theme} aria-hidden="true">
+    <div className="rhythm-backdrop" key={id} aria-hidden="true">
       <svg
         className="ambient-pattern"
         viewBox="0 0 1200 680"
         fill="none"
         stroke="currentColor"
       >
-        <Pattern theme={theme} />
+        <Pattern id={id} />
       </svg>
     </div>
   );

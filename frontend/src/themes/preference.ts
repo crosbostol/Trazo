@@ -1,4 +1,4 @@
-export const themes = [
+export const presets = [
   { id: "ritmo", name: "Ritmo", color: "Verde" },
   { id: "marea", name: "Marea", color: "Azul" },
   { id: "orbita", name: "Órbita", color: "Morado" },
@@ -7,27 +7,72 @@ export const themes = [
   { id: "alba", name: "Alba", color: "Amarillo" },
 ] as const;
 
-export type ThemeId = (typeof themes)[number]["id"];
-export type Preference = { theme: ThemeId; paused: boolean };
-export const defaultPreference: Preference = { theme: "ritmo", paused: false };
-const key = "trazo.appearance.v1";
+// The six original presets pair a palette and a background with the same ID.
+export type PresetId = (typeof presets)[number]["id"];
+export type Preference = {
+  version: 2;
+  palette: PresetId;
+  background: { kind: "preset"; id: PresetId };
+  paused: boolean;
+};
 
-export function readPreference(): Preference {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    const theme = themes.find(({ id }) => id === saved?.theme);
-    if (theme && typeof saved.paused === "boolean") {
-      return { theme: theme.id, paused: saved.paused };
-    }
-  } catch {
-    // Storage can be unavailable or contain invalid JSON.
-  }
-  return defaultPreference;
+export function presetPreference(id: PresetId, paused: boolean): Preference {
+  return {
+    version: 2,
+    palette: id,
+    background: { kind: "preset", id },
+    paused,
+  };
 }
 
-export function savePreference({ theme, paused }: Preference) {
+const key = "trazo.appearance.v2";
+const legacyKey = "trazo.appearance.v1";
+
+function isPreset(value: unknown): value is PresetId {
+  return presets.some(({ id }) => id === value);
+}
+
+function readStored(key: string) {
   try {
-    localStorage.setItem(key, JSON.stringify({ theme, paused }));
+    return JSON.parse(localStorage.getItem(key) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+export function readPreference(): Preference {
+  const saved = readStored(key);
+  if (
+    saved?.version === 2 &&
+    isPreset(saved.palette) &&
+    saved.background?.kind === "preset" &&
+    isPreset(saved.background.id) &&
+    typeof saved.paused === "boolean"
+  ) {
+    return {
+      version: 2,
+      palette: saved.palette,
+      background: { kind: "preset", id: saved.background.id },
+      paused: saved.paused,
+    };
+  }
+  // Migrate in memory. Only Apply writes v2, so a preview cannot replace v1.
+  const legacy = readStored(legacyKey);
+  if (isPreset(legacy?.theme) && typeof legacy.paused === "boolean") {
+    return presetPreference(legacy.theme, legacy.paused);
+  }
+  return presetPreference("ritmo", false);
+}
+
+export function savePreference({ palette, background, paused }: Preference) {
+  try {
+    const value: Preference = {
+      version: 2,
+      palette,
+      background: { kind: background.kind, id: background.id },
+      paused,
+    };
+    localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch {
     return false;

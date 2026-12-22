@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Eye, Palette, Pause, Play, X } from "lucide-react";
-import { themes, type ThemeId } from "./preference";
+import { presets, presetPreference, type PresetId } from "./preference";
 import { useTheme } from "./themeContext";
 import "./selector.css";
 
-function Swatch({ id }: { id: ThemeId }) {
+function Swatch({ id }: { id: PresetId }) {
   return (
     <svg
       className="swatch"
@@ -99,20 +99,24 @@ export default function ThemeSelector() {
         <p>Elige un tema para verlo en tu diario.</p>
         <fieldset className="theme-options">
           <legend className="sr-only">Tema</legend>
-          {themes.map(({ id, name, color }) => (
+          {presets.map(({ id, name, color }) => (
             <label key={id} data-theme={id}>
               <input
                 className="sr-only"
                 type="radio"
                 name="theme"
                 value={id}
-                checked={appearance.theme === id}
-                onChange={() => preview({ ...appearance, theme: id })}
+                checked={
+                  appearance.palette === id && appearance.background.id === id
+                }
+                onChange={() =>
+                  preview(presetPreference(id, appearance.paused))
+                }
               />
               <Swatch id={id} />
               <strong>{name}</strong>
               <small>{color}</small>
-              {appearance.theme === id && (
+              {appearance.palette === id && appearance.background.id === id && (
                 <Check aria-hidden="true" size={18} />
               )}
             </label>
