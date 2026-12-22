@@ -60,6 +60,8 @@ function Swatch({ id }: { id: PresetId }) {
 export default function ThemeSelector() {
   const dialog = useRef<HTMLDialogElement>(null);
   const { appearance, preview, apply, reduced } = useTheme();
+  const [customize, setCustomize] = useState(false);
+  const { palette, background } = appearance;
   const [compact, setCompact] = useState(false);
   const [temporary, setTemporary] = useState(false);
   useEffect(() => () => preview(null), [preview]);
@@ -76,7 +78,10 @@ export default function ThemeSelector() {
         aria-label="Apariencia"
         aria-haspopup="dialog"
         title="Apariencia"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          setCustomize(palette !== background.id);
+          dialog.current?.showModal();
+        }}
       >
         <Palette size={18} /> <span>Apariencia</span>
       </button>
@@ -96,31 +101,70 @@ export default function ThemeSelector() {
             <X size={20} />
           </button>
         </div>
-        <p>Elige un tema para verlo en tu diario.</p>
-        <fieldset className="theme-options">
-          <legend className="sr-only">Tema</legend>
-          {presets.map(({ id, name, color }) => (
-            <label key={id} data-theme={id}>
-              <input
-                className="sr-only"
-                type="radio"
-                name="theme"
-                value={id}
-                checked={
-                  appearance.palette === id && appearance.background.id === id
-                }
-                onChange={() =>
-                  preview(presetPreference(id, appearance.paused))
-                }
-              />
-              <Swatch id={id} />
-              <strong>{name}</strong>
-              <small>{color}</small>
-              {appearance.palette === id && appearance.background.id === id && (
-                <Check aria-hidden="true" size={18} />
-              )}
-            </label>
-          ))}
+        <div className="theme-mode" role="group" aria-label="Modo de selección">
+          <button aria-pressed={!customize} onClick={() => setCustomize(false)}>
+            Temas
+          </button>
+          <button aria-pressed={customize} onClick={() => setCustomize(true)}>
+            Personalizar
+          </button>
+        </div>
+        {customize && (
+          <fieldset className="palette-options">
+            <legend>
+              Paleta{" "}
+              <span>{presets.find((item) => item.id === palette)?.color}</span>
+            </legend>
+            {presets.map(({ id, color }) => (
+              <label key={id} data-theme={id} title={color}>
+                <input
+                  className="sr-only"
+                  type="radio"
+                  name="palette"
+                  aria-label={color}
+                  value={id}
+                  checked={palette === id}
+                  onChange={() => preview({ ...appearance, palette: id })}
+                />
+                <span>
+                  {palette === id && <Check aria-hidden="true" size={16} />}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <fieldset
+          className={customize ? "theme-options backgrounds" : "theme-options"}
+        >
+          <legend className={customize ? undefined : "sr-only"}>
+            {customize ? "Fondo" : "Tema"}
+          </legend>
+          {presets.map(({ id, name, color }) => {
+            const checked =
+              background.id === id && (customize || palette === id);
+            return (
+              <label key={id} data-theme={customize ? palette : id}>
+                <input
+                  className="sr-only"
+                  type="radio"
+                  name={customize ? "background" : "theme"}
+                  value={id}
+                  checked={checked}
+                  onChange={() =>
+                    preview(
+                      customize
+                        ? { ...appearance, background: { kind: "preset", id } }
+                        : presetPreference(id, appearance.paused),
+                    )
+                  }
+                />
+                <Swatch id={id} />
+                <strong>{name}</strong>
+                {!customize && <small>{color}</small>}
+                {checked && <Check aria-hidden="true" size={18} />}
+              </label>
+            );
+          })}
         </fieldset>
         <label className="theme-motion">
           {appearance.paused || reduced ? (

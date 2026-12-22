@@ -13,10 +13,19 @@ const browser = await chromium.launch({
   headless: true,
 });
 const origin = "http://127.0.0.1:4173";
-const out = fileURLToPath(new URL("../artifacts/themes/", import.meta.url));
+const out = fileURLToPath(new URL("../artifacts/themes-3a/", import.meta.url));
 const dist = fileURLToPath(new URL("../frontend/dist/", import.meta.url));
 
 const themes = ["ritmo", "marea", "orbita", "pulso", "impulso", "alba"];
+const patterns = {
+  ritmo: ".rhythm-lanes",
+  marea: ".tide",
+  orbita: ".spiral",
+  pulso: ".pulse",
+  impulso: ".rise",
+  alba: ".dawn",
+};
+const key = "trazo.appearance.v2";
 const dashboard = {
   from: "2026-02-02",
   to: "2026-02-08",
@@ -112,6 +121,11 @@ function checkColors() {
     if (actual !== color(token))
       throw Error([selector, actual, color(token)].join(" "));
   }
+  const light = document.querySelector(".ambient-pattern, .rhythm-lanes stop");
+  const property = light.matches("stop") ? "stopColor" : "color";
+  if (getComputedStyle(light)[property] !== color("light")) {
+    throw Error("Background does not inherit the active palette");
+  }
   probe.remove();
   return { minText, minIcon };
 }
@@ -158,6 +172,16 @@ try {
     const toggle = page.getByRole("switch");
     const choose = (id) =>
       page.locator(".theme-options label[data-theme=" + id + "]").click();
+    const customize = dialog.getByRole("button", {
+      name: "Personalizar",
+      exact: true,
+    });
+    const selectPalette = (id) =>
+      dialog.locator(".palette-options label[data-theme=" + id + "]").click();
+    const selectBackground = (id) =>
+      dialog.locator(".backgrounds label:has(input[value=" + id + "])").click();
+    const stored = () =>
+      page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
     const apply = () => dialog.getByText("Aplicar", { exact: true }).click();
     const theme = () => page.locator("html").getAttribute("data-theme");
     const screenshot = (name) =>
@@ -174,6 +198,16 @@ try {
     assert.equal(await theme(), "ritmo");
     await open.focus();
     await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    assert.equal(
+      await page.evaluate(() => document.activeElement.textContent),
+      "Temas",
+    );
+    await page.keyboard.press("Tab");
+    assert.equal(
+      await page.evaluate(() => document.activeElement.textContent),
+      "Personalizar",
+    );
     await page.keyboard.press("Tab");
     assert.equal(
       await page.evaluate(() => document.activeElement.value),
@@ -203,6 +237,36 @@ try {
     await dialog.getByText("Cancelar").click();
     assert.equal(await theme(), "ritmo");
     assert.equal(await page.evaluate(() => localStorage.length), 0);
+    await open.click();
+    await customize.click();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await theme(), "marea");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.locator(patterns.alba).count(), 1);
+    assert.equal(await theme(), "marea");
+    await selectBackground("pulso");
+    await page.waitForTimeout(350);
+    assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    const legend = dialog.locator(".palette-options legend span");
+    assert.equal(await legend.innerText(), "Azul");
+    assert.ok(
+      await legend.evaluate((el) => {
+        const text = getComputedStyle(el);
+        return (
+          text.backgroundColor === "rgba(0, 0, 0, 0)" &&
+          text.display === "inline"
+        );
+      }),
+    );
+    await screenshot("customize");
+    await dialog.getByRole("button", { name: "Ver tema en el diario" }).click();
+    await screenshot("custom-preview");
+    await page.keyboard.press("Escape");
+    assert.equal(await theme(), "ritmo");
+    assert.equal(await page.locator(patterns.ritmo).count(), 1);
+    assert.equal(await stored(), null);
     const baseline = requests.length;
     let minText = Infinity,
       minIcon = Infinity,
@@ -234,6 +298,54 @@ try {
       minIcon = Math.min(minIcon, metrics.minIcon);
       await screenshot(id);
     }
+    // Exercise the real selector for every pair, including the six presets.
+    for (const palette of themes) {
+      for (const background of themes) {
+        await open.click();
+        await customize.click();
+        await selectPalette(palette);
+        await selectBackground(background);
+        assert.equal(await theme(), palette);
+        assert.equal(await page.locator(patterns[background]).count(), 1);
+        assert.ok(
+          await dialog.locator(".backgrounds .swatch").evaluateAll((icons) => {
+            const primary = getComputedStyle(
+              document.querySelector(".page-title .primary"),
+            );
+            const accent = primary.getPropertyValue("--accent");
+            return (
+              icons.length === 6 &&
+              icons.every(
+                (icon) =>
+                  getComputedStyle(icon).getPropertyValue("--accent") ===
+                  accent,
+              )
+            );
+          }),
+        );
+        await apply();
+        assert.deepEqual(await stored(), {
+          version: 2,
+          palette,
+          background: { kind: "preset", id: background },
+          paused: false,
+        });
+        await page.waitForTimeout(500);
+        assert.equal(await page.locator(".rhythm-backdrop").count(), 1);
+        assert.equal(await page.locator(patterns[background]).count(), 1);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        const { minText: text, minIcon: icon } =
+          await page.evaluate(checkColors);
+        minText = Math.min(minText, text);
+        minIcon = Math.min(minIcon, icon);
+        await screenshot(palette + "-" + background);
+      }
+      console.log(width, palette, "6 backgrounds passed");
+    }
     assert.deepEqual(requests.slice(baseline), []);
     await page.evaluate(() => {
       Object.defineProperty(document, "hidden", {
@@ -251,12 +363,22 @@ try {
       () => document.documentElement.dataset.motion === "on",
     );
     await open.click();
+    await customize.click();
+    await selectBackground("ritmo");
     await toggle.click();
     await apply();
     await page.reload();
     await open.waitFor();
     await idle();
     assert.equal(await theme(), "alba");
+    assert.equal(await page.locator(patterns.ritmo).count(), 1);
+    await open.click();
+    assert.equal(await customize.getAttribute("aria-pressed"), "true");
+    await selectPalette("pulso");
+    await selectBackground("orbita");
+    await dialog.getByText("Cancelar").click();
+    assert.equal(await theme(), "alba");
+    assert.equal(await page.locator(patterns.ritmo).count(), 1);
     await open.click();
     assert.ok(await toggle.isChecked());
     await toggle.click();
@@ -265,7 +387,9 @@ try {
     await idle();
     await open.click();
     assert.ok(await toggle.isDisabled());
+    await dialog.getByRole("button", { name: "Temas", exact: true }).click();
     await choose("pulso");
+    assert.equal(await page.locator(patterns.pulso).count(), 1);
     await apply();
     await idle();
     await page.getByRole("button", { name: "Sesiones", exact: true }).click();
@@ -275,15 +399,36 @@ try {
     await page.locator(".recharts-default-tooltip").first().waitFor();
     await screenshot("tooltip");
     await idle();
-    await page.evaluate(() =>
-      localStorage.setItem(
-        localStorage.key(0),
-        '{"theme":"unknown","paused":true}',
-      ),
-    );
+    await page.evaluate((k) => localStorage.setItem(k, "invalid"), key);
     await page.reload();
     await open.waitFor();
     assert.equal(await theme(), "ritmo");
+    await page.evaluate((k) => {
+      localStorage.removeItem(k);
+      localStorage.setItem(
+        "trazo.appearance.v1",
+        JSON.stringify({ theme: "orbita", paused: true }),
+      );
+    }, key);
+    await page.reload();
+    await open.waitFor();
+    assert.equal(await theme(), "orbita");
+    assert.equal(await page.locator(patterns.orbita).count(), 1);
+    assert.equal(await stored(), null);
+    await open.click();
+    await customize.click();
+    await selectPalette("ritmo");
+    await apply();
+    assert.deepEqual(await stored(), {
+      version: 2,
+      palette: "ritmo",
+      background: { kind: "preset", id: "orbita" },
+      paused: true,
+    });
+    await page.reload();
+    await open.waitFor();
+    assert.equal(await theme(), "ritmo");
+    assert.equal(await page.locator(patterns.orbita).count(), 1);
     await page.addInitScript(() =>
       Object.defineProperty(window, "localStorage", {
         get() {
