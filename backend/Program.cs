@@ -165,7 +165,14 @@ if (app.Environment.IsDevelopment())
     }
 }
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        if (context.Context.Request.Path == "/ai-import.txt")
+            context.Context.Response.ContentType = "text/plain; charset=utf-8";
+    }
+});
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

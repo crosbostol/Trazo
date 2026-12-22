@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="../../frontend/public/ai-import.txt" Link="ai-import.txt" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../backend/Progress.Api.csproj" />
   </ItemGroup>
 </Project>

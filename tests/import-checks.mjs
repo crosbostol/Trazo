@@ -1,8 +1,20 @@
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { exportActivityJson } from '../frontend/src/exportActivity.ts'
 import { field, formatActivityJson, updateSubjective, validateActivityJson } from '../frontend/src/importActivity.ts'
 
 export async function checkImport(request, today) {
+  const guide = readFileSync(new URL('../frontend/public/ai-import.txt', import.meta.url), 'utf8')
+  for (const [, json] of guide.matchAll(/```json\s*([\s\S]+?)\s*```/g)) {
+    const expected = validateActivityJson(json)
+    const created = await request('/api/activities', 'POST', json, 201)
+    const route = '/api/activities/' + created.id
+    try {
+      assert.partialDeepStrictEqual(await request(route), expected)
+    } finally {
+      await request(route, 'DELETE', undefined, 204)
+    }
+  }
   const source = `{"date":"${today}","type":"Running","durationSeconds":1800,"mood":null,"energy":null,"rpe":null,"subjectiveNotes":null,"notes":null,"running":{"distanceKm":5,"averagePaceSecondsPerKm":360,"averageHeartRate":null,"laps":[{"lapNumber":1,"durationSeconds":360,"distanceKm":1}]},"rawPayload":{"id":9007199254740993,"big":1e400,"small":1.234567890123456789,"quoted":"{\\\"mood\\\":2}","nested":[{},[],null,true,false],"mood":1}}`
   const formatted = formatActivityJson(source)
   assert.equal(formatted.replace(/\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/g, ''), source)

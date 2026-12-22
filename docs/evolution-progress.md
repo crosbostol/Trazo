@@ -2,13 +2,13 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 1. **Siguiente:** 2, documentación pública para IA, razonamiento **Medio**. El usuario selecciona manualmente el nivel en la interfaz. Esperar su autorización antes de empezar.
+**Última fase completada:** 1. **En curso:** 2, documentación pública para IA, autorizada con razonamiento **Medio**. El usuario selecciona manualmente el nivel en la interfaz. Esperar su autorización antes de empezar.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
 | 0 | Preparación y documentación del plan | Medio | Completada | Plan aprobado |
 | 1 | Errores detallados de importación | Alto | Completada | 0 |
-| 2 | Documentación pública para IA | Medio | Pendiente de autorización | 1 |
+| 2 | Documentación pública para IA | Medio | En curso | 1 |
 | 3 | Paletas de colores y fondos animados | Alto | Pendiente | 2 en la secuencia acordada |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3 en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
@@ -106,3 +106,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Pendiente de integración en fase 6: ejecutar `node tests/api-smoke.mjs` con SQL Server desechable y comprobar persistencia real, autenticación y CSRF integrados. El lector agrupa errores por etapa y limita la respuesta a 50. La validación completa de dominio requiere corregir primero la deserialización.
 - Costo: sin infraestructura ni lecturas adicionales de actividades para validar. El análisis del documento usa memoria temporal y el diagnóstico de tipos se amplía al fallar la deserialización. Medir con cargas grandes en fase 6. Sin push, Azure ni producción.
 - Próximo paso únicamente autorizado por el usuario: fase 2 con razonamiento **Medio**. No iniciada.
+
+### Fase 2 · Guía pública para IA
+
+- Hito de contrato. Guía estática con seis ejemplos sintéticos. Superadas las pruebas de campos, enums, validación local y POST del lector compartido en Kestrel. Verificados el archivo del build y las rutas protegidas en el backend local. Pendiente la interfaz y la prueba SQL desechable.

@@ -1,3 +1,6 @@
+using System.Text.RegularExpressions;
+using Progress.Api.DTOs;
+using Progress.Api.Models;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -13,7 +16,7 @@ app.MapPost("/", async (HttpRequest request, CancellationToken ct) =>
     var input = await ActivityInput.ReadAsync(request, ct);
     if (input.Error != null) return input.Error;
     using var payload = input.Request!.RawPayload;
-    return Results.Ok(new { raw = payload?.RootElement.GetRawText() });
+    return Results.Ok(new { raw = payload?.RootElement.GetRawText(), type = input.Request.Type.ToString() });
 });
 app.Urls.Add("http://127.0.0.1:0");
 await app.StartAsync();
@@ -73,5 +76,29 @@ Check(ok.GetProperty("raw").GetString() == raw, "payload changed");
 await Send("""{"date":"2026-01-01","type":"Strength","durationSeconds":10,"exercises":[{"exerciseName":"X","order":0,"sets":[{"setNumber":1,"reps":0,"durationSeconds":1,"weightKg":0}]}]}""", 200);
 var walking = await Send("""{"date":"2026-01-01","type":"Walking","durationSeconds":10,"walking":{"steps":-1,"averagePaceSecondsPerKm":0,"aerobicTrainingEffect":6}}""");
 foreach (var key in new[] {"steps","averagePaceSecondsPerKm","aerobicTrainingEffect"}) Issue(walking,"walking."+key);
+// Compare the public guide with the creation contract, not the read model.
+var guide = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "ai-import.txt"));
+var rules = guide.Split("## Seis ejemplos")[0];
+foreach (var model in new[] { typeof(CreateActivityRequest), typeof(RunningDetails), typeof(WalkingDetails),
+    typeof(RunningLap), typeof(ExerciseRequest), typeof(SetRequest) })
+    foreach (var property in model.GetProperties().Where(p => p.Name != "ActivityId"))
+    {
+        var key = JsonNamingPolicy.CamelCase.ConvertName(property.Name);
+        Check(Regex.IsMatch(rules, $@"\b{key}\b"), $"Missing guide field {model.Name}.{key}");
+    }
+foreach (var name in Enum.GetNames<SetSide>().Concat(Enum.GetNames<ActivityType>()))
+    Check(Regex.IsMatch(rules, $@"\b{name}\b"), $"Missing enum {name}");
+var types = new HashSet<string>();
+foreach (Match block in Regex.Matches(guide, @"```json\s*([\s\S]+?)\s*```"))
+{
+    var body = block.Groups[1].Value;
+    var result = await Send(body, 200);
+    Check(types.Add(result.GetProperty("type").GetString()!), "Repeated example");
+    using var original = JsonDocument.Parse(body);
+    if (original.RootElement.TryGetProperty("rawPayload", out var rawValue))
+        Check(result.GetProperty("raw").GetString() == rawValue.GetRawText(), "Example payload changed");
+}
+Check(types.SetEquals(Enum.GetNames<ActivityType>()), "Expected one example per activity type");
+Console.WriteLine($"PASS guide fields, enums and {types.Count} HTTP round trips");
 await app.StopAsync();
 Console.WriteLine("PASS HTTP import binding, syntax, domain, nested issues, redaction, legacy errors and exact payload");
