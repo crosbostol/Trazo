@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 3. **En curso:** 3A, independencia entre paletas y fondos. Ampliación 3A–3C aprobada. Solo 3A autorizada para implementación en esta ejecución.
+**Última fase completada:** 3A. **Siguiente:** 3B, motor matemático extensible y composición. Esperar autorización y selección manual de razonamiento **Alto**.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -10,8 +10,8 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 1 | Errores detallados de importación | Alto | Completada | 0 |
 | 2 | Documentación pública para IA | Medio | Completada | 1 |
 | 3 | Paletas de colores y fondos animados | Alto | Completada | 2 en la secuencia acordada |
-| 3A | Independencia entre paletas y fondos | Alto | En curso | 3 |
-| 3B | Motor matemático extensible y composición | Alto | Pendiente | 3A |
+| 3A | Independencia entre paletas y fondos | Alto | Completada | 3 |
+| 3B | Motor matemático extensible y composición | Alto | Pendiente de autorización | 3A |
 | 3C | Editor visual y biblioteca de diseños | Alto | Pendiente | 3B |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3C en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
@@ -66,7 +66,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 ### 3A. Independencia entre paletas y fondos
 
 - [x] Mantener los seis presets, separar preferencias, migrar la selección anterior y comprobar recuperación.
-- [ ] Probar las 36 combinaciones, miniaturas, pausa, vista previa, cancelar, aplicar y recargar en móvil y escritorio. Revisar contraste, gráficos y solicitudes.
+- [x] Probar las 36 combinaciones, miniaturas, pausa, vista previa, cancelar, aplicar y recargar en móvil y escritorio. Revisar contraste, gráficos y solicitudes.
 
 ### 3B. Motor matemático extensible y composición
 
@@ -142,9 +142,14 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Superados build TypeScript/Vite, lint, 12 pruebas Node y las suites de temas e importación en Edge con Playwright a 320 × 568, 390 × 844 y 1440 × 960 para temas y los tres anchos para importación. Datos sintéticos e interceptación local. Se comprobaron teclado, Escape, cancelar, aplicar, recarga, almacenamiento bloqueado o inválido, gráficos, tooltip, movimiento reducido y visibilidad simulada. Se guardaron 27 capturas en `artifacts/themes/`, fuera de Git.
 - Contrastes mínimos medidos en los pares de tokens probados, redondeados a dos decimales, de 5,06 a 1 para texto y 5,25 a 1 para elementos gráficos. Un fondo montado y hasta cinco animaciones CSS activas en las muestras del resumen. Cero solicitudes al recorrer los seis temas después de la carga. La personalización se procesa en el navegador, sin consultas propias a Cosmos DB ni servicios nuevos. La batería y el consumo de GPU en teléfono físico quedan por medir en integración.
 - Para repetir con Node 24 y Playwright disponible según [las instrucciones de UI](../tests/import-ui.md), ejecutar desde la raíz `npm --prefix frontend run build`, `npm --prefix frontend run lint`, `node --test tests/themes.test.mjs tests/import-issues.test.mjs tests/import-export.test.mjs tests/ai-guide.test.mjs`, `node tests/themes-ui.mjs` y `node tests/import-ui.mjs`.
-- Punto de recuperación local mediante el commit `Record phase three verification and save the original themes baseline`. La solicitud posterior sobre paletas independientes, editor y biblioteca queda en análisis, pendiente de aprobación. Sin push, despliegue ni operaciones en Azure.
+- Punto de recuperación local mediante el commit `Record phase three verification and save the original themes baseline`. La ampliación sobre paletas independientes, editor y biblioteca se aprobó después de este cierre. Sin push, despliegue ni operaciones en Azure.
 
 ### Fase 3A · Independencia entre paletas y fondos
 
-- Ampliación aprobada sobre `1499214`. La composición exige en 3B un presupuesto global y compatibilidad entre dos geometrías. En 3C añade controles condicionales, bloqueos por geometría y persistencia de diseños compuestos. Se mantiene el alcance local y el despliegue conjunto sujeto a autorización independiente.
-- Hito de preferencias. Lectura compatible con v1, validación de v2 y selección independiente de tokens y fondo. Build, lint y cuatro pruebas Node superados, incluidos los 36 pares con ambos valores de pausa. Pendientes el selector y la verificación visual.
+- Ampliación aprobada sobre `1499214` y registrada en `0629874`. La composición exige en 3B un presupuesto global y compatibilidad entre dos geometrías. En 3C añade controles condicionales, bloqueos por geometría y persistencia de diseños compuestos. Se mantiene el alcance local y el despliegue conjunto sujeto a autorización independiente.
+- `4de72d0` incorpora la lectura compatible con v1, validación de v2 y selección independiente de tokens y fondo. Build, lint y cuatro pruebas Node superados, incluidos los 36 pares con ambos valores de pausa. Las pruebas del selector corresponden al hito siguiente.
+- `d59b7eb` añade el selector independiente y su prueba visual. El selector conserva los accesos originales en Temas y añade Personalizar con seis colores y miniaturas que heredan el color elegido. Al abrir una combinación mixta se muestra Personalizar. Al cambiar entre vistas se conserva el borrador. Aplicar escribe `trazo.appearance.v2` y mantiene la entrada anterior como respaldo. Si v2 es inválida se intenta recuperar v1 antes de volver a Ritmo.
+- La primera pasada de las 36 combinaciones en tres anchos detectó visualmente que el nombre de la paleta heredaba el estilo de los círculos. Se acotó el selector CSS y se añadió una prueba de regresión. Build, lint, Prettier, 13 pruebas Node y regresiones de importación superadas.
+- Verificación final en Edge con Playwright y datos sintéticos. Se ejecutaron los comandos de la fase 3 con las pruebas ampliadas. Las 36 combinaciones pasaron a 320, 390 y 1440 px (108 casos). Se comprobaron los SVG, la paleta en gráficos y miniaturas, el almacenamiento, teclado, cancelación, recarga, preferencia anterior, pausa, pestaña oculta simulada y movimiento reducido. Los pares de tokens comprobados mantienen mínimos de 5,06 a 1 en texto y 5,25 a 1 en elementos gráficos. Capturas y galería local en `artifacts/themes-3a/index.html`, fuera de Git.
+- Un fondo activo y cero solicitudes adicionales durante los cambios en los tres tamaños. Sin servicios nuevos, procesamiento gráfico en servidor ni acceso a Cosmos DB. Batería y GPU en teléfono físico pendientes para integración. Sin push, despliegue ni operaciones en Azure.
+- Cierre local mediante `Record phase 3A results and hand off to the generator phase`. Detenerse antes de 3B y esperar autorización.
