@@ -2,14 +2,14 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 2. **En curso:** 3, paletas de colores y fondos animados, razonamiento **Alto**.
+**Última fase completada:** 3. **Punto de reanudación:** esperar la decisión sobre personalización avanzada. El siguiente paso del plan original es la fase 4, con razonamiento **Muy alto** y autorización independiente.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
 | 0 | Preparación y documentación del plan | Medio | Completada | Plan aprobado |
 | 1 | Errores detallados de importación | Alto | Completada | 0 |
 | 2 | Documentación pública para IA | Medio | Completada | 1 |
-| 3 | Paletas de colores y fondos animados | Alto | En curso | 2 en la secuencia acordada |
+| 3 | Paletas de colores y fondos animados | Alto | Completada | 2 en la secuencia acordada |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3 en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
 | 6 | Integración, regresiones y optimización | Alto | Pendiente | 1 a 5 |
@@ -57,8 +57,8 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 3. Paletas de colores y fondos animados
 
-- [ ] Implementar tokens, seis paletas y fondos, verde inicial, previsualización, cancelación y persistencia por navegador.
-- [ ] Probar teclado, contraste, recarga, preferencia inválida, movimiento reducido y pausa al ocultar pestaña. Revisar gráficos, semántica, batería y ausencia de tráfico periódico. Guardar evidencia visual local.
+- [x] Implementar tokens, seis paletas y fondos, verde inicial, previsualización, cancelación y persistencia por navegador.
+- [x] Probar teclado, contraste, recarga, preferencia inválida, movimiento reducido y pausa al ocultar pestaña. Revisar gráficos, semántica, batería y ausencia de tráfico periódico. Guardar evidencia visual local.
 
 ### 4. Motor estadístico de inteligencia deportiva
 
@@ -118,4 +118,9 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### Fase 3 · Paletas de colores y fondos animados
 
-- Primer hito. Tokens de seis paletas, selector con previsualización, persistencia local y control de movimiento en la interfaz y los gráficos. Build y lint del frontend superados. Quedan los fondos diferenciados y la verificación en navegador.
+- Primer hito. Tokens de seis paletas, selector con previsualización, persistencia local y control de movimiento en la interfaz y los gráficos. Build y lint del frontend superados. Tres pruebas Node de almacenamiento superadas. Commit `3ac54ac`.
+- `60a060b` incorpora los fondos SVG, la vista compacta «Ver tema en el diario» y [las pruebas visuales](../tests/themes-ui.mjs). La revisión a 320 px motivó el modo compacto. Se corrigieron su posición en escritorio y una etiqueta accesible que coincidía con la vista previa de Importar.
+- Superados build TypeScript/Vite, lint, 12 pruebas Node y las suites de temas e importación en Edge con Playwright a 320 × 568, 390 × 844 y 1440 × 960 para temas y los tres anchos para importación. Datos sintéticos e interceptación local. Se comprobaron teclado, Escape, cancelar, aplicar, recarga, almacenamiento bloqueado o inválido, gráficos, tooltip, movimiento reducido y visibilidad simulada. Se guardaron 27 capturas en `artifacts/themes/`, fuera de Git.
+- Contrastes mínimos medidos en los pares de tokens probados, redondeados a dos decimales, de 5,06 a 1 para texto y 5,25 a 1 para elementos gráficos. Un fondo montado y hasta cinco animaciones CSS activas en las muestras del resumen. Cero solicitudes al recorrer los seis temas después de la carga. La personalización se procesa en el navegador, sin consultas propias a Cosmos DB ni servicios nuevos. La batería y el consumo de GPU en teléfono físico quedan por medir en integración.
+- Para repetir con Node 24 y Playwright disponible según [las instrucciones de UI](../tests/import-ui.md), ejecutar desde la raíz `npm --prefix frontend run build`, `npm --prefix frontend run lint`, `node --test tests/themes.test.mjs tests/import-issues.test.mjs tests/import-export.test.mjs tests/ai-guide.test.mjs`, `node tests/themes-ui.mjs` y `node tests/import-ui.mjs`.
+- Punto de recuperación local mediante el commit `Record phase three verification and save the original themes baseline`. La solicitud posterior sobre paletas independientes, editor y biblioteca queda en análisis, pendiente de aprobación. Sin push, despliegue ni operaciones en Azure.
