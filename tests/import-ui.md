@@ -1,5 +1,29 @@
 # Comprobación de UI de importación
 
+## Pruebas locales de fase 1
+
+Con .NET 10, Node 24 y las dependencias del frontend instaladas, ejecutar desde la raíz.
+
+```powershell
+dotnet build backend
+dotnet run --project tests/ImportChecks
+dotnet run --project tests/CosmosChecks
+node --test tests/import-export.test.mjs tests/import-issues.test.mjs
+npm --prefix frontend run build
+npm --prefix frontend run lint
+node tests/import-ui.mjs
+```
+
+[ImportChecks](ImportChecks/Program.cs) inicia un servidor HTTP efímero en loopback para probar el lector y validador compartidos. Comprueba HTTP 400, `errors` e `issues`, rutas con índices, redacción de datos, campos relacionados, nulos y precisión. El servidor de prueba no guarda actividades.
+
+[La prueba de interfaz](import-ui.mjs) requiere Playwright disponible para Node o `PLAYWRIGHT_MODULE` con la ruta local de su `index.mjs`. Usa Edge por defecto y admite `PLAYWRIGHT_CHANNEL`. Intercepta todas las solicitudes en el navegador, sirve el build local y simula el API con datos sintéticos. No requiere levantar Vite ni conectarse a una base de datos. Las capturas de 320, 390 y 1440 px quedan fuera de Git en `artifacts/import-phase1/`.
+
+Comprobar que Validar y Formatear no envíen el registro. En un error, el JSON permanece en el editor. Las rutas únicas se pueden localizar y las ambiguas no deben saltar a una posición arbitraria. En un móvil, verificar que el teclado no cubra la selección. La copia solo debe contener indicaciones controladas. La expiración de sesión permite recuperar el borrador en la misma pestaña sin reenviar el POST. El cierre explícito, la navegación fuera del flujo, la recarga y el guardado exitoso descartan el borrador.
+
+La integración con persistencia SQL requiere el contenedor local y `node tests/api-smoke.mjs` con su base desechable. Sus [comprobaciones de importación](import-checks.mjs) incluyen ida y vuelta de vueltas sin IDs generados y errores múltiples. No ejecutar las pruebas de nube como sustituto.
+
+## Antecedente de la verificación manual
+
 Ejecutada con el navegador integrado el 23 de septiembre de 2026, contra una
 base PostgreSQL desechable `progress_test_1790088098033`, sin modificar `progress`.
 No requiere instalar una librería E2E. Esta es una prueba de aceptación asistida

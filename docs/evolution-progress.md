@@ -2,13 +2,13 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 0. **En curso:** 1, autorizada con razonamiento recomendado **Alto**. El usuario selecciona manualmente el nivel en la interfaz.
+**Última fase completada:** 1. **Siguiente:** 2, documentación pública para IA, razonamiento **Medio**. El usuario selecciona manualmente el nivel en la interfaz. Esperar su autorización antes de empezar.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
 | 0 | Preparación y documentación del plan | Medio | Completada | Plan aprobado |
-| 1 | Errores detallados de importación | Alto | En curso | 0 |
-| 2 | Documentación pública para IA | Medio | Pendiente | 1 |
+| 1 | Errores detallados de importación | Alto | Completada | 0 |
+| 2 | Documentación pública para IA | Medio | Pendiente de autorización | 1 |
 | 3 | Paletas de colores y fondos animados | Alto | Pendiente | 2 en la secuencia acordada |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3 en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
@@ -46,9 +46,9 @@ INSTRUCCIÓN PARA CONTINUAR:
 ### 1. Errores detallados de importación
 
 - [x] Ampliar Problem Details de ambos proveedores con rutas precisas, códigos y errores múltiples. Mantener el contrato y validación actuales.
-- [ ] Conservar JSON y vista previa local hasta confirmar. Añadir navegación a errores y copia saneada para ChatGPT. Cubrir sesión vencida, CSRF, fallos de red, tamaño, mantenimiento y doble envío.
-- [ ] Corregir IDs anidados exportados. Probar ida y vuelta con vueltas, sets, números extremos, claves duplicadas, Unicode y CRLF.
-- [ ] Ampliar [import-checks](../tests/import-checks.mjs) y automatizar el [flujo móvil](../tests/import-ui.md). Comprobar errores independientes y que el resumen no filtre valores privados.
+- [x] Conservar JSON y vista previa local hasta confirmar. Añadir navegación a errores y copia saneada para ChatGPT. Cubrir sesión vencida, CSRF, fallos de red, tamaño, mantenimiento y doble envío.
+- [x] Corregir IDs anidados exportados. Probar ida y vuelta con vueltas, sets, números extremos, claves duplicadas, Unicode y CRLF.
+- [x] Ampliar [import-checks](../tests/import-checks.mjs) y automatizar el [flujo móvil](../tests/import-ui.md). Comprobar errores independientes y que el resumen no filtre valores privados.
 
 ### 2. Documentación pública para IA
 
@@ -93,9 +93,16 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Validación documental superada en los tres Markdown preparados. Se comprobaron 50 enlaces locales, UTF-8, bloques de código, ocho fases con sus niveles, referencias cruzadas y `git diff --cached --check`. Sin pruebas de aplicación por tratarse de documentación.
 - Commit de cierre: `Document approved Trazo evolution plan and phase tracking`.
 - Pendiente: toda la implementación. La cobertura de actividades reales, el estado vigente de Azure y el costo efectivo siguen sin verificarse. No consultar producción.
-- Reanudar solo al recibir «Autorizar fase 1» o equivalente con razonamiento Alto.
+- La autorización de la fase 1 se recibió después de este cierre.
 
 ### Fase 1 · Importación
 
-- Hito de backend. Lector compartido por los dos POST, diagnósticos por campo y validación cruzada. Build de backend y pruebas HTTP locales de `tests/ImportChecks` superadas. Falta completar cliente, exportación y verificación visual.
+- Hito de backend. Lector compartido por los dos POST, diagnósticos por campo y validación cruzada. Build de backend y pruebas HTTP locales de `tests/ImportChecks` superadas. El cliente, la exportación y la revisión visual se completaron en los hitos siguientes.
 - Sin Docker ni SQL Server local disponibles. Las pruebas HTTP del lector usan Kestrel en loopback, sin bases de datos ni accesos externos.
+- `f0482ea` incorpora el lector y las reglas compartidas. `a330151` elimina identificadores internos al exportar vueltas y detalles. `09cc98d` integra la lista de errores, selección del campo, copia saneada, recuperación del borrador y pruebas móviles. Commit de cierre: `Record phase one import checks and handoff`.
+- Verificación local superada. Build backend, HTTP de [ImportChecks](../tests/ImportChecks/Program.cs), cinco grupos de CosmosChecks sin servicios, ocho pruebas Node de importación/exportación, build TypeScript/Vite, lint sin advertencias y [Playwright](../tests/import-ui.mjs) a 320, 390 y 1440 px. [Comandos y alcance](../tests/import-ui.md). El SDK y npm se ejecutaron desde las herramientas locales de `artifacts/tooling`.
+- El ensayo de expiración detectó dos redirecciones concurrentes al iniciar sesión. Se unificó el retorno en AuthGate y se comprobó la recuperación del JSON sin reenvío y su limpieza al salir o guardar. También pasaron doble pulsación, denegación de portapapeles, CSRF, permisos, tamaño, limitación, red, almacenamiento y mantenimiento con API simulada.
+- Capturas locales revisadas en `artifacts/import-phase1/errors-320.png`, `errors-390.png` y `errors-1440.png`, fuera de Git. Se ajustó el corte de rutas largas en móvil. Las pruebas emulan tamaños de navegador y no sustituyen un teléfono físico.
+- Pendiente de integración en fase 6: ejecutar `node tests/api-smoke.mjs` con SQL Server desechable y comprobar persistencia real, autenticación y CSRF integrados. El lector agrupa errores por etapa y limita la respuesta a 50. La validación completa de dominio requiere corregir primero la deserialización.
+- Costo: sin infraestructura ni lecturas adicionales de actividades para validar. El análisis del documento usa memoria temporal y el diagnóstico de tipos se amplía al fallar la deserialización. Medir con cargas grandes en fase 6. Sin push, Azure ni producción.
+- Próximo paso únicamente autorizado por el usuario: fase 2 con razonamiento **Medio**. No iniciada.
