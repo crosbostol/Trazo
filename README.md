@@ -214,6 +214,12 @@ Ejemplo de fuerza:
 }
 ```
 
+## Guía para IA
+
+En **Importar → Guía para IA**, pulsa **Copiar instrucciones** y pega el texto en una conversación nueva. Incluye la URL absoluta de la [guía de creación](frontend/public/ai-import.txt) del origen actual. También puedes abrirla en otra pestaña o copiar solo el enlace. Si el asistente no puede consultar la URL (por ejemplo, desde localhost), abre la guía y pega su contenido en la conversación. El registro del editor no forma parte de estas acciones.
+
+La ruta pública `/ai-import.txt` se sirve como texto UTF-8 desde el build de Vite sin JavaScript ni autenticación. Mantén los seis ejemplos ficticios en bloques JSON. Los cambios del contrato deben incluir la guía y sus [pruebas](tests/import-ui.md). Las API de datos siguen protegidas.
+
 ## Usar `/import`
 
 1. Abre **Importar** en la navegación principal y comprueba la base de destino.

@@ -28,6 +28,9 @@ jobs:
       - run: npm --prefix frontend ci
       - run: npm --prefix frontend run build
       - run: npm --prefix frontend run lint
+      - run: dotnet run --project tests/ImportChecks
+      - run: node --test tests/ai-guide.test.mjs
+      - run: node tests/ai-guide-http.mjs
       - run: docker compose up -d --wait sqlserver
       - run: node tests/api-smoke.mjs
       - if: always()

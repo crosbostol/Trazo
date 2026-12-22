@@ -2,14 +2,14 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 1. **En curso:** 2, documentación pública para IA, autorizada con razonamiento **Medio**. El usuario selecciona manualmente el nivel en la interfaz. Esperar su autorización antes de empezar.
+**Última fase completada:** 2. **Siguiente:** 3, paletas de colores y fondos animados, razonamiento **Alto**. Esperar autorización y selección manual del nivel antes de continuar.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
 | 0 | Preparación y documentación del plan | Medio | Completada | Plan aprobado |
 | 1 | Errores detallados de importación | Alto | Completada | 0 |
-| 2 | Documentación pública para IA | Medio | En curso | 1 |
-| 3 | Paletas de colores y fondos animados | Alto | Pendiente | 2 en la secuencia acordada |
+| 2 | Documentación pública para IA | Medio | Completada | 1 |
+| 3 | Paletas de colores y fondos animados | Alto | Pendiente de autorización | 2 en la secuencia acordada |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3 en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
 | 6 | Integración, regresiones y optimización | Alto | Pendiente | 1 a 5 |
@@ -52,8 +52,8 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 2. Documentación pública para IA
 
-- [ ] Servir `/ai-import.txt` en el build y añadir abrir, copiar URL y copiar prompt en Importar.
-- [ ] Validar seis ejemplos ficticios contra frontend, POST y lectura local. Comprobar campos y enums, HTTP anónimo, MIME, ausencia de datos privados y API protegida. Probar portapapeles denegado.
+- [x] Servir `/ai-import.txt` en el build y añadir abrir, copiar URL y copiar prompt en Importar.
+- [x] Validar seis ejemplos ficticios contra frontend, POST y lectura de respuesta local. Comprobar campos y enums, HTTP anónimo, MIME, ausencia de datos privados y API protegida. Probar portapapeles denegado.
 
 ### 3. Paletas de colores y fondos animados
 
@@ -105,8 +105,13 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Capturas locales revisadas en `artifacts/import-phase1/errors-320.png`, `errors-390.png` y `errors-1440.png`, fuera de Git. Se ajustó el corte de rutas largas en móvil. Las pruebas emulan tamaños de navegador y no sustituyen un teléfono físico.
 - Pendiente de integración en fase 6: ejecutar `node tests/api-smoke.mjs` con SQL Server desechable y comprobar persistencia real, autenticación y CSRF integrados. El lector agrupa errores por etapa y limita la respuesta a 50. La validación completa de dominio requiere corregir primero la deserialización.
 - Costo: sin infraestructura ni lecturas adicionales de actividades para validar. El análisis del documento usa memoria temporal y el diagnóstico de tipos se amplía al fallar la deserialización. Medir con cargas grandes en fase 6. Sin push, Azure ni producción.
-- Próximo paso únicamente autorizado por el usuario: fase 2 con razonamiento **Medio**. No iniciada.
+- La fase 2 fue autorizada tras el cierre de esta fase.
 
 ### Fase 2 · Guía pública para IA
 
-- Hito de contrato. Guía estática con seis ejemplos sintéticos. Superadas las pruebas de campos, enums, validación local y POST del lector compartido en Kestrel. Verificados el archivo del build y las rutas protegidas en el backend local. Pendiente la interfaz y la prueba SQL desechable.
+- Hito de contrato. Guía estática con seis ejemplos sintéticos. Superadas las pruebas de campos, enums, validación local y POST del lector compartido en Kestrel. Verificados el archivo del build y las rutas protegidas en el backend local. La prueba de persistencia en SQL desechable queda para integración.
+- `526ad7d` añade [la guía](../frontend/public/ai-import.txt), tipo de contenido y pruebas. `a61054e` integra el panel en Importar y las pruebas móviles. Cierre mediante `Check the AI guide in verification and record phase two results`.
+- Superados ImportChecks y sus seis POST al lector real compartido en Kestrel, catálogo de campos y enums, 9 pruebas Node, build y lint del frontend y prueba HTTP anónima del backend con el build de Vite. GET de la guía devolvió 200, texto UTF-8 idéntico al original sin cookies ni redirección. Actividades, dashboard y OpenAPI devolvieron 401. [Reproducción](../tests/import-ui.md).
+- Edge con Playwright y datos sintéticos a 320, 390 y 1440 px. Se probó la apertura en otra pestaña, la copia sin incluir el borrador, el rechazo del portapapeles con alternativa manual y las regresiones de importación. Capturas locales revisadas en `artifacts/import-phase2/guide-{320,390,1440}.png`. El test normaliza CRLF del portapapeles de Windows al comparar con el textarea.
+- Se añadieron pruebas al trabajo verify, sin cambios de disparadores o publicación. Sin ejecución remota. La guía usa el contenido estático existente, sin consultas de actividad, procesos ni servicios nuevos. Sigue pendiente ejecutar `tests/api-smoke.mjs` con SQL Server desechable para crear, leer y borrar los seis ejemplos en fase 6. Docker no está disponible. No se probó en teléfono físico ni en producción.
+- Siguiente fase 3 con razonamiento **Alto**. Esperar autorización. Sin push, despliegue ni operaciones en Azure.
