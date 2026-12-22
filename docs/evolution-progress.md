@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 3A. **Siguiente:** 3B, motor matemático extensible y composición. Esperar autorización y selección manual de razonamiento **Alto**.
+**Última fase completada:** 3A. **En curso:** 3B, motor matemático extensible y composición.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 2 | Documentación pública para IA | Medio | Completada | 1 |
 | 3 | Paletas de colores y fondos animados | Alto | Completada | 2 en la secuencia acordada |
 | 3A | Independencia entre paletas y fondos | Alto | Completada | 3 |
-| 3B | Motor matemático extensible y composición | Alto | Pendiente de autorización | 3A |
+| 3B | Motor matemático extensible y composición | Alto | En curso | 3A |
 | 3C | Editor visual y biblioteca de diseños | Alto | Pendiente | 3B |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3C en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
@@ -72,7 +72,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 - [ ] Implementar el catálogo definido en la sección 8 del plan y justificar exclusiones. Validar contrato versionado y reproducción.
 - [ ] Probar dos capas y al menos una composición matemática real con control de influencia, compatibilidad, finitud, continuidad y presupuesto compartido. Medir rendimiento móvil.
-- [ ] Empezar con razonamiento Alto. Si un punto concreto requiere Muy alto, avisar antes de abordarlo para permitir la selección manual.
+- [x] Empezar con razonamiento Alto. Si un punto concreto requiere Muy alto, avisar antes de abordarlo para permitir la selección manual.
 
 ### 3C. Editor visual y biblioteca de diseños
 
@@ -153,3 +153,8 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Verificación final en Edge con Playwright y datos sintéticos. Se ejecutaron los comandos de la fase 3 con las pruebas ampliadas. Las 36 combinaciones pasaron a 320, 390 y 1440 px (108 casos). Se comprobaron los SVG, la paleta en gráficos y miniaturas, el almacenamiento, teclado, cancelación, recarga, preferencia anterior, pausa, pestaña oculta simulada y movimiento reducido. Los pares de tokens comprobados mantienen mínimos de 5,06 a 1 en texto y 5,25 a 1 en elementos gráficos. Capturas y galería local en `artifacts/themes-3a/index.html`, fuera de Git.
 - Un fondo activo y cero solicitudes adicionales durante los cambios en los tres tamaños. Sin servicios nuevos, procesamiento gráfico en servidor ni acceso a Cosmos DB. Batería y GPU en teléfono físico pendientes para integración. Sin push, despliegue ni operaciones en Azure.
 - Cierre local mediante `Record phase 3A results and hand off to the generator phase`. Detenerse antes de 3B y esperar autorización.
+
+### Fase 3B · Motor matemático extensible y composición
+
+- Inicio autorizado sobre `42e040d`. Alcance de esta fase según la sección 8 del plan. Pendientes catálogo, contrato, presupuestos compartidos, composición, renderizado y pruebas locales.
+- Catálogo de 12 familias con controles, recomendaciones y restricciones. Se aplaza la mariposa de Fay por el riesgo de perder detalle en su recorrido de múltiples vueltas a 256 puntos como máximo, especialmente al compartir presupuesto. Es un criterio de diseño pendiente de comparar visualmente. Build, lint y tres pruebas de catálogo superados, incluidos valores extremos, continuidad y cierre.
