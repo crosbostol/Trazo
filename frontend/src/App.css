@@ -1192,3 +1192,63 @@ footer span {
   .copy-issues { width: 100%; }
   .import-problems { scroll-margin-bottom: 96px; }
 }
+
+.import-guide {
+  margin: 0 0 18px;
+  border-block: 1px solid var(--border);
+}
+.import-guide summary,
+.guide-actions,
+.guide-actions a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.import-guide summary,
+.guide-actions a {
+  color: var(--accent);
+  min-height: 46px;
+  cursor: pointer;
+  font-weight: 500;
+  list-style: none;
+}
+.import-guide summary::-webkit-details-marker {
+  display: none;
+}
+.import-guide summary svg:last-child {
+  margin-left: auto;
+}
+.import-guide[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.import-guide p,
+.import-guide [role="status"]:not(:empty) {
+  color: var(--text-muted);
+  margin: 0 0 14px;
+  line-height: 1.6;
+}
+.guide-actions {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.guide-actions button {
+  min-height: 44px;
+}
+.guide-actions a {
+  padding-inline: 8px;
+}
+.import-guide textarea {
+  width: 100%;
+  margin-bottom: 16px;
+  font-size: 16px;
+}
+@media (max-width: 560px) {
+  .guide-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .guide-actions {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+}

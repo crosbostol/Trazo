@@ -14,7 +14,7 @@ const browser = await chromium.launch({
 });
 const origin = "http://127.0.0.1:4173";
 const out = fileURLToPath(
-  new URL("../artifacts/import-phase1/", import.meta.url),
+  new URL("../artifacts/import-phase2/", import.meta.url),
 );
 const dist = fileURLToPath(new URL("../frontend/dist/", import.meta.url));
 const invalid = JSON.stringify(
@@ -66,12 +66,17 @@ try {
         relatedPaths: ["running.totalDurationSeconds"],
       },
     ];
-    await page.route("**/*", async (route) => {
+    await context.route("**/*", async (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
       const p = url.pathname;
       if (p.startsWith("/assets/") && /^\/assets\/[\w.-]+$/.test(p))
         return route.fulfill({ path: path.join(dist, p) });
+      if (p === "/ai-import.txt")
+        return route.fulfill({
+          path: path.join(dist, "ai-import.txt"),
+          contentType: "text/plain; charset=utf-8",
+        });
       if (!p.startsWith("/api/"))
         return route.fulfill({ path: path.join(dist, "index.html") });
       const json = (value, status = 200) =>
@@ -121,6 +126,49 @@ try {
     };
     await page.goto(origin + "/import");
     await editor.fill(invalid);
+    const guide = page.locator(".import-guide");
+    const toggle = guide.locator("summary");
+    await toggle.click();
+    const guideUrl = origin + "/ai-import.txt";
+    const link = guide.getByRole("link", { name: "Abrir guía" });
+    assert.equal(await link.getAttribute("href"), guideUrl);
+    assert.equal(await link.getAttribute("target"), "_blank");
+    const [tab] = await Promise.all([
+      context.waitForEvent("page"),
+      link.click(),
+    ]);
+    await tab.waitForLoadState();
+    assert.equal(tab.url(), guideUrl);
+    assert.match(
+      await tab.locator("body").innerText(),
+      /Guía para generar una actividad JSON/,
+    );
+    await tab.close();
+    await page.bringToFront();
+    await click("Copiar enlace");
+    await guide.getByText("Enlace copiado.").waitFor();
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      guideUrl,
+    );
+    await click("Copiar instrucciones");
+    await guide.getByText(/Instrucciones copiadas/).waitFor();
+    const prompt = await page.evaluate(() => navigator.clipboard.readText());
+    assert.ok(
+      prompt.includes(guideUrl) && prompt.includes("datos obligatorios"),
+    );
+    assert.doesNotMatch(prompt, /NEVER_COPY|417\.6|Muestra/);
+    assert.equal(await editor.inputValue(), invalid);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await editor.fill("");
+    await guide.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.screenshot({ path: path.join(out, "guide-" + width + ".png") });
+    await toggle.click();
+    await editor.fill(invalid);
     await click("Validar");
     const panel = page.locator("#import-problems");
     await panel.waitFor();
@@ -160,6 +208,18 @@ try {
           value: { writeText: () => Promise.reject(new Error()) },
         }),
       );
+      await toggle.click();
+      await click("Copiar instrucciones");
+      assert.equal(
+        await guide.getByLabel("Texto para copiar").inputValue(),
+        prompt.replaceAll("\r\n", "\n"),
+      );
+      await click("Copiar enlace");
+      assert.equal(
+        await guide.getByLabel("Texto para copiar").inputValue(),
+        guideUrl,
+      );
+      await toggle.click();
       await click("Copiar errores para ChatGPT");
       await panel.getByText(/permisos del portapapeles/).waitFor();
       for (const [next, phrase] of [

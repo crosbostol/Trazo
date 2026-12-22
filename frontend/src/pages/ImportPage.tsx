@@ -1,3 +1,4 @@
+import ImportGuide from "./ImportGuide";
 import {
   Fragment,
   useContext,
@@ -204,6 +205,7 @@ export default function ImportPage() {
             title="Tu registro"
             subtitle="Una actividad en JSON · el mismo formato del registro de actividades"
           />
+          <ImportGuide />
           <label htmlFor="activity-json">JSON de la actividad</label>
           <textarea
             ref={editor}
