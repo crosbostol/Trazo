@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 3A. **En curso:** 3B, motor matemático extensible y composición.
+**Última fase completada:** 3B. **Siguiente:** 3C, editor visual y biblioteca de diseños. Esperar autorización y selección manual de razonamiento **Alto**.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -11,8 +11,8 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 2 | Documentación pública para IA | Medio | Completada | 1 |
 | 3 | Paletas de colores y fondos animados | Alto | Completada | 2 en la secuencia acordada |
 | 3A | Independencia entre paletas y fondos | Alto | Completada | 3 |
-| 3B | Motor matemático extensible y composición | Alto | En curso | 3A |
-| 3C | Editor visual y biblioteca de diseños | Alto | Pendiente | 3B |
+| 3B | Motor matemático extensible y composición | Alto | Completada | 3A |
+| 3C | Editor visual y biblioteca de diseños | Alto | Pendiente de autorización | 3B |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3C en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
 | 6 | Integración, regresiones y optimización | Alto | Pendiente | 1 a 5 |
@@ -71,7 +71,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 ### 3B. Motor matemático extensible y composición
 
 - [x] Implementar el catálogo definido en la sección 8 del plan y justificar exclusiones. Validar contrato versionado y reproducción.
-- [ ] Probar dos capas y al menos una composición matemática real con control de influencia, compatibilidad, finitud, continuidad y presupuesto compartido. Medir rendimiento móvil.
+- [x] Probar dos capas y al menos una composición matemática real con control de influencia, compatibilidad, finitud, continuidad y presupuesto compartido. Medir rendimiento móvil.
 - [x] Empezar con razonamiento Alto. Si un punto concreto requiere Muy alto, avisar antes de abordarlo para permitir la selección manual.
 
 ### 3C. Editor visual y biblioteca de diseños
@@ -152,10 +152,17 @@ INSTRUCCIÓN PARA CONTINUAR:
 - La primera pasada de las 36 combinaciones en tres anchos detectó visualmente que el nombre de la paleta heredaba el estilo de los círculos. Se acotó el selector CSS y se añadió una prueba de regresión. Build, lint, Prettier, 13 pruebas Node y regresiones de importación superadas.
 - Verificación final en Edge con Playwright y datos sintéticos. Se ejecutaron los comandos de la fase 3 con las pruebas ampliadas. Las 36 combinaciones pasaron a 320, 390 y 1440 px (108 casos). Se comprobaron los SVG, la paleta en gráficos y miniaturas, el almacenamiento, teclado, cancelación, recarga, preferencia anterior, pausa, pestaña oculta simulada y movimiento reducido. Los pares de tokens comprobados mantienen mínimos de 5,06 a 1 en texto y 5,25 a 1 en elementos gráficos. Capturas y galería local en `artifacts/themes-3a/index.html`, fuera de Git.
 - Un fondo activo y cero solicitudes adicionales durante los cambios en los tres tamaños. Sin servicios nuevos, procesamiento gráfico en servidor ni acceso a Cosmos DB. Batería y GPU en teléfono físico pendientes para integración. Sin push, despliegue ni operaciones en Azure.
-- Cierre local mediante `Record phase 3A results and hand off to the generator phase`. Detenerse antes de 3B y esperar autorización.
+- Cierre local mediante `Record phase 3A results and hand off to the generator phase`. La fase 3B se autorizó después de este cierre.
 
 ### Fase 3B · Motor matemático extensible y composición
 
-- Inicio autorizado sobre `42e040d`. Alcance de esta fase según la sección 8 del plan. Pendientes catálogo, contrato, presupuestos compartidos, composición, renderizado y pruebas locales.
+- Inicio autorizado sobre `42e040d`. Alcance de esta fase según la sección 8 del plan. Se completó con razonamiento Alto.
 - Catálogo de 12 familias con controles, recomendaciones y restricciones. Se aplaza la mariposa de Fay por el riesgo de perder detalle en su recorrido de múltiples vueltas a 256 puntos como máximo, especialmente al compartir presupuesto. Es un criterio de diseño pendiente de comparar visualmente. Build, lint y tres pruebas de catálogo superados, incluidos valores extremos, continuidad y cierre.
-- `2d95d1a` incorpora el catálogo. Segundo hito de contrato y geometría. Superadas siete pruebas Node, build y lint. Se validaron 144 pares ordenados, modulación con influencia, versiones, reproducción JSON, rechazo de entradas inválidas y límites antes de generar. Pendientes renderizado SVG y evaluación en navegador.
+- `2d95d1a` incorpora el catálogo. `c49ef0d` incorpora el contrato y la geometría. Superadas siete pruebas Node, build y lint. Se validaron 144 pares ordenados, modulación con influencia, versiones, reproducción JSON, rechazo de entradas inválidas y límites antes de generar.
+- `9eb3363` integra el SVG en ThemeBackdrop mediante carga bajo demanda. Un único fondo usa la paleta activa, una ruta por capa y copias SVG locales. El movimiento se aplica a los grupos mediante CSS. La opacidad conjunta se limita al 25 % y baja al 20 % en el ensayo de mayor densidad. Los cambios geométricos se aíslan del resumen y los gráficos mediante `DesignContext`.
+- [Contrato](../frontend/src/themes/procedural/design.ts) con `schemaVersion` y `generatorVersion` en 1, sin paleta. Dos funciones como máximo. Se admiten dos capas independientes o una con modulación sinusoidal radial o vertical de influencia 0–1. Esta última preserva el dominio y cierre con frecuencias enteras. Se aplaza la mezcla ponderada de curvas arbitrarias porque requiere alinear orientación, fase y puntos y evitar emparejar extremos abiertos con cerrados.
+- Límites conjuntos de 24 líneas, 4096 puntos y 6144 unidades de trabajo. Cada copia consume presupuesto, con peso 2 para Gielis y una unidad adicional por modulación. Se eligen entre 128 y 256 muestras por curva. Se rechaza el diseño si exige menos de 128. JSON limitado a 32 KiB. La superfórmula se restringe a coeficientes simétricos y exponentes positivos para evitar singularidades.
+- Superados build, lint, Prettier, 20 pruebas Node, regresiones de [temas](../tests/themes-ui.mjs) en 108 casos y de importación a 320, 390 y 1440 px. Repetir los comandos de fase 3 añadiendo `tests/curve-catalog.test.mjs` y `tests/procedural.test.mjs` al comando Node y ejecutar `node tests/procedural-ui.mjs`. El [ensayo de navegador](../tests/procedural-ui.mjs) compila una entrada de prueba que suministra diseños a la aplicación real con API sintética. Galería local `artifacts/themes-3b/index.html` con 45 capturas de 12 familias, dos composiciones y una prueba de densidad en los tres anchos.
+- Mediciones de Edge local en ventanas emuladas. Para 24 líneas y 4080 puntos, 50 cambios síncronos tras cinco de calentamiento con movimiento reducido. Mediana y p95 de actualización hasta leer las dimensiones del SVG de 0,5 y 1,0 ms a 320 px, 0,6 y 0,9 ms a 390 px y 0,4 y 0,9 ms a 1440 px. Contraste mínimo calculado de 4,67 a 1 entre texto secundario y la combinación de brillo máximo y trazos superpuestos en las seis paletas. Pendiente medir pintura, GPU y batería en teléfono físico.
+- Pausa manual, visibilidad simulada, movimiento reducido, limpieza al cambiar y rechazo de datos inválidos verificados. Módulo JS bajo demanda de 3,72 kB gzip en este build. Cero solicitudes observadas al cambiar de diseño tras cargar el módulo. Sin cambios de backend, RU adicionales, push, Azure ni despliegue.
+- Reanudación para 3C. Usar [generators](../frontend/src/themes/procedural/catalog.ts), `createLayer`, `inspectDesign` y `parseDesign`. Suministrar el diseño validado e inmutable por `DesignContext.Provider` y dejar el valor indefinido para los fondos originales. `ProceduralPattern` es estático por defecto. El selector, el almacenamiento de diseños y el editor se conectarán en 3C tras autorización. Cierre local mediante `Record phase 3B measurements and editor integration notes`.
