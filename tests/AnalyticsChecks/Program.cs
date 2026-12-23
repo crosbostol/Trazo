@@ -46,4 +46,5 @@ TrainingChecks.Run(Check, today);
 RunningChecks.Run(Check, today);
 CatalogChecks.Run(Check, today);
 await ProjectionChecks.Run(Check, today);
+await HttpChecks.Run(Check, today);
 Console.WriteLine($"{checks} analytics checks passed.");

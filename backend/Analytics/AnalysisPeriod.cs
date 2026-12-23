@@ -22,7 +22,8 @@ internal sealed record AnalysisPeriod(DateOnly AsOf, DateRange Selected, DateRan
         var start = today.AddDays(1 - 7 * options.DefaultWeeks);
         if (from != null || to != null)
         {
-            if (!Parse(from, out start) || !Parse(to, out end) || start > end || start > today)
+            if (!Parse(from, out start) || !Parse(to, out end) || start > end || start > today ||
+                end.DayNumber - start.DayNumber >= options.MaxWeeks * 7)
                 return null;
             if (end > today) end = today;
         }

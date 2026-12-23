@@ -73,6 +73,7 @@ builder.Services.AddDbContext<ProgressDbContext>(options => options.UseSqlServer
 {
     if (builder.Environment.IsProduction()) sql.EnableRetryOnFailure(6, TimeSpan.FromSeconds(10), null);
 }));
+builder.Services.AddAnalytics(useCosmos);
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<StrengthProgressService>();
 if (useCosmos)
@@ -204,6 +205,7 @@ app.Use(async (context, next) =>
     await next();
 });
 app.MapAuth();
+app.MapAnalytics();
 app.MapGet("/health/live", () => Results.Ok(new { Status = "alive" })).AllowAnonymous();
 // Probes test the process only. Database checks are explicit deployment/functional checks,
 // otherwise periodic readiness traffic would prevent Azure SQL serverless auto-pause.

@@ -23,6 +23,7 @@ internal sealed record Insight(string Code, string Topic, string Title, string U
     public Direction? Sensitivity { get; init; }
     public string[] Limitations { get; init; } = [];
     public string? Blocker { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
     public Finding Result { get; init; } = Finding.Observed;
     public Finding Status => Blocker != null || Samples.Any(s => s.Missing > 0) ? Finding.Insufficient : Result;
 }
