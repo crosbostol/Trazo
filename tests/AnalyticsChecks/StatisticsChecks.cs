@@ -40,6 +40,28 @@ internal static class StatisticsChecks
               !StableContrast([0, 2], [1, 3], 1), "sensitivity");
         check(TheilSen([(today, 5), (today.AddDays(7), 7), (today.AddDays(28), 13)]) is
             { Stable: true, Value: 2, Agreement: 1 }, "slope with gaps");
+        check(Bounds([1, 9]) == (1d, 9d) && Bounds([5, 1, 3]) == (2d, 4d) &&
+              Bounds([0, 1, 8, 9]) == (1d, 8d), "leave-one-out extrema for even and odd samples");
+        // Independent reference: rebuild all pairs for each omission, including tied slopes and gaps.
+        foreach (var length in new[] { 2, 3, 4, 11, 24, 52 })
+        foreach (var mode in new[] { "flat", "increasing", "irregular" })
+        {
+            var points = Enumerable.Range(0, length).Select(i => (
+                Week: today.AddDays(7 * (i + (i > 3 ? 2 : 0))),
+                Value: mode == "flat" ? 1d : mode == "increasing" ? i : i * 17 % 13)).ToArray();
+            double[] Slopes(int omit) => (from a in Enumerable.Range(0, length)
+                from b in Enumerable.Range(a + 1, length - a - 1)
+                where a != omit && b != omit
+                select (points[b].Value - points[a].Value) /
+                    (points[b].Week.DayNumber - points[a].Week.DayNumber) * 7).ToArray();
+            var all = Slopes(-1);
+            var value = Median(all)!.Value;
+            var sign = Math.Sign(value);
+            var stable = Enumerable.Range(0, length).All(i =>
+                Median(Slopes(i)) is double m && Math.Sign(m) == sign);
+            var agreement = all.Count(x => Math.Sign(x) == sign) / (double)all.Length;
+            check(TheilSen(points) == new Direction(value, agreement, stable), $"weekly sensitivity {mode}/{length}");
+        }
         check(Sum([null]) == null && Sum([null, 0]) == 0 && Sum([double.MaxValue, double.MaxValue]) == null &&
               Percent(1, 0) == null && Percent(2, 4) == 50, "missing and overflow");
     }

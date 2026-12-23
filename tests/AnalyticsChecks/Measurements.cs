@@ -11,6 +11,15 @@ internal static class Measurements
     // No database, transport, HTTP middleware, JIT warmup or history generation in timing.
     public static void Run(DateOnly today)
     {
+        // A complete year with a stable trend exercises every leave-one-week-out check.
+        var year = Enumerable.Range(0, 52).Select(i => (today.AddDays(i * 7), 300d + i % 5 - i)).ToArray();
+        for (var i = 0; i < 3; i++) Statistics.TheilSen(year);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var trend = Statistics.TheilSen(year);
+        var allocatedForTrend = GC.GetAllocatedBytesForCurrentThread() - before;
+        if (trend is not { Stable: true, Value: < 0 }) throw new Exception("unexpected annual trend");
+        Console.WriteLine($"Annual trend,52 weeks,allocated_bytes={allocatedForTrend}");
+
         var options = new AnalyticsOptions();
         var period = AnalysisPeriod.Create(null, null, today, options)!;
         var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);

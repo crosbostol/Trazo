@@ -18,7 +18,7 @@ internal static class Statistics
         baseline > 0 && change.HasValue ? Finite(change.Value / baseline.Value * 100) : null;
 
     // Linear interpolation at (n-1)p. Weighted endpoints avoid overflow in b-a.
-    private static double Quantile(double[] sorted, double p)
+    private static double Quantile(ReadOnlySpan<double> sorted, double p)
     {
         var pos = (sorted.Length - 1) * p;
         var i = (int)pos;
@@ -48,7 +48,7 @@ internal static class Statistics
     // Removing the smallest or largest value gives both extremes of all leave-one-out medians.
     public static (double Low, double High)? Bounds(IEnumerable<double> values)
     {
-        var sorted = values.Order().ToArray();
+        ReadOnlySpan<double> sorted = values.Order().ToArray();
         if (sorted.Length < 2) return null;
         return (Quantile(sorted[..^1], .5), Quantile(sorted[1..], .5));
     }
@@ -67,11 +67,11 @@ internal static class Statistics
         return change > 0 ? b.Low > a.High : change < 0 && b.High < a.Low;
     }
 
-    // Only call on weekly points (at most 52). Missing weeks keep their distance.
+    // Only call on complete weeks (at most 52). Missing weeks keep their distance.
     public static Direction? TheilSen((DateOnly Week, double Value)[] points)
     {
         if (points.Length < 2) return null;
-        var slopes = new List<(int A, int B, double Value)>();
+        var slopes = new List<(int A, int B, double Value)>(points.Length * (points.Length - 1) / 2);
         for (var i = 0; i < points.Length; i++)
         for (var j = i + 1; j < points.Length; j++)
         {
@@ -79,11 +79,22 @@ internal static class Statistics
             if (days > 0 && Finite((points[j].Value - points[i].Value) / days * 7) is double slope)
                 slopes.Add((i, j, slope));
         }
-        if (Median(slopes.Select(s => s.Value)) is not double value) return null;
+        if (slopes.Count == 0) return null;
+        // Omitting a week removes pairs but preserves the order of the remaining slopes.
+        slopes.Sort(static (a, b) => a.Value.CompareTo(b.Value));
+        var values = slopes.Select(s => s.Value).ToArray();
+        var value = Quantile(values, .5);
         var sign = Math.Sign(value);
-        var stable = Enumerable.Range(0, points.Length).All(i =>
-            Median(slopes.Where(s => s.A != i && s.B != i).Select(s => s.Value)) is double v && Math.Sign(v) == sign);
-        return new(value, slopes.Count(s => Math.Sign(s.Value) == sign) / (double)slopes.Count, stable);
+        var agreement = values.Count(v => Math.Sign(v) == sign) / (double)values.Length;
+        for (var week = 0; week < points.Length; week++)
+        {
+            var count = 0;
+            foreach (var slope in slopes)
+                if (slope.A != week && slope.B != week) values[count++] = slope.Value;
+            if (count == 0 || Math.Sign(Quantile(values.AsSpan(0, count), .5)) != sign)
+                return new(value, agreement, false);
+        }
+        return new(value, agreement, true);
     }
 
     public static double? Spearman(IReadOnlyList<(double X, double Y)> pairs)
