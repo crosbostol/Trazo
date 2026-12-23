@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 4. **Siguiente:** 5, frontend de Evolución. Esperar autorización y selección manual de razonamiento **Alto**. Consultar el [contrato de analítica](analytics.md).
+**Última fase completada:** 5. **Siguiente:** 6, integración, regresiones y optimización. Esperar autorización y selección manual de razonamiento **Alto**. Consultar la [guía de Evolución](analytics.md).
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -14,8 +14,8 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 3B | Motor matemático extensible y composición | Alto | Completada | 3A |
 | 3C | Editor visual y biblioteca de diseños | Alto | Completada | 3B |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Completada | 3C en la secuencia acordada |
-| 5 | Frontend de Evolución | Alto | Pendiente de autorización | 3 y 4 |
-| 6 | Integración, regresiones y optimización | Alto | Pendiente | 1 a 5 |
+| 5 | Frontend de Evolución | Alto | Completada | 3 y 4 |
+| 6 | Integración, regresiones y optimización | Alto | Pendiente de autorización | 1 a 5 |
 | 7 | Revisión económica y despliegue | Alto | Pendiente | 6 y permisos independientes |
 
 La numeración de esta tabla sustituye la del desglose inicial. La fase 1 reúne backend y móvil para comprobar el flujo completo. La 3 reúne tokens y animaciones. La 4 incluye persistencia y API para que la 5 reciba un contrato probado. Se conserva el orden técnico original. La revisión económica es transversal y se consolida en la fase 7.
@@ -99,9 +99,9 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 5. Frontend de Evolución
 
-- [ ] Integrar Evolución y Fuerza dentro de Progreso y acceso desde Resumen sin precarga. Mantener enlaces existentes.
-- [ ] Mostrar conclusiones, explicación, cobertura, evidencia y sesiones. Verificar utilidad desde la primera actividad y mostrar cuántas observaciones válidas hay, cuántas se requieren y cuántas faltan.
-- [ ] Probar historial vacío y parcial, filtros, cancelación, navegación, seis temas y vistas móvil y escritorio. Verificar que expandir resultados no repita consultas.
+- [x] Integrar Evolución y Fuerza dentro de Progreso y acceso desde Resumen sin precarga. Mantener enlaces existentes.
+- [x] Mostrar conclusiones, explicación, cobertura, evidencia y sesiones. Verificar utilidad desde la primera actividad y mostrar cuántas observaciones válidas hay, cuántas se requieren y cuántas faltan.
+- [x] Probar historial vacío y parcial, filtros, cancelación, navegación, seis temas y vistas móvil y escritorio. Verificar que expandir resultados no repita consultas.
 
 ### 6. Integración, regresiones y optimización
 
@@ -201,3 +201,13 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Para la fase 6 queda la integración de `tests/api-smoke.mjs` y `ReviewChecks` con SQL Server desechable. Las pruebas locales de proyecciones y HTTP no sustituyen al proveedor real. `tests/cosmos-api-smoke.mjs`, paginación y cargos reales de Cosmos requieren autorización independiente para Azure en entorno aislado. Sin instalaciones, recursos nuevos, cambios de infraestructura, push ni despliegue. Los cuatro temas de deuda futura se registraron al inicio de esta hoja sin investigación.
 - Relevo para la fase 5. Mantener la selección del período y los detalles en la respuesta activa. Respetar `status`, `samples`, `timeCoverage` y `blocker`, incluso con una sesión. Revisar en esa interfaz la etiqueta de peso desconocido. No se tocó el frontend en la fase 4.
 - Cierre mediante `Document phase 4 analytics, local evidence and integration follow-up`. Detenerse antes de la fase 5 y esperar autorización con razonamiento Alto.
+
+### Fase 5 · Frontend de Evolución
+
+- Inicio local sobre `202a830` tras separar la nota previa de auditoría. Revisados el plan, el contrato de fase 4, las rutas de Progreso y los tokens visuales. Se conserva `.vite/` sin seguimiento.
+- `65e0a14` añade tipos, fechas y unidades con tres pruebas Node. `6c6eefa` integra las rutas, filtros, gráfico semanal, destacados y explicaciones. Build correcto, 150 comprobaciones del motor y primer recorrido en Edge con informes sintéticos de la API en seis anchos.
+- `ee4df1a` incorpora análisis de pausas y regresos, carga por bloques, objetivos, tiempos, cobertura y detalle opcional de fuerza. `3945575` monta las explicaciones al abrirlas y verifica el cambio en vivo de paleta sobre un diseño guardado, la navegación por actividad y la distinción de peso cero y desconocido.
+- [Interfaz, contrato y reproducción](analytics.md). Compilación TypeScript y Vite, Oxlint y Prettier correctos en los archivos de interfaz modificados. Pasaron 30 pruebas Node (`node --test tests/*.test.mjs`) y 150 comprobaciones de `AnalyticsChecks`. El módulo de Evolución se carga al abrir la vista (8,17 kB gzip de JS en este build). Se conserva el menú móvil de cinco destinos y la selección de Fuerza por nombre en la URL.
+- `node tests/evolution-ui.mjs` pasó en Edge con Playwright a 320, 390, 430, 768, 1440 y 1920 px. Se probaron las seis paletas en el conjunto de anchos, combinaciones con fondo independiente y un diseño procedural guardado. Verificados historial vacío, primera sesión, muestra parcial, evidencia, límites de fecha, 12 y 24 semanas, filtro personalizado, error 422, reintento y cancelación con AbortSignal. Sin precarga desde Resumen. Una solicitud de analítica por selección aplicada, sin repetir al abrir detalles, cambiar métrica, explorar pausas ni modificar apariencia. Fuerza histórica solo al abrir esa ruta. Galería local con 25 capturas en `artifacts/evolution-5/index.html`. `node tests/themes-ui.mjs` pasó además 108 combinaciones en Resumen (36 por ancho a 320, 390 y 1440 px).
+- Las respuestas de Evolución se generaron con el motor de la fase 4 sobre datos sintéticos, con interceptación de red local. Quedan para la fase 6 la integración real, la comprobación en dispositivos físicos y la evaluación de rendimiento integral. Siguen pendientes los proveedores y mediciones indicados en la fase 4. No se consultó producción para probar la interfaz. Sin push ni despliegue de Trazo.
+- Cierre con `Record Evolution interface verification and hand off to integration`. La fase 6 requiere autorización y selección manual de razonamiento Alto.

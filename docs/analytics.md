@@ -99,3 +99,25 @@ dotnet tests/AnalyticsChecks/bin/Release/net10.0/AnalyticsChecks.dll --measure
 [Comprobaciones locales](../tests/AnalyticsChecks/Program.cs) con datos sintéticos. [Proyecciones](../tests/AnalyticsChecks/ProjectionChecks.cs) comprueba SQL generado por EF, proyecciones sobre colecciones y un doble paginado del SDK con resultados sintéticos. [HTTP](../tests/AnalyticsChecks/HttpChecks.cs) usa Kestrel en loopback, cookie efímera y fuente en memoria para probar el endpoint real. La paridad observada se limita a esas pruebas.
 
 **Pendientes de integración con proveedores reales.** Los escenarios compartidos de [Resumen](../tests/dashboard-checks.mjs) y [Fuerza](../tests/strength-progress-checks.mjs) incluyen la nueva API. Queda ejecutar `tests/api-smoke.mjs` y `ReviewChecks` con SQL Server desechable y, solo con autorización independiente para Azure, `tests/cosmos-api-smoke.mjs` en su entorno aislado. Verificar traducción efectiva, filtros y nulos históricos, autenticación completa, alta y baja, paridad de récords, paginación densa con empates y cancelación en el proveedor. Medir RU con datos sintéticos antes de tomar decisiones de capacidad. Las comprobaciones locales ya ejecutadas no usaron credenciales reales.
+
+## Interfaz de Evolución · Fase 5
+
+El enlace **Ver evolución** en Resumen abre [Evolución](../frontend/src/pages/EvolutionPage.tsx) en `/progress/evolution`. La navegación de Progreso conserva Fuerza en `/progress?exercise=…`. Cada ruta monta su propia vista. Resumen no descarga estadísticas de Evolución. El detalle de actividad distingue un peso sin registrar de cero.
+
+1. Elegir 12 semanas, 24 semanas o fechas personalizadas. Activar **Detalle de fuerza** solo si hacen falta ejercicios, series y récords del período. Pulsar **Aplicar** para confirmar. Las fechas aplicadas y el detalle opcional quedan en la URL. Conservar la referencia del período visible si se edita el borrador.
+2. Abrir los destacados para leer método, muestra, dispersión y limitaciones. En los cambios de ritmo, un valor negativo en s/km indica menos segundos por kilómetro. Revisar los pares de actividades enlazadas. **En observación** conserva los valores descriptivos sin concluir antes de tiempo.
+3. Cambiar de métrica y elegir semanas por toque, teclado o flechas. Las barras representan la magnitud de la métrica y el texto indica el valor de la semana seleccionada. En ritmo una barra mayor significa más segundos por kilómetro. La carga de siete días puede incluir días anteriores al filtro corto.
+4. Explorar hitos de carrera, pausas globales o de carrera, fuerza, cobertura y los análisis restantes. Los detalles se muestran a partir del mismo informe, sin recargar al cambiar de tema ni al expandir. Al pedir otro intervalo se cancela la solicitud anterior. El historial de Fuerza y los detalles individuales se consultan por separado al navegar.
+
+### Pruebas del frontend
+
+Tras compilar `frontend` y `tests/AnalyticsChecks` en Release, ejecutar desde la raíz con Node 24, SDK .NET 10, Playwright y Edge locales:
+
+```powershell
+node --test tests/evolution.test.mjs
+node tests/evolution-ui.mjs
+```
+
+Si las herramientas no están en las rutas predeterminadas, configurar `DOTNET_HOST_PATH` con el ejecutable dotnet y `PLAYWRIGHT_MODULE` con el archivo index.mjs de Playwright en la terminal de pruebas. El [recorrido](../tests/evolution-ui.mjs) invoca `AnalyticsChecks.dll --ui-fixtures` para generar en memoria [informes sintéticos](../tests/AnalyticsChecks/UiFixtures.cs) con el motor real. Fuerza histórica, actividad, sesión y respuestas de red se simulan localmente. La fecha de prueba se fija en Santiago. La galería de capturas queda en `artifacts/evolution-5/index.html` fuera de Git.
+
+La verificación del navegador no cubre persistencia real ni teclado y desplazamiento de un teléfono físico. Mantener los pendientes de integración con proveedores reales y sus autorizaciones independientes.
