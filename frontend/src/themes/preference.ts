@@ -1,3 +1,4 @@
+export const designIdPattern = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 export const presets = [
   { id: "ritmo", name: "Ritmo", color: "Verde" },
   { id: "marea", name: "Marea", color: "Azul" },
@@ -12,7 +13,7 @@ export type PresetId = (typeof presets)[number]["id"];
 export type Preference = {
   version: 2;
   palette: PresetId;
-  background: { kind: "preset"; id: PresetId };
+  background: { kind: "preset"; id: PresetId } | { kind: "custom"; id: string };
   paused: boolean;
 };
 
@@ -45,6 +46,21 @@ export function readPreference(): Preference {
   if (
     saved?.version === 2 &&
     isPreset(saved.palette) &&
+    saved.background?.kind === "custom" &&
+    typeof saved.background.id === "string" &&
+    designIdPattern.test(saved.background.id) &&
+    typeof saved.paused === "boolean"
+  ) {
+    return {
+      version: 2,
+      palette: saved.palette,
+      background: { kind: "custom", id: saved.background.id },
+      paused: saved.paused,
+    };
+  }
+  if (
+    saved?.version === 2 &&
+    isPreset(saved.palette) &&
     saved.background?.kind === "preset" &&
     isPreset(saved.background.id) &&
     typeof saved.paused === "boolean"
@@ -69,7 +85,10 @@ export function savePreference({ palette, background, paused }: Preference) {
     const value: Preference = {
       version: 2,
       palette,
-      background: { kind: background.kind, id: background.id },
+      background:
+        background.kind === "custom"
+          ? { kind: "custom", id: background.id }
+          : { kind: "preset", id: background.id },
       paused,
     };
     localStorage.setItem(key, JSON.stringify(value));

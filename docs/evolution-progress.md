@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 3B. **Siguiente:** 3C, editor visual y biblioteca de diseños. Esperar autorización y selección manual de razonamiento **Alto**.
+**Última fase completada:** 3B. **En curso:** 3C, editor visual y biblioteca de diseños.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 3 | Paletas de colores y fondos animados | Alto | Completada | 2 en la secuencia acordada |
 | 3A | Independencia entre paletas y fondos | Alto | Completada | 3 |
 | 3B | Motor matemático extensible y composición | Alto | Completada | 3A |
-| 3C | Editor visual y biblioteca de diseños | Alto | Pendiente de autorización | 3B |
+| 3C | Editor visual y biblioteca de diseños | Alto | En curso | 3B |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente | 3C en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
 | 6 | Integración, regresiones y optimización | Alto | Pendiente | 1 a 5 |
@@ -166,3 +166,8 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Mediciones de Edge local en ventanas emuladas. Para 24 líneas y 4080 puntos, 50 cambios síncronos tras cinco de calentamiento con movimiento reducido. Mediana y p95 de actualización hasta leer las dimensiones del SVG de 0,5 y 1,0 ms a 320 px, 0,6 y 0,9 ms a 390 px y 0,4 y 0,9 ms a 1440 px. Contraste mínimo calculado de 4,67 a 1 entre texto secundario y la combinación de brillo máximo y trazos superpuestos en las seis paletas. Pendiente medir pintura, GPU y batería en teléfono físico.
 - Pausa manual, visibilidad simulada, movimiento reducido, limpieza al cambiar y rechazo de datos inválidos verificados. Módulo JS bajo demanda de 3,72 kB gzip en este build. Cero solicitudes observadas al cambiar de diseño tras cargar el módulo. Sin cambios de backend, RU adicionales, push, Azure ni despliegue.
 - Reanudación para 3C. Usar [generators](../frontend/src/themes/procedural/catalog.ts), `createLayer`, `inspectDesign` y `parseDesign`. Suministrar el diseño validado e inmutable por `DesignContext.Provider` y dejar el valor indefinido para los fondos originales. `ProceduralPattern` es estático por defecto. El selector, el almacenamiento de diseños y el editor se conectarán en 3C tras autorización. Cierre local mediante `Record phase 3B measurements and editor integration notes`.
+
+### Fase 3C · Crea tu Trazo
+
+- Autorizada sobre `0b43ea1`. Pendientes persistencia, intercambio de diseños, controles, previsualización y pruebas locales de la sección 8.
+- Primer hito. Persistencia en `trazo.designs.v1` y referencia por identificador en apariencia. Se comprueba el contrato al leer, guardar e intercambiar. Siete pruebas de biblioteca y preferencias superadas, build correcto y aviso de dependencias del efecto corregido. Pendientes controles, biblioteca visual y pruebas de navegador.

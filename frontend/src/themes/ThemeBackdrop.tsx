@@ -8,6 +8,7 @@ const ProceduralBackdrop = lazy(
   () => import("./procedural/ProceduralBackdrop"),
 );
 
+const SavedBackdrop = lazy(() => import("./studio/SavedBackdrop"));
 function Pattern({ id }: { id: Exclude<PresetId, "ritmo"> }) {
   switch (id) {
     case "marea":
@@ -88,13 +89,20 @@ function Pattern({ id }: { id: Exclude<PresetId, "ritmo"> }) {
 
 export default function ThemeBackdrop() {
   const design = useContext(DesignContext);
-  const { id } = useTheme().appearance.background;
+  const { background } = useTheme().appearance;
   if (design)
     return (
       <Suspense fallback={null}>
         <ProceduralBackdrop design={design} />
       </Suspense>
     );
+  if (background.kind === "custom")
+    return (
+      <Suspense fallback={null}>
+        <SavedBackdrop key={background.id} id={background.id} />
+      </Suspense>
+    );
+  const { id } = background;
   if (id === "ritmo") return <RhythmBackdrop />;
   return (
     <div className="rhythm-backdrop" key={id} aria-hidden="true">
