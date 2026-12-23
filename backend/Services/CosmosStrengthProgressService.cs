@@ -1,4 +1,4 @@
-using Progress.Api.Models;
+using static Progress.Api.Services.StrengthCalculator;
 using Progress.Api.Persistence;
 using static Progress.Api.Services.StrengthProgressService;
 
@@ -16,15 +16,11 @@ public sealed class CosmosStrengthProgressService(CosmosRecordStore store)
             """, ct: ct);
         // Keep exactly Trim + OrdinalIgnoreCase in .NET, avoiding different
         // Unicode/collation semantics in a database-side text comparison.
-        return rows.OrderBy(e => e.Date).ThenBy(e => e.CreatedAt)
-            .ThenBy(e => e.ActivityId, SqlGuidComparer.Instance).ThenBy(e => e.ExerciseOrder)
-            .ThenBy(e => e.Id, SqlGuidComparer.Instance).ToList();
+        return Order(rows);
     }
 
     public async Task<List<ExerciseChoice>> ListAsync(CancellationToken ct) =>
-        (await Exercises(ct)).GroupBy(e => e.Name.Trim(), StringComparer.OrdinalIgnoreCase)
-        .Select(g => new ExerciseChoice(g.Key, g.Max(e => e.Date)))
-        .OrderByDescending(e => e.LastDate).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        Choices(await Exercises(ct));
 
     public async Task<StrengthProgressService.Progress?> GetAsync(string name, CancellationToken ct)
     {
@@ -39,53 +35,6 @@ public sealed class CosmosStrengthProgressService(CosmosRecordStore store)
             FROM c JOIN e IN c.exercises JOIN s IN e.sets
             WHERE c.documentType = "activity" AND c.type = "Strength" AND ARRAY_CONTAINS(@ids, e.id)
             """, new Dictionary<string, object?> { ["ids"] = ids }, ct);
-        var byExercise = sets.ToLookup(s => s.StrengthExerciseId);
-        var sessions = exercises.GroupBy(e => e.ActivityId).Select(group =>
-        {
-            var entries = group.SelectMany(e => byExercise[e.Id].OrderBy(s => s.SetNumber)
-                .Select(s => new SetEntry(e.Id, e.Name, e.ExerciseOrder, s.SetNumber, s.Reps, s.WeightKg,
-                    s.DurationSeconds, s.Side, s.WeightKg.HasValue && s.Reps > 0 ? Finite(s.WeightKg.Value * s.Reps) : null))).ToList();
-            var weighted = entries.Where(s => s.WeightKg.HasValue && s.Reps > 0).ToList();
-            return new Session(group.Key, group.First().Date, entries, entries.Count,
-                weighted.Count == 0 ? null : weighted.Sum(s => (long)s.Reps),
-                weighted.Count == 0 || weighted.Any(s => s.VolumeKg is null) ? null : Finite(weighted.Sum(s => s.VolumeKg!.Value)),
-                entries.Select(s => s.WeightKg).DefaultIfEmpty().Max());
-        }).ToList();
-        var candidates = sessions.SelectMany(session => session.Sets.Select(set => (session, set))).ToList();
-        PersonalRecord? Best(Func<SetEntry, double?> metric)
-        {
-            var best = candidates.Where(x => metric(x.set).HasValue)
-                .OrderByDescending(x => metric(x.set)).FirstOrDefault();
-            return best.set is null ? null : new(best.session.ActivityId, best.session.Date,
-                metric(best.set)!.Value, best.set.WeightKg, best.set.Reps, best.set.ExerciseId, best.set.SetNumber, best.set.Side);
-        }
-        var bestSession = sessions.Where(s => s.VolumeKg.HasValue).OrderByDescending(s => s.VolumeKg).FirstOrDefault();
-        var records = new Records(Best(s => s.WeightKg), Best(s => s.Reps > 0 ? s.Reps : null), Best(s => s.VolumeKg),
-            bestSession is null ? null : new(bestSession.ActivityId, bestSession.Date, bestSession.VolumeKg!.Value,
-                null, bestSession.KnownWeightReps, null, null, null));
-        return new(exercises[0].Name.Trim(), sessions, records,
-            sessions.Select(s => new ChartPoint(s.ActivityId, s.Date, s.BestWeightKg)).ToList());
-    }
-
-    private static double? Finite(double value) => double.IsFinite(value) ? value : null;
-
-    public sealed class ExerciseRow
-    {
-        public Guid Id { get; set; }
-        public Guid ActivityId { get; set; }
-        public string Name { get; set; } = "";
-        public int ExerciseOrder { get; set; }
-        public DateOnly Date { get; set; }
-        public DateTime CreatedAt { get; set; }
-    }
-
-    public sealed class SetRow
-    {
-        public Guid StrengthExerciseId { get; set; }
-        public int SetNumber { get; set; }
-        public int Reps { get; set; }
-        public double? WeightKg { get; set; }
-        public int? DurationSeconds { get; set; }
-        public SetSide? Side { get; set; }
+        return Calculate(exercises, sets);
     }
 }
