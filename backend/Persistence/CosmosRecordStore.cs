@@ -43,6 +43,9 @@ public sealed class CosmosRecordStore : IDisposable
         container = client.GetContainer(DatabaseName, ContainerName);
     }
 
+    internal FeedIterator<T> OpenQuery<T>(QueryDefinition query, QueryRequestOptions options) =>
+        container.GetItemQueryIterator<T>(query, requestOptions: options);
+
     public Task<List<T>> QueryAsync<T>(string sql, IReadOnlyDictionary<string, object?>? parameters = null, CancellationToken ct = default) =>
         QueryPartitionAsync<T>(OwnerId, sql, parameters, ct);
 

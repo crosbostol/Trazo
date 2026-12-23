@@ -73,6 +73,7 @@ builder.Services.AddDbContext<ProgressDbContext>(options => options.UseSqlServer
 {
     if (builder.Environment.IsProduction()) sql.EnableRetryOnFailure(6, TimeSpan.FromSeconds(10), null);
 }));
+builder.Services.AddAnalytics(useCosmos);
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<StrengthProgressService>();
 if (useCosmos)
@@ -141,6 +142,15 @@ app.Use(async (context, next) =>
 });
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
+    ExceptionHandler = async context =>
+    {
+        var error = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
+        var persistence = error is DbUpdateException or CosmosPersistenceException;
+        await Results.Problem(statusCode: context.Response.StatusCode,
+            title: persistence ? "No se pudo confirmar el guardado." : null,
+            extensions: persistence ? new Dictionary<string, object?> { ["code"] = "storage_failure" } : null)
+            .ExecuteAsync(context);
+    },
     StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
         ? badRequest.StatusCode : StatusCodes.Status500InternalServerError
 });
@@ -156,7 +166,14 @@ if (app.Environment.IsDevelopment())
     }
 }
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        if (context.Context.Request.Path == "/ai-import.txt")
+            context.Context.Response.ContentType = "text/plain; charset=utf-8";
+    }
+});
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -181,13 +198,14 @@ app.Use(async (context, next) =>
         try { await context.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(context); }
         catch (AntiforgeryValidationException)
         {
-            await Results.Problem(statusCode: 400, title: "Sesión de formulario vencida o solicitud no válida. Recarga la página.").ExecuteAsync(context);
+            await Results.Problem(statusCode: 400, extensions: new Dictionary<string, object?> { ["code"] = "csrf_invalid" }, title: "Sesión de formulario vencida o solicitud no válida. Recarga la página.").ExecuteAsync(context);
             return;
         }
     }
     await next();
 });
 app.MapAuth();
+app.MapAnalytics();
 app.MapGet("/health/live", () => Results.Ok(new { Status = "alive" })).AllowAnonymous();
 // Probes test the process only. Database checks are explicit deployment/functional checks,
 // otherwise periodic readiness traffic would prevent Azure SQL serverless auto-pause.

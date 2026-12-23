@@ -1,7 +1,23 @@
-import { useRef, useState } from "react";
+import ImportGuide from "./ImportGuide";
+import {
+  Fragment,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
-import { FileInput } from "lucide-react";
-import { api } from "../api";
+import { FileInput, CircleAlert, Copy, LocateFixed } from "lucide-react";
+import { api, ApiError } from "../api";
+import { ImportDraftContext } from "../importDraft";
+import { copyText } from "../clipboard";
+import {
+  copySummary,
+  ImportErrors,
+  locateIssues,
+  type ImportIssue,
+} from "../importIssues";
 import { useApi } from "../useApi";
 import type { Activity, ActivityType } from "../types";
 import type { DatabaseInfo } from "../DatabaseBadge";
@@ -22,11 +38,79 @@ import {
 import { subjectiveScales } from "../subjective";
 
 export default function ImportPage() {
-  const [source, setSource] = useState("");
+  const draft = useContext(ImportDraftContext);
+  const [source, updateSource] = useState(() => draft?.read() ?? "");
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const alert = useRef<HTMLElement>(null);
+  const [issues, setIssues] = useState<ImportIssue[]>([]);
+  const located = useMemo(() => locateIssues(source, issues), [source, issues]);
+  const [copyStatus, setCopyStatus] = useState("");
+  function setSource(text: string) {
+    draft?.write(text);
+    updateSource(text);
+    setIssues([]);
+    setCopyStatus("");
+    setConfirming(false);
+  }
+  async function copyErrors() {
+    try {
+      await copyText(copySummary(located));
+      setCopyStatus("Errores copiados. No se incluyeron valores ni notas.");
+    } catch {
+      setCopyStatus("No se pudo copiar. Revisa los permisos del portapapeles.");
+    }
+  }
+  function locate(offset: number) {
+    const area = editor.current;
+    if (!area) return;
+    area.focus({ preventScroll: true });
+    area.setSelectionRange(offset, Math.min(source.length, offset + 1));
+    area.scrollIntoView({ block: "center" });
+    // Use a mirror to account for soft wraps as well as line breaks.
+    const mirror = area.cloneNode(false) as HTMLTextAreaElement;
+    mirror.removeAttribute("id");
+    mirror.style.cssText =
+      "position:fixed;visibility:hidden;min-height:0;height:0;width:" +
+      area.offsetWidth +
+      "px";
+    mirror.value = source.slice(0, offset);
+    area.after(mirror);
+    area.scrollTop = Math.max(0, mirror.scrollHeight - area.clientHeight / 2);
+    mirror.remove();
+  }
   const [preview, setPreview] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (error || issues.length) {
+      alert.current?.focus({ preventScroll: true });
+      alert.current?.scrollIntoView({ block: "start" });
+    }
+  }, [error, issues]);
+  function report(e: unknown) {
+    const list =
+      e instanceof ImportErrors || e instanceof ApiError ? e.issues : [];
+    setIssues(list);
+    setCopyStatus("");
+    setConfirming(false);
+    if (list.length) {
+      setError("");
+      return;
+    }
+    const uncertain =
+      !(e instanceof ApiError) || (e.status >= 500 && e.status !== 503);
+    const message =
+      e instanceof ApiError
+        ? e.message
+        : "No se pudo confirmar la respuesta del servidor. Comprueba la conexión.";
+    setError(
+      message +
+        (uncertain
+          ? " Revisa Actividades antes de reintentar para evitar duplicados."
+          : ""),
+    );
+  }
   const sending = useRef(false);
   const navigate = useNavigate();
   const {
@@ -57,25 +141,25 @@ export default function ImportPage() {
   function edit(text: string) {
     setSource(text);
     setPreview(null);
-    setConfirming(false);
     setError("");
   }
   function validate() {
     try {
       setPreview(validateActivityJson(source));
+      setIssues([]);
       setError("");
       setConfirming(false);
     } catch (e) {
       setPreview(null);
-      setError((e as Error).message);
+      report(e);
     }
   }
   function format() {
     try {
       setSource(formatActivityJson(source));
       setError("");
-    } catch {
-      setError("No se puede formatear: revisa la sintaxis del JSON.");
+    } catch (e) {
+      report(e);
     }
   }
   function subjective(name: string, value: number | string | null) {
@@ -83,10 +167,9 @@ export default function ImportPage() {
       const text = updateSubjective(source, name, value);
       setSource(text);
       setPreview(validateActivityJson(text));
-      setConfirming(false);
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      report(e);
     }
   }
   async function save() {
@@ -100,12 +183,10 @@ export default function ImportPage() {
         method: "POST",
         body: source,
       });
+      draft?.write("");
       navigate(`/activities/${activity.id}`, { replace: true });
     } catch (e) {
-      setError(
-        `${(e as Error).message} Si se perdió la conexión, revisa Actividades antes de reintentar para evitar duplicados.`,
-      );
-      setConfirming(false);
+      report(e);
     } finally {
       sending.current = false;
       setBusy(false);
@@ -124,9 +205,13 @@ export default function ImportPage() {
             title="Tu registro"
             subtitle="Una actividad en JSON · el mismo formato del registro de actividades"
           />
+          <ImportGuide />
           <label htmlFor="activity-json">JSON de la actividad</label>
           <textarea
+            ref={editor}
             id="activity-json"
+            aria-invalid={issues.length > 0}
+            aria-describedby={issues.length ? "import-problems" : undefined}
             className="import-source"
             rows={14}
             spellCheck={false}
@@ -159,6 +244,90 @@ export default function ImportPage() {
             </button>
           </div>
         </section>
+        {(error || issues.length > 0) && (
+          <section
+            className="panel import-problems"
+            ref={alert}
+            tabIndex={-1}
+            id="import-problems"
+            aria-label="Revisión del registro"
+          >
+            {error ? (
+              <p className="import-error" role="alert">
+                {error}
+              </p>
+            ) : (
+              <>
+                <h2 role="alert">
+                  <CircleAlert size={20} />
+                  {issues.length === 1
+                    ? "Revisa este campo"
+                    : "Revisa estos " + issues.length + " errores"}
+                </h2>
+                <p className="import-hint">
+                  Tu JSON sigue intacto. Corrige el registro y vuelve a validar.
+                  {issues.length >= 50
+                    ? " Se muestran los primeros 50 errores."
+                    : ""}
+                </p>
+                <ol>
+                  {located.map((issue, i) => (
+                    <li key={i}>
+                      <code>
+                        {issue.path === "$"
+                          ? "Documento JSON"
+                          : issue.path.split(".").map((part, index) => (
+                              <Fragment key={index}>
+                                {index > 0 && (
+                                  <>
+                                    .<wbr />
+                                  </>
+                                )}
+                                {part}
+                              </Fragment>
+                            ))}
+                      </code>
+                      <p>
+                        {issue.message}
+                        {issue.received != null &&
+                        Number.isFinite(issue.received)
+                          ? " Recibido: " + issue.received + "."
+                          : ""}
+                      </p>
+                      {!!issue.relatedPaths?.length && (
+                        <small>
+                          También revisa {issue.relatedPaths.join(", ")}
+                        </small>
+                      )}
+                      {issue.offset !== undefined && (
+                        <button
+                          type="button"
+                          onClick={() => locate(issue.offset!)}
+                        >
+                          <LocateFixed size={16} /> Ir a la línea {issue.line}
+                          {issue.column ? " · col. " + issue.column : ""}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                <button
+                  className="copy-issues"
+                  type="button"
+                  onClick={copyErrors}
+                >
+                  <Copy size={16} />
+                  Copiar errores para ChatGPT
+                </button>
+                {copyStatus && (
+                  <p role="status" className="import-hint">
+                    {copyStatus}
+                  </p>
+                )}
+              </>
+            )}
+          </section>
+        )}
         {preview && type && (
           <>
             <section className="panel" aria-label="Vista previa">
@@ -280,7 +449,7 @@ export default function ImportPage() {
                 </strong>
               </p>
               {database?.hasLegacySeedHistory && (
-                <p className="error">
+                <p className="warning">
                   Esta base conserva historial del MVP anterior y puede incluir
                   ejemplos. Revisa el procedimiento de base real limpia del
                   README antes de mezclar datos.
@@ -326,11 +495,6 @@ export default function ImportPage() {
               )}
             </section>
           </>
-        )}
-        {error && (
-          <p className="error import-error" role="alert">
-            {error}
-          </p>
         )}
       </div>
     </>

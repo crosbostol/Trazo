@@ -1,0 +1,114 @@
+:root,
+[data-theme="ritmo"] {
+  --background: #0c1111;
+  --accent: #c4d9ac;
+  --panel: #111a17;
+  --surface-raised: #263b33;
+  --text: #e8eee8;
+  --text-muted: #b2c2b8;
+  --chart-secondary: #8fcac2;
+  --light: #91b59c;
+}
+[data-theme="marea"] {
+  --background: #09121d;
+  --accent: #91c9fc;
+  --panel: #101e2c;
+  --surface-raised: #203550;
+  --text: #edf6ff;
+  --text-muted: #b0c5db;
+  --chart-secondary: #76dccc;
+  --light: #68afff;
+}
+[data-theme="orbita"] {
+  --background: #130f20;
+  --accent: #c8a6ff;
+  --panel: #1f1930;
+  --surface-raised: #372b4f;
+  --text: #f4edff;
+  --text-muted: #cabdde;
+  --chart-secondary: #efa3d9;
+  --light: #b38af9;
+}
+[data-theme="pulso"] {
+  --background: #1b0e11;
+  --accent: #ffa0a0;
+  --panel: #29171c;
+  --surface-raised: #48272f;
+  --text: #fff1ef;
+  --text-muted: #dcbfc3;
+  --chart-secondary: #fac184;
+  --light: #ff676f;
+}
+[data-theme="impulso"] {
+  --background: #1b120d;
+  --accent: #ffb179;
+  --panel: #291e17;
+  --surface-raised: #463124;
+  --text: #fff3e7;
+  --text-muted: #dec5b1;
+  --chart-secondary: #e3d080;
+  --light: #ff943d;
+}
+[data-theme="alba"] {
+  --background: #19170d;
+  --accent: #ead77d;
+  --panel: #232013;
+  --surface-raised: #403920;
+  --text: #fff9df;
+  --text-muted: #d2cbb0;
+  --chart-secondary: #ffac7f;
+  --light: #ffdb65;
+}
+/* Derive the same component tokens for the page and the six preview tiles. */
+:root,
+[data-theme] {
+  --surface: color-mix(in srgb, var(--panel) 92%, transparent);
+  --surface-input: color-mix(in srgb, var(--background) 95%, var(--panel));
+  --surface-hover: color-mix(in srgb, var(--surface-raised) 90%, var(--accent));
+  --border: color-mix(in srgb, var(--text-muted) 20%, transparent);
+  --control-border: color-mix(in srgb, var(--text-muted) 68%, var(--panel));
+  --highlight: color-mix(in srgb, var(--accent) 11%, transparent);
+  --accent-hover: color-mix(in srgb, var(--accent) 75%, white);
+  --on-accent: var(--background);
+  --focus: var(--accent);
+  --chart-primary: var(--accent);
+  --chart-grid: var(--border);
+  --tooltip: var(--surface-raised);
+  --glow: color-mix(in srgb, var(--light) 16%, transparent);
+  --glow-soft: color-mix(in srgb, var(--light) 8%, transparent);
+  --topbar: color-mix(in srgb, var(--panel) 45%, transparent);
+  --shadow: #00000024;
+  --scrim: #02040866;
+  --success: #a5e0ae;
+  --warning: #ffda8f;
+  --warning-bg: #352913;
+  --error: #ffb5aa;
+  --error-bg: #38201f;
+  --error-border: #c8887d;
+  --info: #abd9ff;
+  --strength: #cfbdf2;
+  --walking: #93dadd;
+}
+
+:root[data-motion="on"],
+:root[data-motion="on"]
+  :is(.sidebar, .panel, .theme-dialog, .rhythm-backdrop, .primary, nav a) {
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.25s;
+}
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

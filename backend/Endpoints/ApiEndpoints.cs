@@ -56,10 +56,11 @@ public static class ApiEndpoints
                 .AsSplitQuery().FirstOrDefaultAsync(x => x.Id == id, ct);
             return activity is null ? Results.NotFound() : Results.Ok(activity);
         });
-        activities.MapPost("/", async Task<IResult> (CreateActivityRequest request, ProgressDbContext db, CancellationToken ct) =>
+        activities.MapPost("/", async Task<IResult> (HttpRequest http, ProgressDbContext db, CancellationToken ct) =>
         {
-            var errors = RequestValidation.Validate(request);
-            if (errors.Count > 0) return Results.ValidationProblem(errors);
+            var input = await ActivityInput.ReadAsync(http, ct);
+            if (input.Error is not null) return input.Error;
+            var request = input.Request!;
             // JsonDocument validates JSON syntax without converting numbers. SQL stores the
             // original text and ISJSON(..., VALUE) protects direct database writes as well.
             var activity = new Activity
@@ -97,7 +98,7 @@ public static class ApiEndpoints
             db.Activities.Add(activity);
             await db.SaveChangesAsync(ct);
             return Results.Created($"/api/activities/{activity.Id}", activity);
-        });
+        }).Accepts<CreateActivityRequest>("application/json");
         activities.MapDelete("/{id:guid}", async Task<IResult> (Guid id, ProgressDbContext db, CancellationToken ct) =>
             await db.Activities.Where(x => x.Id == id).ExecuteDeleteAsync(ct) == 0 ? Results.NotFound() : Results.NoContent());
         app.MapGet("/api/dashboard", async Task<IResult> (string? from, string? to, DashboardService service, CancellationToken ct) =>

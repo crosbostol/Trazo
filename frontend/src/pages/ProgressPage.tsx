@@ -1,3 +1,4 @@
+import ProgressTabs from "../analytics/ProgressTabs";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApi } from "../useApi";
 import {
@@ -229,6 +230,7 @@ export default function ProgressPage() {
         title="Progreso"
         description="Tus ejercicios, sesión a sesión. Récords personales a partir de lo que registraste."
       />
+      <ProgressTabs />
       {!data ? (
         <LoadState error={error} retry={reload} />
       ) : !data.length ? (

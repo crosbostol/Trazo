@@ -61,9 +61,14 @@ export default function DashboardPage() {
         title="Cada sesión cuenta."
         description="Una mirada a tu constancia y a todo lo que estás construyendo."
       >
-        <Link className="button primary" to="/activities/new">
-          <Plus size={17} /> Registrar actividad
-        </Link>
+        <div className="dashboard-actions">
+          <Link className="button" to="/progress/evolution">
+            Ver evolución <ArrowUpRight size={17} />
+          </Link>
+          <Link className="button primary" to="/activities/new">
+            <Plus size={17} /> Registrar actividad
+          </Link>
+        </div>
       </PageTitle>
       <div className="period-controls">
         <div className="filters" role="group" aria-label="Período del resumen">

@@ -214,15 +214,25 @@ Ejemplo de fuerza:
 }
 ```
 
+## Guía para IA
+
+En **Importar → Guía para IA**, pulsa **Copiar instrucciones** y pega el texto en una conversación nueva. Incluye la URL absoluta de la [guía de creación](frontend/public/ai-import.txt) del origen actual. También puedes abrirla en otra pestaña o copiar solo el enlace. Si el asistente no puede consultar la URL (por ejemplo, desde localhost), abre la guía y pega su contenido en la conversación. El registro del editor no forma parte de estas acciones.
+
+La ruta pública `/ai-import.txt` se sirve como texto UTF-8 desde el build de Vite sin JavaScript ni autenticación. Mantén los seis ejemplos ficticios en bloques JSON. Los cambios del contrato deben incluir la guía y sus [pruebas](tests/import-ui.md). Las API de datos siguen protegidas.
+
 ## Usar `/import`
 
 1. Abre **Importar** en la navegación principal y comprueba la base de destino.
 2. Pega **un objeto JSON completo compatible con `POST /api/activities`**. Los ejemplos Running y Strength anteriores se pueden pegar directamente. `rawPayload` puede ser cualquier valor JSON válido; no necesita estructura especial.
-3. **Validar** comprueba sintaxis, campos principales, escalas subjetivas y estructura básica localmente. Muestra fecha, duración, distancia, ritmo registrado, FC, Training Effect o ejercicios. No calcula métricas ausentes: muestra `—`. La comprobación completa del dominio  siguen en el endpoint existente al guardar, sin duplicar el modelo ni crear otro endpoint de importación.
+3. **Validar** comprueba sintaxis, campos principales, escalas subjetivas y estructura básica localmente. Muestra fecha, duración, distancia, ritmo registrado, FC, Training Effect o ejercicios. No calcula métricas ausentes: muestra `—`. La comprobación completa del dominio sigue en el endpoint existente al guardar, sin duplicar el modelo ni crear otro endpoint de importación.
 4. Completa opcionalmente **Mood 1–5, Energy 1–5, RPE 1–10 y SubjectiveNotes**. Las etiquetas descriptivas son solo ayudas visuales. Los controles actualizan únicamente esos campos del JSON, sin alterar `rawPayload`. Las mismas etiquetas están en el formulario manual.
 5. **Formatear JSON** cambia únicamente espacios y saltos de línea fuera de cadenas; conserva tokens como `9007199254740993`, `1e400` y decimales largos. Editar el textarea invalida la vista previa: pulsa Validar nuevamente.
 6. Pulsa **Importar actividad**, revisa el destino y luego **Confirmar y guardar**. Solo esta última acción envía el POST. Si la API rechaza los datos, verás los errores y conservarás el texto para corregirlo.
 7. Se abre el detalle de la actividad guardada. Al entrar a Actividades y Resumen se consultan datos nuevos; el registro aparece en listado y gráficos según sus métricas y fecha. Las actividades futuras no cuentan en el dashboard, como antes. Puedes eliminarlo desde el detalle con la confirmación existente.
+
+Si hay errores, puedes localizar el campo en el editor cuando su posición sea inequívoca. **Copiar errores para ChatGPT** usa rutas y reglas controladas sin copiar los valores ni el registro. Se muestran hasta 50 errores por revisión. Un fallo de sintaxis puede impedir leer el resto del documento. Si vence la sesión, vuelve a entrar en la misma pestaña. El borrador solo se conserva en memoria, se pierde al recargar y nunca se reenvía automáticamente. Si no puedes confirmar el resultado de un guardado, revisa Actividades antes de repetirlo.
+
+El POST conserva HTTP 400 y `errors` y añade `issues` con `path`, `code`, `message` y, cuando corresponda, `expected`, `received` seguro y `relatedPaths`. Para errores de sintaxis, `line` y `byteColumn` empiezan en uno. El editor convierte bytes UTF-8 a posiciones UTF-16. La deserialización precede a las reglas de dominio, que pueden revelar nuevos errores después de corregir los tipos. Ver [pruebas de importación](tests/import-ui.md).
 
 En el detalle de cualquier actividad, **Copiar JSON para importar** genera el contrato completo y lo copia directamente al portapapeles, sin abrir una vista de JSON. Incluye métricas, vueltas, sets, notas, sensaciones y el texto exacto de `rawPayload`; omite IDs generados por el servidor. Funciona desde el botón en PC y celular, con aviso de éxito o de permiso denegado. Requiere HTTPS o localhost. Reconstruye el request desde los datos guardados: no recupera el formato ni campos desconocidos del JSON pegado originalmente. Las caminatas antiguas sin detalles se exportan con `walking: {}`.
 
@@ -233,6 +243,9 @@ La importación no deduplica sesiones ni incorpora sincronización. Si hay un co
 En **Progreso** (`/progress`) puedes seleccionar un ejercicio del historial Strength, ver cuatro PRs simples, el mejor peso por sesión y todos sus sets con acceso a la actividad original. Desde el detalle de una actividad Strength, el nombre de cada ejercicio abre directamente `/progress?exercise=...`; también puedes compartir esa URL. Los nombres se agrupan solo con trim y comparación sin distinguir mayúsculas; el peso desconocido permanece desconocido. No requiere migraciones ni modifica registros. [Contrato, semántica de PRs, pruebas y deuda técnica](docs/strength-progress.md).
 
 ## Migraciones, compilación y pruebas
+
+Para ejecutar el flujo local con Playwright, la API y almacenamiento efímero sin SQL Server, consulta el [informe de integración](docs/integration.md). Incluye las mediciones de rendimiento y las verificaciones pendientes con proveedores reales.
+
 Los comandos EF y el smoke SQL de esta sección corresponden al provider local SQL Server. Desde la raíz:
 
 ```powershell

@@ -1,0 +1,175 @@
+# Trazo · Guía para generar una actividad JSON
+
+Usa las capturas y el relato de la persona como fuentes de datos. Si falta un dato obligatorio o hay dos lecturas incompatibles y no sabes cuál usar, pregunta antes de generar el registro. No inventes métricas, sensaciones, fechas, pesos ni identificadores. No reutilices los datos de estos ejemplos ficticios.
+
+Devuelve un único objeto JSON completo listo para pegar, sin explicación, comentarios, envoltorios ni bloques de código. Si hay varias actividades, prepara una por vez. Usa comillas dobles, punto decimal y números sin unidades ni comillas. Respeta los nombres y mayúsculas de esta guía. Omite los campos opcionales desconocidos o usa null donde se indique. Un cero observado y un dato ausente tienen significados distintos.
+
+## Objeto raíz
+
+Campos obligatorios
+
+- date — texto con fecha real de la actividad en AAAA-MM-DD, sin hora ni zona.
+- type — uno de los textos Running, Strength, Walking, Cycling, Hiking, Other.
+- durationSeconds — entero positivo de segundos totales, incluidas pausas.
+
+Bloques según type
+
+- Running requiere running. Walking requiere walking. El objeto puede ser {} si no hay métricas. Omite el bloque del otro deporte.
+- Strength requiere exercises con al menos un ejercicio y un set por ejercicio. Omite running y walking.
+- Cycling, Hiking y Other usan los campos comunes. Guarda datos específicos sin campo normalizado en rawPayload. Solo Other permite activitySubtype.
+- Omite los bloques que no correspondan o usa null. Fuera de Strength también se admite exercises vacío.
+
+Campos opcionales que admiten null
+
+- notes y subjectiveNotes — texto de hasta 10000 caracteres cada uno. Separa la descripción de la sesión de las sensaciones personales.
+- mood y energy — enteros de 1 a 5 para ánimo y energía. rpe — entero de 1 a 10 para esfuerzo percibido. No los deduzcas de la frecuencia cardíaca.
+- activitySubtype — texto no vacío de hasta 200 caracteres, por ejemplo "Movilidad".
+- rawPayload — cualquier valor JSON original. Si no tienes uno, puedes usar un objeto con las lecturas originales y las discrepancias relevantes. No corrijas ni redondees silenciosamente el original. Preserva dígitos y precisión. Evita copiar información personal innecesaria.
+
+No uses caracteres nulos en los campos de texto normalizados. Los enteros deben caber en 32 bits con signo y los demás números deben ser finitos. No añadas campos fuera del contrato. Los objetos de lectura pueden incluir id, activityId, strengthExerciseId, createdAt, updatedAt y rawPayloadJson. Omite todos esos campos al crear, también en detalles, vueltas, ejercicios y sets. No modifiques claves internas del rawPayload original.
+
+## Unidades y conversiones
+
+Convierte h:mm:ss mediante 3600 × horas + 60 × minutos + segundos. Para mm:ss usa 60 × minutos + segundos. Un ritmo de 6:15 min/km equivale a 375 s/km. No confundas minutos decimales y segundos. Usa el ritmo informado aunque la fuente emplee tiempo en movimiento. No lo recalcules para forzar concordancia.
+
+Si una duración contiene fracciones de segundo, redondea al segundo más próximo (medio segundo hacia arriba) y conserva la lectura original en rawPayload. Por ejemplo, 417.6 s se registra como 418. Si el resultado viola una regla, pide aclaración. No redondees distancias ni pesos innecesariamente.
+
+## running y walking
+
+Todas las métricas escalares siguientes son opcionales y admiten null. Usa valores no negativos salvo en altitudes. Ambos bloques comparten estos campos.
+
+- distanceKm — número en km.
+- totalDurationSeconds, movingDurationSeconds — enteros en segundos. El total debe coincidir con durationSeconds y se completa si se omite. El movimiento no puede superar el total.
+- averagePaceSecondsPerKm, movingPaceSecondsPerKm, bestPaceSecondsPerKm — números positivos en s/km para ritmo medio, en movimiento y mejor.
+- averageHeartRate, maxHeartRate, recoveryHeartRate — enteros positivos en pulsaciones por minuto. Conserva la recuperación tal como se informa, sin inferirla.
+- averageCadence, maxCadence — enteros en pasos por minuto.
+- totalAscentMeters, totalDescentMeters — números en metros de ascenso y descenso acumulados.
+- minElevationMeters, maxElevationMeters — números en metros, incluso negativos. La mínima no supera la máxima.
+- aerobicTrainingEffect, anaerobicTrainingEffect — números de 0 a 5.
+- trainingLoad — número en unidades de carga de la fuente. No sustituyas por RPE.
+- activeCalories, totalCalories — enteros en kcal. Las activas no superan el total.
+- estimatedFluidLossMl — entero en mililitros.
+
+Las medias de frecuencia cardíaca, cadencia y potencia no pueden superar sus máximas respectivas.
+
+Solo walking añade steps, entero no negativo de pasos.
+
+Solo running añade
+
+- runningDurationSeconds, walkingDurationSeconds — enteros de segundos acumulados corriendo y caminando. Su suma no supera durationSeconds. No representan necesariamente tramos continuos.
+- averagePowerWatts, maxPowerWatts — enteros en vatios.
+- averageStrideLengthMeters — número en metros.
+- laps — lista opcional de vueltas, admite [] pero no null. Puede ser parcial.
+
+### Cada elemento de laps
+
+- lapNumber — entero positivo obligatorio y único en la actividad.
+- distanceKm — número positivo en km o null.
+- durationSeconds — entero positivo de segundos o null.
+- averagePaceSecondsPerKm — número positivo en s/km o null.
+
+Incluye al menos distancia o duración positiva por vuelta. Omite los campos opcionales desconocidos. La suma de duraciones puede superar el total como máximo en floor((n + 1) / 2) segundos para n vueltas. Si se conoce la distancia total, la suma de distancias admite hasta 0.005 × (n + 1) km de exceso, contando solo las n vueltas con distancia. No inventes vueltas para completar los totales.
+
+## Cada elemento de exercises
+
+- exerciseName — texto obligatorio no vacío de hasta 200 caracteres, sin carácter nulo. Mantén el nombre de la variante y el implemento de forma consistente.
+- order — indica un entero no negativo único dentro de la sesión. Si se omite, el valor predeterminado es 0.
+- sets — lista obligatoria no vacía de objetos.
+
+### Cada elemento de sets
+
+- setNumber — entero positivo obligatorio, único dentro del ejercicio.
+- reps — indica un entero no negativo. Usa 0 solo con duración positiva, por ejemplo en una plancha. Si se omite, se toma 0 y sigue siendo necesaria esa duración.
+- weightKg — número no negativo en kg o null si se desconoce. No supongas peso corporal ni dupliques el peso por lado. Si no está claro si el peso es por mano o total, pregunta. Mantén el criterio declarado por la persona.
+- durationSeconds — entero positivo de segundos como máximo igual a la duración de la actividad, o null.
+- side — texto Left, Right, Both o null. No uses códigos numéricos.
+
+Los últimos tres campos son opcionales salvo la duración exigida si no hay repeticiones. Evita sets o vueltas null, índices de orden repetidos, fechas imposibles y duraciones escritas como reloj. Ante errores corrige las rutas indicadas, conserva los demás datos y devuelve nuevamente el objeto completo.
+
+## Seis ejemplos ficticios de creación
+
+### Running
+```json
+{
+  "date": "2026-03-01",
+  "type": "Running",
+  "durationSeconds": 780,
+  "energy": 4,
+  "rpe": 5,
+  "running": {
+    "distanceKm": 2,
+    "runningDurationSeconds": 720,
+    "walkingDurationSeconds": 60,
+    "averagePaceSecondsPerKm": 390,
+    "averageHeartRate": 142,
+    "maxHeartRate": 158,
+    "laps": [
+      {"lapNumber": 1, "distanceKm": 1, "durationSeconds": 362},
+      {"lapNumber": 2, "distanceKm": 1, "durationSeconds": 418}
+    ]
+  },
+  "rawPayload": {"originalLapSeconds": [362.4, 417.6]}
+}
+```
+
+### Strength
+```json
+{
+  "date": "2026-03-02",
+  "type": "Strength",
+  "durationSeconds": 1200,
+  "exercises": [
+    {"exerciseName": "Remo con mancuerna", "order": 1, "sets": [
+      {"setNumber": 1, "reps": 10, "weightKg": 8.5, "side": "Left"},
+      {"setNumber": 2, "reps": 10, "weightKg": 8.5, "side": "Right"}
+    ]},
+    {"exerciseName": "Plancha", "order": 2, "sets": [
+      {"setNumber": 1, "reps": 0, "durationSeconds": 30, "weightKg": null, "side": "Both"}
+    ]}
+  ]
+}
+```
+
+### Walking
+```json
+{
+  "date": "2026-03-03",
+  "type": "Walking",
+  "durationSeconds": 1500,
+  "walking": {"distanceKm": 2.1, "steps": 2800, "movingDurationSeconds": 1480},
+  "mood": 4
+}
+```
+
+### Cycling
+```json
+{
+  "date": "2026-03-04",
+  "type": "Cycling",
+  "durationSeconds": 2100,
+  "notes": "Paseo en bicicleta",
+  "rawPayload": {"distanceKm": 9.8}
+}
+```
+
+### Hiking
+```json
+{
+  "date": "2026-03-07",
+  "type": "Hiking",
+  "durationSeconds": 7200,
+  "rpe": 6,
+  "rawPayload": {"distanceKm": 7.4, "totalAscentMeters": 310}
+}
+```
+
+### Other
+```json
+{
+  "date": "2026-03-08",
+  "type": "Other",
+  "activitySubtype": "Movilidad",
+  "durationSeconds": 900,
+  "subjectiveNotes": "Sesión suave"
+}
+```

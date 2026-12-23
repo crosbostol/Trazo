@@ -29,7 +29,8 @@ export async function strengthFixtures(request) {
 }
 
 export async function checkStrengthProgress(request,database,baseUrl,{sqlChecks=true}={}) {
-  for (const route of ['/api/strength/exercises',progressPath('Bench Press')])
+  const analytics = '/api/analytics?from=2020-01-01&to=2020-01-02&includeStrength=true'
+  for (const route of [analytics,'/api/strength/exercises',progressPath('Bench Press')])
     assert.equal((await fetch(baseUrl+route)).status,401,'Strength analytics require authentication')
   assert.deepEqual(await request('/api/strength/exercises'),[])
   await request('/api/strength/progress','GET',undefined,400)
@@ -68,6 +69,17 @@ export async function checkStrengthProgress(request,database,baseUrl,{sqlChecks=
     assert.equal(p.series[1].date,p.series[2].date,'Same-day sessions remain distinct')
     assert.notEqual(p.series[1].activityId,p.series[2].activityId)
     assert.doesNotMatch(JSON.stringify(p),/rawPayload|notInAnalytics/)
+    // Reuse the same disposable fixtures to compare the paged and historical calculations.
+    const report = await request(analytics)
+    assert.equal(report.strength.sessions, ids.length)
+    assert.equal(report.strength.exerciseCount, 5)
+    const bench = report.strength.exercises.find(x => x.name.toLowerCase() === 'bench press')
+    assert.deepEqual(bench.prs, p.prs)
+    assert.equal(bench.sessions, 3)
+    assert.equal(bench.volumeKg, 440 + 480 + 200)
+    assert.equal(report.strength.exercises.find(x => x.name === 'Zero').volumeKg, 0)
+    assert.equal(report.strength.exercises.find(x => x.name === 'Timed only').volumeKg, null)
+    assert.doesNotMatch(JSON.stringify(report), /rawPayload|notInAnalytics/)
     for(const session of p.sessions) assert.equal((await request(`/api/activities/${session.activityId}`)).type,'Strength')
     const unknown = await request(progressPath('Pull / up & hold?'))
     assert.equal(unknown.sessions[0].knownWeightReps,null)
@@ -88,4 +100,5 @@ export async function checkStrengthProgress(request,database,baseUrl,{sqlChecks=
     for(const id of ids) await request(`/api/activities/${id}`,'DELETE',undefined,204)
   }
   assert.deepEqual(await request('/api/strength/exercises'),[],'Deletion is reflected immediately')
+  assert.equal((await request(analytics)).strength.sessions, 0)
 }

@@ -1,9 +1,21 @@
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { exportActivityJson } from '../frontend/src/exportActivity.ts'
 import { field, formatActivityJson, updateSubjective, validateActivityJson } from '../frontend/src/importActivity.ts'
 
 export async function checkImport(request, today) {
-  const source = `{"date":"${today}","type":"Running","durationSeconds":1800,"mood":null,"energy":null,"rpe":null,"subjectiveNotes":null,"notes":null,"running":{"distanceKm":5,"averagePaceSecondsPerKm":360,"averageHeartRate":null},"rawPayload":{"id":9007199254740993,"big":1e400,"small":1.234567890123456789,"quoted":"{\\\"mood\\\":2}","nested":[{},[],null,true,false],"mood":1}}`
+  const guide = readFileSync(new URL('../frontend/public/ai-import.txt', import.meta.url), 'utf8')
+  for (const [, json] of guide.matchAll(/```json\s*([\s\S]+?)\s*```/g)) {
+    const expected = validateActivityJson(json)
+    const created = await request('/api/activities', 'POST', json, 201)
+    const route = '/api/activities/' + created.id
+    try {
+      assert.partialDeepStrictEqual(await request(route), expected)
+    } finally {
+      await request(route, 'DELETE', undefined, 204)
+    }
+  }
+  const source = `{"date":"${today}","type":"Running","durationSeconds":1800,"mood":null,"energy":null,"rpe":null,"subjectiveNotes":null,"notes":null,"running":{"distanceKm":5,"averagePaceSecondsPerKm":360,"averageHeartRate":null,"laps":[{"lapNumber":1,"durationSeconds":360,"distanceKm":1}]},"rawPayload":{"id":9007199254740993,"big":1e400,"small":1.234567890123456789,"quoted":"{\\\"mood\\\":2}","nested":[{},[],null,true,false],"mood":1}}`
   const formatted = formatActivityJson(source)
   assert.equal(formatted.replace(/\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/g, ''), source)
   assert.match(formatted, /9007199254740993/)
@@ -39,6 +51,8 @@ export async function checkImport(request, today) {
   const exported = exportActivityJson(read)
   assert.equal(JSON.parse(exported).id, undefined)
   assert.equal(JSON.parse(exported).running.activityId, undefined)
+  assert.equal(JSON.parse(exported).running.laps[0].activityId, undefined)
+  assert.equal(JSON.parse(exported).running.laps[0].durationSeconds, 360)
   assert.match(exported, /9007199254740993/)
   assert.match(exported, /1e400/)
   assert.match(exported, /1\.234567890123456789/)
@@ -80,6 +94,14 @@ export async function checkImport(request, today) {
   validateActivityJson(badDomain)
   const problem = await request('/api/activities', 'POST', badDomain, 400)
   assert.ok(Object.keys(problem.errors).some(k => /distance/i.test(k)))
+  const invalidTypes = await request('/api/activities', 'POST', JSON.stringify({
+    type: 'Running', date: '2026-02-30', durationSeconds: 800, notes: 'private-marker',
+    running: { laps: [{ lapNumber: 1, durationSeconds: 417.6 }] },
+  }), 400)
+  assert.deepEqual(invalidTypes.issues.map(i => i.path), ['date', 'running.laps[0].durationSeconds'])
+  assert.ok(!JSON.stringify(invalidTypes).includes('private-marker'))
+  assert.equal(invalidTypes.issues[1].code, 'integer_required')
+  assert.equal(invalidTypes.issues[1].received, 417.6)
   // Provider-specific JSONB numeric/NUL limits no longer apply to opaque JSON text.
   for (const payload of ['1e200000', '9007199254740993', '1e400', '"\\u0000"', 'true', 'null', '[]']) {
     const fixture = await request('/api/activities', 'POST', JSON.stringify({date:today,type:'Walking',durationSeconds:60,walking:{}}).slice(0,-1) + ',"rawPayload":' + payload + '}', 201)

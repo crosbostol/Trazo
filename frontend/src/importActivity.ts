@@ -1,3 +1,8 @@
+import {
+  ImportErrors,
+  parseActivity,
+  type ImportIssue,
+} from "./importIssues.ts";
 // The input is the existing POST /api/activities contract. Parsed values are for
 // local checks/preview only; the request body always comes from the source text.
 export function field(object: unknown, name: string): unknown {
@@ -10,18 +15,23 @@ export function field(object: unknown, name: string): unknown {
 }
 
 export function validateActivityJson(source: string): Record<string, unknown> {
-  let value: unknown;
-  try {
-    value = JSON.parse(source);
-  } catch {
-    throw new Error(
-      "El JSON no es válido. Revisa comillas dobles, comas y llaves.",
-    );
+  const value = parseActivity(source);
+  function object(x: unknown): x is Record<string, unknown> {
+    return !!x && typeof x === "object" && !Array.isArray(x);
   }
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error(
-      "Pega una actividad como objeto JSON, no una lista ni un valor aislado.",
-    );
+  if (!object(value))
+    throw new ImportErrors([
+      {
+        path: "$",
+        code: "object_required",
+        message:
+          "Pega una actividad como objeto JSON, no una lista ni un valor aislado.",
+      },
+    ]);
+  const issues: ImportIssue[] = [];
+  function add(path: string, code: string, message: string, received?: number) {
+    if (issues.length < 50) issues.push({ path, code, message, received });
+  }
   const date = field(value, "date");
   if (
     typeof date !== "string" ||
@@ -30,28 +40,36 @@ export function validateActivityJson(source: string): Record<string, unknown> {
     !Number.isFinite(Date.parse(`${date}T12:00:00Z`)) ||
     new Date(`${date}T12:00:00Z`).toISOString().slice(0, 10) !== date
   )
-    throw new Error("date: usa una fecha válida con formato AAAA-MM-DD.");
-  const type = field(value, "type");
+    add(
+      "date",
+      date === undefined ? "required" : "invalid_date",
+      "Usa una fecha válida con formato AAAA-MM-DD.",
+    );
+  const rawType = field(value, "type");
+  const type = typeof rawType === "string" ? rawType.toLowerCase() : "";
   if (
-    typeof type !== "string" ||
     !["running", "strength", "walking", "cycling", "hiking", "other"].includes(
-      type.toLowerCase(),
+      type,
     )
   )
-    throw new Error(
-      "type: usa Running, Strength, Walking, Cycling, Hiking u Other.",
+    add(
+      "type",
+      rawType === undefined ? "required" : "invalid_enum",
+      "Usa Running, Strength, Walking, Cycling, Hiking u Other.",
     );
   const subtype = field(value, "activitySubtype");
   if (
     subtype != null &&
-    (type.toLowerCase() !== "other" ||
+    (type !== "other" ||
       typeof subtype !== "string" ||
       !subtype.trim() ||
       subtype.length > 200 ||
       subtype.includes("\0"))
   )
-    throw new Error(
-      "activitySubtype: solo Other admite un subtipo opcional; usa texto de hasta 200 caracteres, sin caracteres nulos ni solo espacios.",
+    add(
+      "activitySubtype",
+      "invalid_value",
+      "Solo Other admite subtipo. Usa hasta 200 caracteres sin caracteres nulos ni solo espacios.",
     );
   const seconds = field(value, "durationSeconds");
   if (
@@ -60,15 +78,20 @@ export function validateActivityJson(source: string): Record<string, unknown> {
     seconds <= 0 ||
     seconds > 2147483647
   )
-    throw new Error(
-      "durationSeconds: indica una duración entera positiva en segundos.",
+    add(
+      "durationSeconds",
+      seconds === undefined ? "required" : "invalid_duration",
+      "Usa una duración entera positiva en segundos.",
+      typeof seconds === "number" && Number.isFinite(seconds)
+        ? seconds
+        : undefined,
     );
-  for (const [name, max] of [
+  for (const [key, max] of [
     ["mood", 5],
     ["energy", 5],
     ["rpe", 10],
   ] as const) {
-    const score = field(value, name);
+    const score = field(value, key);
     if (
       score != null &&
       (typeof score !== "number" ||
@@ -76,59 +99,105 @@ export function validateActivityJson(source: string): Record<string, unknown> {
         score < 1 ||
         score > max)
     )
-      throw new Error(`${name}: usa un entero de 1 a ${max}, o null.`);
+      add(key, "invalid_score", "Usa un entero de 1 a " + max + " o null.");
   }
-  for (const name of ["notes", "subjectiveNotes"]) {
-    const text = field(value, name);
+  for (const key of ["notes", "subjectiveNotes"]) {
+    const text = field(value, key);
     if (
       text != null &&
       (typeof text !== "string" || text.length > 10000 || text.includes("\0"))
     )
-      throw new Error(
-        `${name}: usa texto de hasta 10.000 caracteres sin caracteres nulos, o null.`,
+      add(
+        key,
+        "invalid_value",
+        "Usa texto de hasta 10.000 caracteres sin caracteres nulos, o null.",
       );
   }
-  const running = field(value, "running");
-  const walking = field(value, "walking");
-  if (type.toLowerCase() === "walking") {
-    if (!walking || typeof walking !== "object" || Array.isArray(walking))
-      throw new Error("Walking requiere un objeto walking, aunque sea {}.");
-  } else if (walking != null)
-    throw new Error("Solo Walking puede incluir walking.");
-  const exercises = field(value, "exercises");
-  if (type.toLowerCase() === "running") {
-    if (!running || typeof running !== "object" || Array.isArray(running))
-      throw new Error("Running requiere un objeto running, aunque sea {}.");
-  } else if (running != null)
-    throw new Error("Solo Running puede incluir running.");
-  if (exercises != null && !Array.isArray(exercises))
-    throw new Error("exercises debe ser una lista o null.");
-  if (type.toLowerCase() === "strength") {
-    if (!Array.isArray(exercises) || !exercises.length)
-      throw new Error("Strength requiere al menos un ejercicio con sets.");
-    for (const exercise of exercises) {
-      const name = field(exercise, "exerciseName");
-      const sets = field(exercise, "sets");
-      if (
-        typeof name !== "string" ||
-        !name.trim() ||
-        !Array.isArray(sets) ||
-        !sets.length ||
-        sets.some((s) => !s || typeof s !== "object" || Array.isArray(s))
-      )
-        throw new Error(
-          "Cada ejercicio necesita exerciseName y una lista de sets no vacía.",
-        );
+  for (const key of ["running", "walking"]) {
+    const details = field(value, key);
+    if (type === key && !object(details))
+      add(
+        key,
+        "object_required",
+        "Incluye un objeto " + key + ", aunque sea {}.",
+      );
+    if (type !== key && details != null)
+      add(
+        key,
+        "wrong_activity",
+        "Este bloque no corresponde al tipo de actividad.",
+      );
+  }
+  // Keep domain validation on the server. Check common nested copy/paste mistakes here.
+  function checkDuration(item: unknown, path: string) {
+    const duration = field(item, "durationSeconds");
+    if (
+      typeof duration === "number" &&
+      (!Number.isInteger(duration) || duration <= 0 || duration > 2147483647)
+    )
+      add(
+        path + ".durationSeconds",
+        "invalid_duration",
+        "Usa segundos enteros positivos o null.",
+        Number.isFinite(duration) ? duration : undefined,
+      );
+  }
+  const laps = field(field(value, "running"), "laps");
+  if (laps !== undefined && !Array.isArray(laps))
+    add(
+      "running.laps",
+      "array_required",
+      "Usa una lista de vueltas u omite el campo.",
+    );
+  if (Array.isArray(laps))
+    for (const [i, lap] of laps.entries()) {
+      if (issues.length >= 50) break;
+      const path = "running.laps[" + i + "]";
+      if (!object(lap)) add(path, "object_required", "Se esperaba una vuelta.");
+      else checkDuration(lap, path);
     }
-  } else if (Array.isArray(exercises) && exercises.length)
-    throw new Error("Solo Strength puede incluir ejercicios.");
-  // Full domain validation remains in the API. Never inspect rawPayload here:
-  // SQL stores its original text; numeric tokens must not be converted by JavaScript.
-  return value as Record<string, unknown>;
+  const exercises = field(value, "exercises");
+  if (type === "strength") {
+    if (!Array.isArray(exercises) || !exercises.length)
+      add("exercises", "required", "Añade al menos un ejercicio con sets.");
+    else
+      for (const [i, exercise] of exercises.entries()) {
+        if (issues.length >= 50) break;
+        const path = "exercises[" + i + "]";
+        if (!object(exercise)) {
+          add(path, "object_required", "Se esperaba un ejercicio.");
+          continue;
+        }
+        const name = field(exercise, "exerciseName");
+        const sets = field(exercise, "sets");
+        if (typeof name !== "string" || !name.trim())
+          add(
+            path + ".exerciseName",
+            "required",
+            "Indica el nombre del ejercicio.",
+          );
+        if (!Array.isArray(sets) || !sets.length)
+          add(path + ".sets", "required", "Añade al menos un set.");
+        else
+          for (const [j, set] of sets.entries()) {
+            if (issues.length >= 50) break;
+            const item = path + ".sets[" + j + "]";
+            if (!object(set))
+              add(item, "object_required", "Se esperaba un set.");
+            else checkDuration(set, item);
+          }
+      }
+  } else if (
+    exercises != null &&
+    (!Array.isArray(exercises) || exercises.length)
+  )
+    add("exercises", "wrong_activity", "Solo Strength admite ejercicios.");
+  if (issues.length) throw new ImportErrors(issues);
+  return value;
 }
 
 function tokens(source: string) {
-  JSON.parse(source); // Syntax only. Do not stringify the parsed result.
+  parseActivity(source); // Syntax only. Do not stringify the parsed result.
   return [
     ...source.matchAll(/"(?:\\[\s\S]|[^"\\])*"|[^\s{}[\],:]+|[{}[\],:]/g),
   ];

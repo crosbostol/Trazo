@@ -15,23 +15,34 @@ import ActivityDetailPage from "./pages/ActivityDetailPage";
 import BodyPage from "./pages/BodyPage";
 const NewActivityPage = lazy(() => import("./pages/NewActivityPage"));
 const ImportPage = lazy(() => import("./pages/ImportPage"));
+const EvolutionPage = lazy(() => import("./pages/EvolutionPage"));
 const ProgressPage = lazy(() => import("./pages/ProgressPage"));
 import DatabaseBadge from "./DatabaseBadge";
 import { AuthProvider, AuthGate, LogoutButton } from "./Auth";
 import "./App.css";
-import { RhythmBackdrop } from "./RhythmBackdrop";
+import ThemeBackdrop from "./themes/ThemeBackdrop";
 import "./rhythm.css";
+import ThemeProvider from "./themes/ThemeProvider";
+import ThemeSelector from "./themes/ThemeSelector";
 export default function App({
   showBackdrop = true,
 }: {
   showBackdrop?: boolean;
 }) {
   return (
+    <ThemeProvider>
+      <AppShell showBackdrop={showBackdrop} />
+    </ThemeProvider>
+  );
+}
+
+function AppShell({ showBackdrop }: { showBackdrop: boolean }) {
+  return (
     <BrowserRouter>
       <AuthProvider>
         <AuthGate>
           <div className="app-shell rhythm-theme">
-            {showBackdrop && <RhythmBackdrop />}
+            {showBackdrop && <ThemeBackdrop />}
             <aside className="sidebar">
               <Link className="brand" to="/">
                 <span>
@@ -79,6 +90,7 @@ export default function App({
               <header className="topbar">
                 <span>Tu diario de entrenamiento</span>
                 <DatabaseBadge />
+                <ThemeSelector />
                 <LogoutButton />
               </header>
               <main>
@@ -96,6 +108,10 @@ export default function App({
                     />
                     <Route path="/body" element={<BodyPage />} />
                     <Route path="/import" element={<ImportPage />} />
+                    <Route
+                      path="/progress/evolution"
+                      element={<EvolutionPage />}
+                    />
                     <Route path="/progress" element={<ProgressPage />} />
                     <Route
                       path="*"

@@ -1,0 +1,90 @@
+.ambient-pattern {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(880px, 100vw, 1780px);
+  color: var(--light);
+  background: radial-gradient(
+    ellipse 48% 58% at 80% 22%,
+    var(--glow),
+    transparent
+  );
+  mask-image: linear-gradient(transparent, black 14%, black 44%, transparent);
+}
+.ambient-pattern > g {
+  opacity: 0.23;
+}
+.tide {
+  animation: tide 22s ease-in-out infinite alternate;
+}
+@keyframes tide {
+  from {
+    transform: translate(-6%, -2%);
+  }
+  to {
+    transform: translate(7%, 3%);
+  }
+}
+.spiral {
+  transform-origin: 950px 130px;
+  animation: spiral 100s linear infinite;
+}
+@keyframes spiral {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pulse {
+  transform-origin: 958px 165px;
+  animation: pulse 6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.19;
+  }
+  40% {
+    transform: scale(1.06);
+    opacity: 0.35;
+  }
+}
+.rise {
+  animation: rise 14s ease-in-out infinite alternate;
+}
+@keyframes rise {
+  from {
+    transform: translate(-3%, 5%);
+  }
+  to {
+    transform: translate(5%, -5%);
+  }
+}
+.dawn {
+  transform-origin: 944px 355px;
+  animation: dawn 12s ease-in-out infinite alternate;
+}
+@keyframes dawn {
+  from {
+    transform: scale(0.93);
+    opacity: 0.18;
+  }
+  to {
+    transform: scale(1.14);
+    opacity: 0.38;
+  }
+}
+@media (max-width: 700px) {
+  .ambient-pattern {
+    width: 760px;
+    right: -90px;
+    top: 30px;
+    opacity: 0.86;
+    mask-image: linear-gradient(
+      transparent,
+      black 15%,
+      black 46%,
+      transparent 95%
+    );
+  }
+}

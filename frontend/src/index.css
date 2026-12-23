@@ -1,19 +1,7 @@
 @import "@fontsource-variable/dm-sans/index.css";
 @import "@fontsource-variable/manrope/index.css";
+@import "./themes/tokens.css";
 :root {
-  --background: #0c1111;
-  --surface: rgba(18, 26, 25, 0.84);
-  --surface-raised: #263b33;
-  --surface-hover: #304c40;
-  --surface-input: rgba(12, 19, 18, 0.94);
-  --border: rgba(173, 198, 179, 0.14);
-  --accent: #c4d9ac;
-  --accent-hover: #d7e9c2;
-  --text: #e8eee8;
-  --text-muted: #9caaa1;
-  --chart-secondary: #8cbcb6;
-  --chart-grid: rgba(173, 198, 179, 0.14);
-  --highlight: rgba(168, 195, 158, 0.09);
   font-family: "DM Sans Variable", sans-serif;
   color: var(--text);
   background: var(--background);
@@ -73,12 +61,12 @@ button:disabled {
 }
 .primary {
   background: var(--accent);
-  color: #192311;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 .primary:hover {
   background: var(--accent-hover);
-  color: #192311;
+  color: var(--on-accent);
 }
 h1,
 h2,
@@ -110,7 +98,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
 input,
@@ -119,7 +107,8 @@ textarea {
   width: 100%;
   background: var(--surface-input);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
+  accent-color: var(--accent);
   border-radius: 7px;
   padding: 11px 12px;
   min-width: 0;
@@ -131,12 +120,12 @@ label {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  color: #b6c0b8;
+  color: var(--text-muted);
   font-size: 13px;
 }
 summary {
   cursor: pointer;
-  color: #b9c5bc;
+  color: var(--text-muted);
   padding: 10px 0;
 }
 table {
@@ -148,7 +137,7 @@ table {
 th {
   font-size: 11px;
   font-weight: 500;
-  color: #8b9991;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.65px;
   padding: 14px 20px;
@@ -165,9 +154,22 @@ tbody tr:hover {
 .table-scroll {
   overflow-x: auto;
 }
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+[role="alert"] {
+  color: var(--error);
+}
+.warning {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-radius: 8px;
+  padding: 14px;
+}
 .error {
-  color: #ffb2a4;
-  background: #352420;
+  color: var(--error);
+  background: var(--error-bg);
   border-radius: 8px;
   padding: 14px;
 }

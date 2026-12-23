@@ -1,6 +1,7 @@
+import { ImportDraft, ImportDraftContext } from "./importDraft";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode, FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { Activity, LogOut } from "lucide-react";
 import { api, setCsrfToken } from "./api";
 
@@ -14,6 +15,13 @@ const AuthContext = createContext<{
 } | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  // Survive a session timeout without writing private JSON to browser storage.
+  const [importDraft] = useState(() => new ImportDraft());
+  const location = useLocation();
+  useEffect(() => {
+    if (location.pathname !== "/import" && location.pathname !== "/login")
+      importDraft?.write("");
+  }, [location.pathname, importDraft]);
   const [authenticated, setAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,7 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{ authenticated, loading, error, refresh, accept }}
     >
-      {children}
+      <ImportDraftContext.Provider value={importDraft}>
+        {children}
+      </ImportDraftContext.Provider>
     </AuthContext.Provider>
   );
 }
@@ -87,8 +97,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <button onClick={refresh}>Reintentar</button>
       </div>
     );
-  if (location.pathname === "/login")
-    return authenticated ? <Navigate to="/" replace /> : <LoginPage />;
+  if (location.pathname === "/login") {
+    if (!authenticated) return <LoginPage />;
+    // A single redirect owns the return path after login, including expired imports.
+    const from = location.state?.from;
+    const target =
+      typeof from === "string" &&
+      /^\/(?![/\\])/.test(from) &&
+      from !== "/login"
+        ? from
+        : "/";
+    return <Navigate to={target} replace />;
+  }
   return authenticated ? (
     children
   ) : (
@@ -98,8 +118,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
 function LoginPage() {
   const { accept } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -115,16 +133,6 @@ function LoginPage() {
         }),
       );
       setPassword("");
-      const from = location.state?.from;
-      navigate(
-        typeof from === "string" &&
-          from.startsWith("/") &&
-          !from.startsWith("//") &&
-          from !== "/login"
-          ? from
-          : "/",
-        { replace: true },
-      );
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -165,6 +173,7 @@ function LoginPage() {
 
 export function LogoutButton() {
   const { refresh } = useAuth();
+  const importDraft = useContext(ImportDraftContext);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function logout() {
@@ -172,6 +181,7 @@ export function LogoutButton() {
     setError("");
     try {
       await api("/auth/logout", { method: "POST" });
+      importDraft?.write("");
       await refresh();
     } catch {
       setError("No se pudo cerrar la sesión. Reintenta.");
