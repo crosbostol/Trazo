@@ -29,11 +29,13 @@ function WeekChart({ weeks }: { weeks: Week[] }) {
   const peak = Math.max(1, ...weeks.map((w) => read(w) ?? 0));
   const current = weeks[cursor];
   const value = (week: Week) =>
-    read(week) == null
-      ? "Sin dato"
-      : key === "Tiempo"
-        ? timeLabel(read(week))
-        : amount(read(week), unit);
+    !week.totals.sessions
+      ? "Sin registros"
+      : read(week) == null
+        ? "Sin dato"
+        : key === "Tiempo"
+          ? timeLabel(read(week))
+          : amount(read(week), unit);
   return (
     <section className="ev-chart">
       <div className="ev-row">
@@ -72,7 +74,7 @@ function WeekChart({ weeks }: { weeks: Week[] }) {
             aria-pressed={cursor === i}
             onClick={() => setCursor(i)}
           >
-            <span className="ev-track">
+            <span className="ev-track" data-missing={read(w) == null}>
               <span
                 className="ev-bar"
                 style={{ height: ((read(w) ?? 0) / peak) * 100 + "%" }}
@@ -81,7 +83,7 @@ function WeekChart({ weeks }: { weeks: Week[] }) {
             <span>
               {dateLabel(w.range.from).split(" ")[0]}
               <br />
-              {dateLabel(w.range.from).split(" ").at(-1)}
+              {dateLabel(w.range.from).split(" ").at(-1)?.slice(0, 3)}
             </span>
           </button>
         ))}

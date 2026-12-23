@@ -1323,3 +1323,8 @@ footer span {
     font-size: 13px;
   }
 }
+@media (max-width: 560px) {
+  .dashboard-actions {
+    margin-top: 16px;
+  }
+}

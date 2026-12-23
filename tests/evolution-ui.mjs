@@ -94,8 +94,32 @@ try {
     let mode = "",
       release,
       notice;
-    await page.route(origin + "/api/strength/exercises", (route) =>
-      route.fulfill({ json: [] }),
+    let strengthReads = 0;
+    await page.route(origin + "/api/strength/exercises", (route) => {
+      strengthReads++;
+      return route.fulfill({ json: [] });
+    });
+    await page.route(origin + "/api/activities/*", (route) =>
+      route.fulfill({
+        json: {
+          id: route.request().url().split("/").at(-1),
+          date: "2026-12-16",
+          type: "Strength",
+          durationSeconds: 2100,
+          exercises: [
+            {
+              id: "press",
+              exerciseName: "Press / tríceps",
+              order: 1,
+              sets: [
+                { id: "a", setNumber: 1, reps: 8, weightKg: 23 },
+                { id: "b", setNumber: 2, reps: 5, weightKg: null },
+                { id: "c", setNumber: 3, reps: 4, weightKg: 0 },
+              ],
+            },
+          ],
+        },
+      }),
     );
     await page.route(origin + "/api/analytics**", async (route) => {
       const params = new URL(route.request().url()).searchParams;
@@ -127,7 +151,13 @@ try {
         ),
         key + " page overflow",
       );
-      const filename = width + "-" + palette + "-" + key + ".png";
+      const filename =
+        width +
+        "-" +
+        (await page.locator("html").getAttribute("data-theme")) +
+        "-" +
+        key +
+        ".png";
       await page.screenshot({
         path: path.join(out, filename),
         animations: "disabled",
@@ -138,6 +168,7 @@ try {
     const link = page.getByRole("link", { name: "Ver evolución" });
     await link.waitFor();
     assert.equal(calls.length, 0);
+    if (index === 1) await capture("entrada");
     await link.click();
     await page.locator(".ev-summary").waitFor();
     assert.equal(calls.length, 1);
@@ -157,7 +188,9 @@ try {
     await page.getByLabel("Métrica semanal").selectOption("Carga");
     await page.getByLabel("Semana anterior").click();
     const pace = page.locator('[data-code="run.pace"]');
+    assert.equal(await page.locator(".ev-explain").count(), 0);
     await pace.locator("summary").first().click();
+    await pace.locator(".ev-explain").waitFor();
     await pace.evaluate((el) => el.scrollIntoView({ block: "start" }));
     assert.match(await pace.innerText(), /Mediana de cambios/);
     assert.match(
@@ -166,6 +199,24 @@ try {
     );
     if (index < 2) await capture("evidencia");
     assert.equal(calls.length, 1);
+    if (index === 1) {
+      await page
+        .getByRole("button", { name: "Apariencia", exact: true })
+        .click();
+      const dialog = page.getByRole("dialog");
+      await dialog.locator('.palette-options label[data-theme="alba"]').click();
+      await dialog.getByText("Aplicar", { exact: true }).click();
+      await page
+        .locator('html[data-theme="alba"] .procedural-pattern')
+        .waitFor();
+      assert.equal(
+        await page.getByLabel("Métrica semanal").inputValue(),
+        "Carga",
+      );
+      assert.ok(await pace.locator(".ev-explain").isVisible());
+      assert.equal(calls.length, 1);
+      await show(page.locator(".ev-summary"), "personalizado");
+    }
     const heading = (text) =>
       page.locator(".ev-journal > details > summary").filter({ hasText: text });
     await heading("Carga y días").click();
@@ -266,8 +317,24 @@ try {
       );
       if (index < 2) await show(heading("Sesiones de fuerza"), "fuerza");
       assert.equal(calls.length, 8);
-      await history.click();
+      assert.equal(strengthReads, 0);
+      if (index === 1) {
+        await page
+          .locator('.ev-journal .ev-entry a[href^="/activities/"]')
+          .first()
+          .click();
+        await page.getByText("Peso sin registrar", { exact: true }).waitFor();
+        await page.getByText("0 kg", { exact: true }).waitFor();
+        await page
+          .getByRole("link", { name: "Ver progreso de Press / tríceps" })
+          .click();
+      } else await history.click();
       await page.getByText(/Aún no hay ejercicios/).waitFor();
+      assert.equal(strengthReads, 1);
+      assert.equal(
+        new URL(page.url()).searchParams.get("exercise"),
+        "Press / tríceps",
+      );
       assert.equal(calls.length, 8);
     }
     assert.ok(!requests.includes("/api/strength/progress"));
