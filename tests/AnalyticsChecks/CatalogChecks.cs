@@ -27,6 +27,9 @@ internal static class CatalogChecks
                   report.Insights.Where(x => report.Highlights.Contains(x.Code)).DistinctBy(x => x.Topic).Count() ==
                   report.Highlights.Length, "non-redundant highlights");
         }
+        var missing = AnalysisEngine.Calculate(Data([Row(1, 0) with { Pace = 0, HeartRate = 0 }]));
+        check(missing.Insights.Where(x => x.Code is "relation.energy" or "relation.heart")
+            .All(x => x.Samples[0] is { Valid: 0, Excluded: 1 }), "no correlations on invalid legacy averages");
         var clustered = AnalysisEngine.Calculate(Data(Enumerable.Range(0, 20).Select(i => Row(0, i))));
         check(clustered.Insights.Single(x => x.Code == "relation.energy") is
             { Status: Finding.Insufficient, Blocker: not null, Samples: [{ Valid: 20, Missing: 0 }] },

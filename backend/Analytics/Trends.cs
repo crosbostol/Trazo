@@ -32,7 +32,7 @@ internal static class Trends
             criteria + " Solo semanas completas de lunes a domingo.",
             [new("sesiones", available, usable.Length, o.TrendSessions),
              new("semanas", data.Weeks.Length, points.Length, o.TrendWeeks)],
-            series.TakeLast(AnalyticsOptions.EvidenceLimit).ToArray())
+            (ready ? usable : series).TakeLast(AnalyticsOptions.EvidenceLimit).ToArray())
         {
             Value = trend?.Value, Sensitivity = trend, WeeklyValues = points,
             Distribution = ready ? Describe(points.Select(p => p.Value), o) : null,

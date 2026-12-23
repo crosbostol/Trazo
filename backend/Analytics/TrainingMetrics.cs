@@ -5,7 +5,10 @@ namespace Progress.Api.Analytics;
 
 internal sealed record LoadBlock(DateRange Range, Volume Totals);
 internal sealed record Gap(DateOnly Last, DateOnly Return, int DaysWithoutRecord, int PriorStreak,
-    Volume PriorWeek, double? MedianRpe, bool Independent, Evidence Before, Evidence After, double? PaceChange);
+    Volume PriorWeek, double? MedianRpe, string? Exclusion, Evidence Before, Evidence After, double? PaceChange)
+{
+    public bool Independent => Exclusion == null;
+}
 internal sealed record Continuity(int ActiveDays, int LongestStreak, int RecordedWeeks, int CalendarWeeks,
     int? DaysSinceLast, Gap[] Gaps);
 internal sealed record TrainingSummary(LoadBlock[] LoadBlocks, Continuity All, Continuity Running);
@@ -97,9 +100,11 @@ internal static class TrainingMetrics
                 var previous = days.Skip(Math.Max(0, i - 7)).Take(Math.Min(i, 7))
                     .Where(d => d.Date.DayNumber >= first).SelectMany(d => d.Rows).ToArray();
                 var end = current.Date.DayNumber + o.FollowUpDays - 1;
-                var independent = distance - 1 >= o.GapDays && end <= range.To.DayNumber &&
-                    first > lastEpisodeEnd && days[0].Date.DayNumber <= first;
-                if (independent) lastEpisodeEnd = end;
+                var exclusion = distance - 1 < o.GapDays ? "Hueco breve." :
+                    days[0].Date.DayNumber > first ? "Falta historial previo." :
+                    end > range.To.DayNumber ? "Seguimiento incompleto." :
+                    first <= lastEpisodeEnd ? "Se solapa con otro episodio." : null;
+                if (exclusion == null) lastEpisodeEnd = end;
                 // No chronological inference from upload time for same-day sessions.
                 var a = prior.Rows![0];
                 var b = current.Rows[0];
@@ -109,13 +114,14 @@ internal static class TrainingMetrics
                     Math.Abs(a.HeartRate.Value - b.HeartRate.Value) <= o.HeartTolerance &&
                     Comparability.Similar(a, b, o);
                 gaps.Add(new(prior.Date, current.Date, distance - 1, streak, Volume.Of(previous),
-                    Median(previous.Where(x => x.Rpe.HasValue).Select(x => (double)x.Rpe!.Value)), independent,
+                    Median(previous.Where(x => x.Rpe.HasValue).Select(x => (double)x.Rpe!.Value)), exclusion,
                     a.Reference(a.Pace), b.Reference(b.Pace), compare ? b.Pace - a.Pace : null));
             }
             streak = distance == 1 ? streak + 1 : 1;
             longest = Math.Max(longest, streak);
         }
         var episodes = gaps.Where(x => x.Independent).ToArray();
+        if (running) AnalyzeReturns(data, episodes);
         var loads = episodes.Select(x => x.PriorWeek.PerceivedLoad).OfType<double>().ToArray();
         var spread = loads.Length >= o.Episodes ? Describe(loads, o) : null;
         data.Insights.Add(new(running ? "gap.running" : "gap.all", "gap",
@@ -133,5 +139,28 @@ internal static class TrainingMetrics
         return new(active, longest, days.Where(d => d.Date >= range.From)
             .Select(d => AnalysisPeriod.Monday(d.Date)).Distinct().Count(), data.Weeks.Length,
             active == 0 ? null : range.To.DayNumber - days[^1].Date.DayNumber, gaps.ToArray());
+    }
+
+    private static void AnalyzeReturns(AnalysisData data, Gap[] episodes)
+    {
+        var o = data.Options;
+        var comparable = episodes.Where(x => x.PaceChange != null).ToArray();
+        var deltas = comparable.Select(x => x.PaceChange!.Value).ToArray();
+        var spread = comparable.Length >= o.Descriptive ? Describe(deltas, o) : null;
+        var direction = comparable.Length >= o.Pairs ? Differences(deltas) : null;
+        var baseline = spread == null ? null : Median(comparable.Select(x => x.Before.Value!.Value));
+        data.Insights.Add(new("gap.return", "gap", "Ritmo al volver a correr", "s/km",
+            "Mediana de diferencias entre la primera carrera de vuelta y la última previa a cada hueco.",
+            $"Episodios independientes con una sola carrera en cada fecha y FC media ±{o.HeartTolerance} ppm. " +
+                Comparability.Criteria(o),
+            [new("pares de regreso", episodes.Length, comparable.Length, o.Pairs)],
+            comparable.TakeLast(AnalyticsOptions.EvidenceLimit).Select(x => x.After with
+                { ComparedWith = x.Before.Id, ComparedDate = x.Last, ComparedValue = x.Before.Value }).ToArray())
+        {
+            Value = spread == null ? null : Median(comparable.Select(x => x.After.Value!.Value)),
+            Baseline = baseline, Difference = spread?.Median, ChangePercent = Percent(spread?.Median, baseline),
+            Distribution = spread, Sensitivity = direction, Result = Trends.Clear(direction, o) ? Finding.Observed : Finding.Unclear,
+            Limitations = ["Las condiciones de cada regreso pueden diferir. El hueco no explica por sí solo el cambio de ritmo."]
+        });
     }
 }

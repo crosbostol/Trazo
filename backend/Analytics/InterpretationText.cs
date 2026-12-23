@@ -20,6 +20,8 @@ internal static class InterpretationText
                 ? "La carga registrada es inferior a la referencia de los bloques previos."
                 : "La carga registrada supera la referencia de los bloques previos.",
             "gap.all" or "gap.running" => "Se observaron varios períodos sin registro con datos de carga previa.",
+            "gap.return" => lower ? "A FC similar, el ritmo fue más rápido al volver a correr."
+                : "A FC similar, el ritmo fue más lento al volver a correr.",
             "run.pace" => lower ? "El ritmo fue más rápido con FC similar." : "El ritmo fue más lento con FC similar.",
             "run.heartRate" => lower ? "La FC fue menor a ritmo similar." : "La FC fue mayor a ritmo similar.",
             "run.longest" => "Esta fue la mayor distancia registrada en el período.",

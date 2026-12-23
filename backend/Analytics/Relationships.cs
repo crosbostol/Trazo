@@ -20,12 +20,13 @@ internal static class Relationships
             Correlate(data, code, title, "Carreras con ambas variables registradas.", "carreras",
                 runs.Select(r => new Point(r, x(r), y(r))).ToArray());
 
-        Run("energy", "Energía y ritmo (s/km)", r => r.Energy, r => r.Pace);
-        Run("mood", "Ánimo y ritmo (s/km)", r => r.Mood, r => r.Pace);
-        Run("heart", "RPE y FC media (ppm)", r => r.Rpe, r => r.HeartRate);
-        Run("climb", "Ascenso (m/km) y ritmo (s/km)", r => r.Climb, r => r.Pace);
+        static double? Pace(ActivityRow r) => r.Pace > 0 ? r.Pace : null;
+        Run("energy", "Energía y ritmo (s/km)", r => r.Energy, Pace);
+        Run("mood", "Ánimo y ritmo (s/km)", r => r.Mood, Pace);
+        Run("heart", "RPE y FC media (ppm)", r => r.Rpe, r => r.HeartRate > 0 ? r.HeartRate : null);
+        Run("climb", "Ascenso (m/km) y ritmo (s/km)", r => r.Climb, Pace);
         Run("gap", "Días sin registro previo y ritmo (s/km)",
-            r => prior.TryGetValue(r.Date, out var days) ? days : null, r => r.Pace);
+            r => prior.TryGetValue(r.Date, out var days) ? days : null, Pace);
         Correlate(data, "duration", "Duración (min) y RPE", "Todos los deportes con RPE.", "sesiones",
             data.Selected.Select(r => new Point(r, r.Minutes, r.Rpe)).ToArray());
 

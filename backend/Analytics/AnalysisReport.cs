@@ -15,7 +15,7 @@ internal static class AnalysisEngine
         var insights = Prioritize(data.Insights);
         return new(data.Period, Volume.Of(data.Selected), AnalysisData.BySport(data.Selected),
             data.Weeks, training, endurance, lifting, data.Coverage.ToArray(), insights,
-            insights.Where(x => x.Value != null || x.Evidence.Length > 0).DistinctBy(x => x.Topic)
+            data.Selected.Length == 0 ? [] : insights.Where(x => x.Value != null || x.Evidence.Length > 0).DistinctBy(x => x.Topic)
                 .Take(4).Select(x => x.Code).ToArray(),
             ["Los días sin actividad registrada no confirman descanso. Las asociaciones no demuestran causalidad.",
              "Las muestras corresponden al historial personal disponible. Un cambio poco claro no demuestra estancamiento."]);
