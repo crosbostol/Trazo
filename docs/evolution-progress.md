@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 3C. **Siguiente:** 4, motor estadístico de inteligencia deportiva. Esperar autorización y selección manual de razonamiento **Muy alto**.
+**Última fase completada:** 4. **Siguiente:** 5, frontend de Evolución. Esperar autorización y selección manual de razonamiento **Alto**. Consultar el [contrato de analítica](analytics.md).
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -13,12 +13,21 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 3A | Independencia entre paletas y fondos | Alto | Completada | 3 |
 | 3B | Motor matemático extensible y composición | Alto | Completada | 3A |
 | 3C | Editor visual y biblioteca de diseños | Alto | Completada | 3B |
-| 4 | Motor estadístico de inteligencia deportiva | Muy alto | Pendiente de autorización | 3C en la secuencia acordada |
-| 5 | Frontend de Evolución | Alto | Pendiente | 3 y 4 |
+| 4 | Motor estadístico de inteligencia deportiva | Muy alto | Completada | 3C en la secuencia acordada |
+| 5 | Frontend de Evolución | Alto | Pendiente de autorización | 3 y 4 |
 | 6 | Integración, regresiones y optimización | Alto | Pendiente | 1 a 5 |
 | 7 | Revisión económica y despliegue | Alto | Pendiente | 6 y permisos independientes |
 
 La numeración de esta tabla sustituye la del desglose inicial. La fase 1 reúne backend y móvil para comprobar el flujo completo. La 3 reúne tokens y animaciones. La 4 incluye persistencia y API para que la 5 reciba un contrato probado. Se conserva el orden técnico original. La revisión económica es transversal y se consolida en la fase 7.
+
+## Deuda técnica futura, fuera de esta actualización
+
+Registrada por solicitud del propietario durante la fase 4. Sin investigación ni implementación en estas fases.
+
+1. Evaluar la retirada definitiva del proveedor SQL Server y el uso exclusivo de Cosmos DB, incluidos desarrollo local y CI/CD.
+2. Evaluar alternativas para ejecutar pruebas de integración representativas de Cosmos DB en local.
+3. Revisar la estrategia de respaldo y recuperación de Cosmos DB.
+4. Evaluar si se necesitan los recursos históricos de Azure SQL, sus costos efectivos y las condiciones para retirarlos de forma segura.
 
 ## Protocolo de trabajo
 
@@ -81,10 +90,10 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 4. Motor estadístico de inteligencia deportiva
 
-- [ ] Compartir fuerza y crear métricas de carrera, carga, consistencia, interrupciones y relaciones. Centralizar umbrales configurables y documentar justificación.
-- [ ] Devolver descripción útil, cobertura, válidas, mínimo y faltantes incluso con muestras insuficientes. Probar extremos justo por debajo, en y por encima del mínimo.
-- [ ] Implementar endpoint autenticado y proyecciones SQL y Cosmos acotadas. Probar paginación, cancelación, paridad, ausencia de payload y N+1, alta y borrado.
-- [ ] Probar nulos, ceros, atípicos, empates, correlación indefinida, series incompletas, fechas futuras, Santiago, año nuevo, históricos y sesiones no comparables. Medir localmente con 100, 1.000 y 10.000 actividades.
+- [x] Compartir fuerza y crear métricas de carrera, carga, consistencia, interrupciones y relaciones. Centralizar umbrales configurables y documentar justificación.
+- [x] Devolver descripción útil, cobertura, válidas, mínimo y faltantes incluso con muestras insuficientes. Probar extremos justo por debajo, en y por encima del mínimo.
+- [x] Implementar endpoint autenticado y proyecciones SQL y Cosmos acotadas. Probar paginación, cancelación, paridad, ausencia de payload y N+1, alta y borrado.
+- [x] Probar nulos, ceros, atípicos, empates, correlación indefinida, series incompletas, fechas futuras, Santiago, año nuevo, históricos y sesiones no comparables. Medir localmente con 100, 1.000 y 10.000 actividades.
 
 ### 5. Frontend de Evolución
 
@@ -177,3 +186,16 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Build TypeScript/Vite, lint y Prettier superados. Pasaron 27 pruebas Node. Repetir los comandos de 3B añadiendo `tests/design-library.test.mjs` y `tests/composer.test.mjs` al comando Node y ejecutar `node tests/studio-ui.mjs` tras el build. Superadas las suites de importación, temas (108 combinaciones por tamaño y paleta en total), motor procedural y [editor](../tests/studio-ui.mjs) en Edge con Playwright, datos sintéticos e interceptación local. Verificados usos a 320, 390 y 1440 px, orientación horizontal a 844 × 390, movimiento reducido, Escape, bloqueo de escritura y archivos incorrectos. Galería de 19 capturas en `artifacts/themes-3c/index.html` fuera de Git.
 - Se corrigió una regresión de renderizado aislando las actualizaciones de geometría del resto del diario. Mediana de actualización síncrona de 0,5–0,8 ms y p95 de 0,8–1,3 ms al repetir el ensayo local de 4080 puntos de 3B. El editor se carga al abrirlo (módulo Studio de 6,86 kB gzip en este build). Cero solicitudes adicionales a la API en el recorrido medido. Sin cambios de backend, infraestructura o RU adicionales. Queda medir batería, GPU y teclado virtual en dispositivo físico en integración.
 - Cierre mediante `Record phase 3C verification and hand off to sports analytics`. Trabajo local sin push, despliegue, Azure ni producción. Esperar autorización de fase 4 y selección manual de razonamiento Muy alto.
+
+### Fase 4 · Motor estadístico de inteligencia deportiva
+
+- Inicio local sobre `b2292da`. Revisados plan, servicios SQL y Cosmos y contratos de fuerza. Se conserva `.vite/` sin seguimiento.
+- `d2ec1f1` comparte el cálculo de fuerza, `e4a3a55` incorpora ventanas, criterios de muestra y estadística pura. Pasan 45 comprobaciones en `tests/AnalyticsChecks` en Release.
+- `26d1a7b` añade carga y continuidad, `5d75ea3` carrera y resistencia, `755551d` fuerza acotada, relaciones y priorización. Pasan 100 comprobaciones locales de cálculo.
+- `8474677` incorpora proyecciones paginadas y `3e69c57` expone la API protegida. Tras la pausa se confirmó el alcance original de ambos proveedores. Pasan 137 comprobaciones, incluidas traducción de consultas SQL sin conexión, páginas sintéticas de Cosmos y Kestrel local.
+- `da5313c` incorpora la medición reproducible. `ef872a3` documenta en la respuesta la distribución temporal, el sentido del resultado y la serie semanal. `c6eb641` añade motivos de exclusión y comparación de regresos. `478aa37` amplía los escenarios de integración compartidos sin generar nuevas actividades de prueba. Pasan 150 comprobaciones locales de analítica. También pasan CosmosChecks e ImportChecks. ReviewChecks compilado sin ejecución. Build Release sin errores ni advertencias. Sintaxis de los dos archivos de integración verificada con `node --check`.
+- [Contrato, umbrales, comandos y mediciones](analytics.md). `GET /api/analytics` devuelve series, cobertura, evidencia y resultados explicados. Con una muestra escasa se conservan las observaciones y se informa del mínimo y los faltantes. Si se llega al conteo en una sola fecha, el control configurable de dos días distintos por grupo evita concluir sobre su evolución. Solo `includeStrength=true` solicita sets de fuerza en lote.
+- Historial sintético de 100, 1.000 y 10.000 actividades a cinco por semana. En los tres casos se analizaron 60 sesiones y cinco de contexto en 12 semanas. Medianas locales de cálculo y serialización de 4,46, 3,99 y 4,10 ms respectivamente. Concentrando las 10.000 dentro del filtro se midieron 195,10 ms y 44.472.144 bytes asignados por ejecución. No son tiempos de red, memoria residente ni mediciones de RU.
+- Para la fase 6 queda la integración de `tests/api-smoke.mjs` y `ReviewChecks` con SQL Server desechable. Las pruebas locales de proyecciones y HTTP no sustituyen al proveedor real. `tests/cosmos-api-smoke.mjs`, paginación y cargos reales de Cosmos requieren autorización independiente para Azure en entorno aislado. Sin instalaciones, recursos nuevos, cambios de infraestructura, push ni despliegue. Los cuatro temas de deuda futura se registraron al inicio de esta hoja sin investigación.
+- Relevo para la fase 5. Mantener la selección del período y los detalles en la respuesta activa. Respetar `status`, `samples`, `timeCoverage` y `blocker`, incluso con una sesión. Revisar en esa interfaz la etiqueta de peso desconocido. No se tocó el frontend en la fase 4.
+- Cierre mediante `Document phase 4 analytics, local evidence and integration follow-up`. Detenerse antes de la fase 5 y esperar autorización con razonamiento Alto.
