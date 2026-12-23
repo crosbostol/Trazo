@@ -29,6 +29,8 @@ Registrada por solicitud del propietario durante la fase 4. Sin investigación n
 3. Revisar la estrategia de respaldo y recuperación de Cosmos DB.
 4. Evaluar si se necesitan los recursos históricos de Azure SQL, sus costos efectivos y las condiciones para retirarlos de forma segura.
 
+Pendiente añadido tras la auditoría económica de diciembre de 2026, fuera del alcance de esta actualización. Investigar el incremento de CPU de Container Apps en `trazo-mvp` entre el 9 y el 14 de diciembre de 2026. Sin iniciar.
+
 ## Protocolo de trabajo
 
 1. Confirmar la fase autorizada, revisar `git status --short --branch`, el historial y el último registro. Respetar el trabajo preexistente, incluido `.vite/` sin seguimiento al comenzar la fase 0. No repetir la planificación general.
