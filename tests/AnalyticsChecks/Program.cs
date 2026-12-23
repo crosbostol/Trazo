@@ -43,4 +43,5 @@ void StrengthRecords()
 StrengthRecords();
 StatisticsChecks.Run(Check, today);
 TrainingChecks.Run(Check, today);
+RunningChecks.Run(Check, today);
 Console.WriteLine($"{checks} analytics checks passed.");
