@@ -43,7 +43,7 @@ internal static class RunningMetrics
             longest == null ? [] : [longest.Reference(longest.DistanceKm)]) { Value = longest?.DistanceKm });
         data.Insights.Add(Trends.Weekly(data, "run.long", "endurance", "Evolución de las salidas largas", "km",
             $"Carreras de al menos {o.LongRunKm} km.", runs.Length,
-            measured.Where(x => x.DistanceKm >= o.LongRunKm).Select(x => x.Reference(x.DistanceKm)).ToArray(), true));
+            measured.Where(x => x.DistanceKm >= o.LongRunKm).Select(x => x.Reference(x.DistanceKm)).ToArray(), WeeklyStatistic.Maximum));
         data.Insights.Add(Trends.Compare(data, "run.distance", "endurance", "Distancia por carrera", "km",
             "Sesiones de carrera con distancia positiva.", runs, r => r.DistanceKm > 0 ? r.DistanceKm : null));
         data.Insights.Add(Trends.Weekly(data, "run.efficiency", "aerobic", "Eficiencia aproximada", "m/latido",

@@ -27,6 +27,10 @@ internal static class CatalogChecks
                   report.Insights.Where(x => report.Highlights.Contains(x.Code)).DistinctBy(x => x.Topic).Count() ==
                   report.Highlights.Length, "non-redundant highlights");
         }
+        var clustered = AnalysisEngine.Calculate(Data(Enumerable.Range(0, 20).Select(i => Row(0, i))));
+        check(clustered.Insights.Single(x => x.Code == "relation.energy") is
+            { Status: Finding.Insufficient, Blocker: not null, Samples: [{ Valid: 20, Missing: 0 }] },
+            "correlation requires observations across days");
         foreach (var n in new[] { 7, 8, 9 })
         {
             var rows = Enumerable.Range(0, n).SelectMany(i => new[] {
@@ -46,6 +50,9 @@ internal static class CatalogChecks
         var sets = sessions.SelectMany(x => new[] { Set(x, " Press ", 3, 5), Set(x, "PRESS", 4, 5, SetSide.Right),
             Set(x, "Plancha", 0, null) }).ToArray();
         var result = AnalysisEngine.Calculate(Data(sessions), sets);
+        check(result.Insights.Single(x => x.Code == "strength.frequency") is
+            { Status: Finding.Unclear, WeeklyValues.Length: 6, Value: 0 }, "weekly strength frequency");
+        check(result.Insights.All(x => !string.IsNullOrWhiteSpace(x.Interpretation)), "deterministic descriptions");
         var press = result.Strength.Exercises.Single(x => x.Name.Equals("Press", StringComparison.OrdinalIgnoreCase));
         check(result.Strength is { ActiveWeeks: 6, ExerciseCount: 2 } && press is { Sessions: 6, Sets: 12, VolumeKg: 210 }
               && press.Comparisons.Length == 2 && press.Prs.HighestSessionVolume?.Value == 35, "strength grouping");

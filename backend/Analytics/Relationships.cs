@@ -68,6 +68,7 @@ internal static class Relationships
             criteria, [new(unit, available ?? points.Length, valid.Length, o.Correlation)],
             valid.TakeLast(AnalyticsOptions.EvidenceLimit).Select(p => p.Row.Reference(p.Y) with { ComparedValue = p.X }).ToArray())
         {
+            TimeCoverage = [TimeCoverage.Of("período", valid.Select(p => p.Row.Date), o)],
             Value = r, Result = stable ? Finding.Observed : Finding.Unclear,
             Blocker = ready && !r.HasValue ? "Correlación indeterminada por falta de variación." : null,
             Distribution = pairs.Length >= o.Descriptive ? Describe(pairs.Select(p => p.Y), o) : null,
@@ -96,6 +97,8 @@ internal static class Relationships
                 .TakeLast(AnalyticsOptions.EvidenceLimit / 2)
                 .Select(x => x.Reference(x.Pace) with { ComparedValue = key ? 1 : 0 })).ToArray())
         {
+            TimeCoverage = [TimeCoverage.Of("sin fuerza previa", groups[false].Where(x => x.Pace > 0).Select(x => x.Date), o),
+                TimeCoverage.Of("con fuerza previa", groups[true].Where(x => x.Pace > 0).Select(x => x.Date), o)],
             Value = after?.Median, Baseline = baseline?.Median, Difference = delta,
             Distribution = after, ReferenceDistribution = baseline, ChangePercent = Percent(delta, baseline?.Median),
             Result = delta.HasValue && StableContrast(a, b, delta.Value) ? Finding.Observed : Finding.Unclear,

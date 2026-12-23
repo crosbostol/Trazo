@@ -38,6 +38,10 @@ internal static class StrengthMetrics
     {
         var sessions = data.Selected.Where(x => x.Type == ActivityType.Strength).ToArray();
         var weeks = data.Weeks.Count(w => w.StrengthSessions > 0);
+        if (sessions.Length > 0)
+            data.Insights.Add(Trends.Weekly(data, "strength.frequency", "strength", "Frecuencia de fuerza",
+                "sesiones", "Número de sesiones en semanas con fuerza registrada.", sessions.Length,
+                sessions.Select(s => s.Reference(1)).ToArray(), WeeklyStatistic.Count));
         if (rows == null) return new(sessions.Length, weeks, false, null, []);
         var ids = sessions.Select(s => s.Id).ToHashSet();
         var sets = rows.Where(r => ids.Contains(r.ActivityId)).ToArray();

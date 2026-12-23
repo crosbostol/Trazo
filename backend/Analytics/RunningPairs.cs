@@ -84,6 +84,8 @@ internal static class RunningPairs
         {
             Value = spread == null ? null : Median(pairs.Select(x => x.Value!.Value)), Baseline = reference,
             Distribution = spread, Difference = spread?.Median, ChangePercent = Percent(spread?.Median, reference),
+            TimeCoverage = [TimeCoverage.Of("anterior", pairs.Select(p => p.ComparedDate!.Value), o),
+                TimeCoverage.Of("reciente", pairs.Select(p => p.Date), o)],
             Sensitivity = direction, Result = result, Limitations = limitations.ToArray(),
             Blocker = pairs.Count == 0 && data.Runs.Length > 0 ? "Faltan sesiones comparables en ambas ventanas." : null
         });

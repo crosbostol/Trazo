@@ -9,6 +9,7 @@ internal sealed record AnalyticsOptions
     public int TrendWeeks { get; init; } = 3;
     public int PerPeriod { get; init; } = 6;
     public int Pairs { get; init; } = 6;
+    public int ComparisonDays { get; init; } = 2;
     public int Correlation { get; init; } = 20;
     public int PerGroup { get; init; } = 8;
     public int Episodes { get; init; } = 3;
@@ -39,9 +40,10 @@ internal sealed record AnalyticsOptions
 
     public bool IsValid() =>
         Individual == 1 && Descriptive >= 1 && TrendSessions >= 2 && TrendWeeks >= 3 &&
-        PerPeriod >= 2 && Pairs >= 2 && Correlation >= 3 && PerGroup >= 2 && Episodes >= 2 &&
+        ComparisonDays is >= 1 and <= 182 && PerPeriod >= Math.Max(2, Descriptive) &&
+        Pairs >= Math.Max(2, Descriptive) && Correlation >= 3 && PerGroup >= Math.Max(2, Descriptive) && Episodes >= 2 &&
         DefaultWeeks >= 1 && DefaultWeeks <= MaxWeeks && MaxWeeks is >= 1 and <= 52 &&
-        LoadBlocks is >= 2 and <= 12 && GapDays is >= 1 and <= 90 && FollowUpDays is >= 1 and <= 90 &&
+        LoadBlocks is >= 2 and <= 12 && LoadBlocks >= Descriptive && GapDays is >= 1 and <= 90 && FollowUpDays is >= 1 and <= 90 &&
         PriorStrengthDays is >= 1 and <= 7 && HeartTolerance is >= 0 and <= 100 &&
         PaceTolerance is >= 0 and <= 600 && DistanceTolerance is >= 0 and <= 1 &&
         DurationTolerance is >= 0 and <= 1 && double.IsFinite(ClimbTolerance) && ClimbTolerance >= 0 &&

@@ -61,6 +61,25 @@ internal static class RunningChecks
             check(test.Insights.Single(x => x.Code == "run.pace") is { Samples: [{ Valid: 0 }], Blocker: not null },
                 "ineligible run");
         }
+        var concentrated = Data(Enumerable.Range(0, 6)
+            .SelectMany(i => new[] { Run(43), Run(0, 350, 145) }).ToArray());
+        RunningMetrics.Calculate(concentrated);
+        var sameDay = concentrated.Insights.Single(x => x.Code == "run.pace");
+        check(sameDay is { Status: Finding.Insufficient, Samples: [{ Missing: 0 }], Difference: -10,
+                TimeCoverage: [{ Days: 1, MissingDays: 1 }, { Days: 1, MissingDays: 1 }] } &&
+              sameDay.Interpretation.Contains("pocos días"), "six pairs on two dates are descriptive only");
+        var partial = new AnalysisData(AnalysisPeriod.Create("2025-12-23", "2026-01-04", today, o)!,
+            o, [Run(10), Run(6), Run(3)], default);
+        RunningMetrics.Calculate(partial);
+        check(partial.Insights.Single(x => x.Code == "run.efficiency") is
+              { WeeklyValues: [{ Sessions: 2 }], Samples: [{ Valid: 2, Excluded: 1 }, { Valid: 1 }] },
+              "partial week in totals only");
+        var outlier = Data(Enumerable.Range(0, 7)
+            .SelectMany(i => new[] { Run(43 + i), Run(i, i == 0 ? 400 : 350) }).ToArray());
+        RunningMetrics.Calculate(outlier);
+        check(outlier.Insights.Single(x => x.Code == "run.pace") is
+            { Status: Finding.Favorable, Distribution.Outliers: 1, Evidence: [{ Outlier: true, Value: 400 }, ..] },
+            "reported extreme preserves original and stable direction");
         var relaxed = new AnalysisData(range, o with { HeartTolerance = 6 }, [Run(43), Run(1, 351, 156), Run(0)], default);
         RunningMetrics.Calculate(relaxed);
         check(relaxed.Insights.Single(x => x.Code == "run.pace").Samples[0].Valid == 1 &&
