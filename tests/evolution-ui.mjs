@@ -78,8 +78,22 @@ try {
       },
       { palette, bg, custom, layer: createLayer("rose") },
     );
+    // Observe the AbortSignal passed to fetch directly. Intercepted responses can
+    // remain paused in Playwright even after the browser has cancelled a fetch.
+    await page.addInitScript(() => {
+      const fetch = window.fetch.bind(window);
+      window.abortedAnalytics = [];
+      window.fetch = (url, options) => {
+        if (String(url).startsWith("/api/analytics?"))
+          options?.signal?.addEventListener("abort", () =>
+            window.abortedAnalytics.push(String(url)),
+          );
+        return fetch(url, options);
+      };
+    });
     let mode = "",
-      release;
+      release,
+      notice;
     await page.route(origin + "/api/strength/exercises", (route) =>
       route.fulfill({ json: [] }),
     );
@@ -96,6 +110,7 @@ try {
       if (mode === "slow")
         await new Promise((resolve) => {
           release = resolve;
+          notice();
         });
       if (mode === "limit")
         return route.fulfill({
@@ -133,7 +148,12 @@ try {
       await page.locator("html").getAttribute("data-theme"),
       palette,
     );
+    const show = async (locator, key) => {
+      await locator.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await capture(key);
+    };
     await capture("resumen");
+    if (index < 3) await show(page.locator(".ev-summary"), "semanas");
     await page.getByLabel("Métrica semanal").selectOption("Carga");
     await page.getByLabel("Semana anterior").click();
     const pace = page.locator('[data-code="run.pace"]');
@@ -145,6 +165,27 @@ try {
       /^\/activities\//,
     );
     if (index < 2) await capture("evidencia");
+    assert.equal(calls.length, 1);
+    const heading = (text) =>
+      page.locator(".ev-journal > details > summary").filter({ hasText: text });
+    await heading("Carga y días").click();
+    const breaks = page.getByLabel("Pausas entre registros");
+    await page
+      .getByRole("combobox", { name: "Historial", exact: true })
+      .selectOption("run");
+    await breaks.selectOption({ index: 1 });
+    if (index < 2) await show(heading("Carga y días"), "pausa");
+    await heading("Carga y días").click();
+    await heading("Cobertura").click();
+    assert.match(
+      await page.locator(".ev-coverage").innerText(),
+      /FC media de carrera/,
+    );
+    if (index < 2) await show(heading("Cobertura"), "cobertura");
+    await heading("Cobertura").click();
+    assert.equal(await page.locator(".ev-goal").count(), 4);
+    await page.locator(".ev-goals summary").click();
+    if (index < 2) await show(page.locator(".ev-goals"), "objetivos");
     assert.equal(calls.length, 1);
     if (index < 3) {
       const apply = page.getByRole("button", { name: "Aplicar", exact: true });
@@ -172,7 +213,11 @@ try {
         .getByText("1", { exact: true })
         .first()
         .waitFor();
-      await capture("primera");
+      await show(page.locator(".ev-highlights").first(), "primera");
+      assert.match(
+        await page.locator(".ev-highlights").first().innerText(),
+        /faltan/,
+      );
       mode = "empty";
       await page.getByRole("button", { name: "12 semanas" }).click();
       await apply.click();
@@ -187,23 +232,41 @@ try {
       await page.locator(".ev-summary").waitFor();
       assert.equal(await page.locator(".ev-plot button").count(), 24);
       mode = "slow";
-      const started = page.waitForRequest("**/api/analytics**");
+      const started = new Promise((resolve) => {
+        notice = resolve;
+      });
       await page.getByRole("button", { name: "12 semanas" }).click();
       await apply.click();
-      const old = await started;
-      const cancelled = page.waitForEvent("requestfailed", {
-        predicate: (req) => req === old,
-        timeout: 5000,
-      });
+      await started;
+      const before = await page.evaluate(() => window.abortedAnalytics.length);
       mode = "";
       await page.getByLabel("Detalle de fuerza").check();
       await apply.click();
-      await cancelled;
+      await page.waitForFunction(
+        (n) => window.abortedAnalytics.length > n,
+        before,
+      );
+      assert.equal(
+        await page.evaluate(() => window.abortedAnalytics.at(-1)),
+        "/api/analytics?" + calls[6],
+      );
       release();
       await page.locator(".ev-summary").waitFor();
       assert.equal(calls.length, 8);
       assert.ok(calls.at(-1).includes("includeStrength=true"));
-      await page.locator(".progress-tabs a[href='/progress']").click();
+      await heading("Sesiones de fuerza").click();
+      const history = page.getByRole("link", {
+        name: /Historial completo de Press/,
+      });
+      assert.equal(
+        new URL(await history.getAttribute("href"), origin).searchParams.get(
+          "exercise",
+        ),
+        "Press / tríceps",
+      );
+      if (index < 2) await show(heading("Sesiones de fuerza"), "fuerza");
+      assert.equal(calls.length, 8);
+      await history.click();
       await page.getByText(/Aún no hay ejercicios/).waitFor();
       assert.equal(calls.length, 8);
     }

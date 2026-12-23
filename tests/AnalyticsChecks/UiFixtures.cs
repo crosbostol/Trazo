@@ -40,7 +40,8 @@ internal static class UiFixtures
             }
         }
         var data = new { empty, full = Report(), strength = Report(detail: true),
-            extended = Report("2026-07-06", "2026-12-20"), first = Report("2026-12-20", "2026-12-20"),
+            extended = Report("2026-07-06", "2026-12-20"), first = AnalysisEngine.Calculate(new(AnalysisPeriod.Create("2026-12-20", "2026-12-20", today, options)!,
+                options, [rows.Last()], default)),
             partial = Report("2026-12-07", "2026-12-20") };
         var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         json.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));

@@ -32,14 +32,18 @@ export function span({ from, to }: Pick<Range, "from" | "to">) {
     year(to)
   );
 }
+function digits(unit: string) {
+  if (unit === "km") return 4;
+  return ["%", "min × RPE", "Garmin", "min"].includes(unit) ? 1 : 3;
+}
 export function signed(value: number | null, unit: string) {
   if (value == null) return "—";
-  return (value > 0 ? "+" : "") + decimal(value, 3) + " " + unit;
+  return (value > 0 ? "+" : "") + decimal(value, digits(unit)) + " " + unit;
 }
 export function amount(value: number | null, unit: string) {
   if (value == null) return "—";
   if (unit === "s/km") return duration(value) + " min/km";
-  return decimal(value, unit === "km" ? 4 : 3) + " " + unit;
+  return decimal(value, digits(unit)) + " " + unit;
 }
 export function timeLabel(minutes: number | null) {
   if (minutes == null) return "—";
@@ -59,6 +63,12 @@ export const states = {
   Insufficient: "En observación",
 };
 export function headline(i: Insight) {
+  if (
+    i.topic === "load" &&
+    i.changePercent != null &&
+    i.status !== "Insufficient"
+  )
+    return signed(i.changePercent, "%");
   if (i.difference != null) return signed(i.difference, i.unit);
   if (i.value != null) return amount(i.value, i.unit);
   const s = i.samples.find((x) => x.missing > 0);

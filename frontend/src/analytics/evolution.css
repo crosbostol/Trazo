@@ -427,3 +427,120 @@
     padding-inline: 9px;
   }
 }
+.ev-highlights:not(:empty) {
+  margin-bottom: 20px;
+}
+.ev-highlights > :only-child {
+  grid-column: 1/-1;
+}
+.ev-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 6px 0 22px;
+  color: var(--text-muted);
+}
+.ev-detail b,
+.ev-detail h3 {
+  color: var(--text);
+}
+.ev-detail select {
+  max-width: 470px;
+}
+.ev-subpanel {
+  display: grid;
+  gap: 10px;
+  padding: var(--ev-pad);
+  background: var(--highlight);
+  border-radius: 10px;
+}
+.ev-goals {
+  padding: var(--ev-pad);
+}
+.ev-goals h2,
+.ev-goals summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ev-goals summary {
+  padding: 18px 0 0;
+  color: var(--text);
+}
+.ev-goals summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 20px;
+}
+.ev-goals details[open] summary::after {
+  content: "−";
+}
+.ev-goal-grid,
+.ev-coverage {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.ev-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 3px solid var(--surface-raised);
+  color: var(--text-muted);
+}
+.ev-goal[data-hit="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ev-goal span {
+  font:
+    550 clamp(17px, 2vw, 23px) "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.6px;
+}
+.ev-goal b {
+  color: var(--text);
+}
+.ev-coverage {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 32px;
+  font-size: 13px;
+}
+.ev-coverage b {
+  white-space: nowrap;
+}
+.ev-entry {
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+.ev-goals .ev-row,
+.ev-detail .ev-row {
+  flex-wrap: wrap;
+}
+.ev-journal summary svg,
+.ev-goals svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .ev-goal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .ev-coverage {
+    grid-template-columns: 100%;
+  }
+  .ev-plot button {
+    align-items: center;
+  }
+  .ev-goal-grid {
+    gap: 12px;
+  }
+  .ev-goal .ev-link {
+    font-size: 12px;
+  }
+}

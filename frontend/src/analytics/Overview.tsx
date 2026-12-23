@@ -1,3 +1,4 @@
+import Journal from "./Journal";
 import { useState, useEffect, useRef } from "react";
 import {
   Activity,
@@ -122,6 +123,11 @@ export default function Overview({ report: r }: { report: Report }) {
   } = r;
   return (
     <>
+      <div className="ev-highlights" aria-label="Lo más relevante">
+        {featured.slice(0, 2).map((i) => (
+          <Finding key={i.code} item={i} period={r.period} />
+        ))}
+      </div>
       <section className="panel ev-summary">
         <div className="ev-numbers">
           {[
@@ -173,13 +179,15 @@ export default function Overview({ report: r }: { report: Report }) {
           </p>
         </aside>
       </section>
-      <h2 className="ev-title">Lo más relevante</h2>
+
       <div className="ev-highlights">
-        {featured.map((i) => (
+        {featured.slice(2).map((i) => (
           <Finding key={i.code} item={i} period={r.period} />
         ))}
       </div>
       <h2 className="ev-title">Explora tus datos</h2>
+      <Journal report={r} />
+      <h2 className="ev-title">Más análisis</h2>
       <section className="panel ev-groups">
         {groups.map((g) => (
           <details key={g.title}>

@@ -41,7 +41,9 @@ export default function Finding({
     <details className="ev-finding" data-code={i.code}>
       <summary>
         <span className="ev-row">
-          <span className="ev-kicker">{topics[i.topic]}</span>
+          <span className="ev-kicker">
+            {load ? "Carga · últimos 7 días" : topics[i.topic]}
+          </span>
           <ChevronDown size={17} />
         </span>
         <span className="ev-heading">{i.title}</span>
@@ -51,7 +53,19 @@ export default function Finding({
             {states[i.status]}
           </span>
         </span>
-        <span>{i.interpretation}</span>
+        <span>
+          {insufficient && !i.blocker
+            ? "Aún faltan registros para interpretar este resultado."
+            : i.interpretation}
+        </span>
+        {!insufficient && paired && (
+          <span className="ev-needs">
+            {i.samples[0].valid} {i.samples[0].unit} comparables
+          </span>
+        )}
+        {load && p.selected.days < 7 && (
+          <small>Incluye días anteriores al filtro.</small>
+        )}
         {insufficient &&
           i.samples
             .filter((s) => s.missing > 0)
@@ -111,12 +125,16 @@ export default function Finding({
           </p>
         )}
         <p>
-          {i.method} {i.criteria}
+          {i.method} {i.criteria}{" "}
+          {i.code === "load.rpe" &&
+            "RPE es el esfuerzo que registraste, de 1 a 10."}
+          {axis &&
+            "El coeficiente ρ varía entre −1 y 1. Cerca de cero hay poca asociación entre los rangos. Un ritmo en menos segundos por kilómetro es más rápido."}
         </p>
         {i.samples.map((s) => (
           <p key={s.unit}>
             <b>
-              {s.unit} · {s.valid} de {s.minimum} necesarios
+              {s.unit} · {s.valid} válidas · mínimo {s.minimum}
             </b>
             <br />
             {s.available} disponibles · {s.excluded} descartados · {s.missing}{" "}
@@ -125,7 +143,7 @@ export default function Finding({
         ))}
         {i.timeCoverage.map((t) => (
           <p key={t.group}>
-            {t.group} · {t.days} de {t.minimumDays} días mínimos · {t.weeks}{" "}
+            {t.group} · {t.days} días (mínimo {t.minimumDays}) · {t.weeks}{" "}
             semanas{t.missingDays > 0 && " · días pendientes " + t.missingDays}
           </p>
         ))}
