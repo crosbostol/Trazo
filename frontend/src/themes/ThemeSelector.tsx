@@ -1,8 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import { Check, Eye, Palette, Pause, Play, X } from "lucide-react";
-import { presets, presetPreference, type PresetId } from "./preference";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Sparkles, Check, Eye, Palette, Pause, Play, X } from "lucide-react";
+import {
+  type Preference,
+  presets,
+  presetPreference,
+  type PresetId,
+} from "./preference";
 import { useTheme } from "./themeContext";
 import "./selector.css";
+
+const Studio = lazy(() => import("./studio/Studio"));
 
 function Swatch({ id }: { id: PresetId }) {
   return (
@@ -60,12 +67,24 @@ function Swatch({ id }: { id: PresetId }) {
 export default function ThemeSelector() {
   const dialog = useRef<HTMLDialogElement>(null);
   const { appearance, preview, apply, reduced } = useTheme();
+  const [studio, setStudio] = useState(false);
+  const editor = useRef<{ leave: () => void }>(null);
+  const createButton = useRef<HTMLButtonElement>(null);
   const [customize, setCustomize] = useState(false);
   const { palette, background } = appearance;
   const [compact, setCompact] = useState(false);
   const [temporary, setTemporary] = useState(false);
   useEffect(() => () => preview(null), [preview]);
 
+  function confirm(value: Preference) {
+    setTemporary(!apply(value));
+    dialog.current?.close();
+    setStudio(false);
+  }
+  function back() {
+    setStudio(false);
+    requestAnimationFrame(() => createButton.current?.focus());
+  }
   function cancel() {
     preview(null);
     dialog.current?.close();
@@ -86,126 +105,164 @@ export default function ThemeSelector() {
         <Palette size={18} /> <span>Apariencia</span>
       </button>
       <dialog
-        className={compact ? "theme-dialog compact" : "theme-dialog"}
+        className={
+          studio
+            ? "studio-shell"
+            : compact
+              ? "theme-dialog compact"
+              : "theme-dialog"
+        }
         onClose={() => setCompact(false)}
         ref={dialog}
-        aria-labelledby="appearance-title"
+        aria-labelledby={studio ? "studio-title" : "appearance-title"}
         onCancel={(event) => {
           event.preventDefault();
-          cancel();
+          if (studio && editor.current) editor.current.leave();
+          else if (studio) back();
+          else cancel();
         }}
       >
-        <div className="theme-heading">
-          <h2 id="appearance-title">Apariencia</h2>
-          <button aria-label="Cerrar sin aplicar" onClick={cancel}>
-            <X size={20} />
-          </button>
-        </div>
-        <div className="theme-mode" role="group" aria-label="Modo de selección">
-          <button aria-pressed={!customize} onClick={() => setCustomize(false)}>
-            Temas
-          </button>
-          <button aria-pressed={customize} onClick={() => setCustomize(true)}>
-            Personalizar
-          </button>
-        </div>
-        {customize && (
-          <fieldset className="palette-options">
-            <legend>
-              Paleta{" "}
-              <span>{presets.find((item) => item.id === palette)?.color}</span>
-            </legend>
-            {presets.map(({ id, color }) => (
-              <label key={id} data-theme={id} title={color}>
-                <input
-                  className="sr-only"
-                  type="radio"
-                  name="palette"
-                  aria-label={color}
-                  value={id}
-                  checked={palette === id}
-                  onChange={() => preview({ ...appearance, palette: id })}
-                />
-                <span>
-                  {palette === id && <Check aria-hidden="true" size={16} />}
-                </span>
-              </label>
-            ))}
-          </fieldset>
+        {studio ? (
+          <Suspense fallback={<p role="status">Abriendo el editor…</p>}>
+            <Studio ref={editor} back={back} confirm={confirm} />
+          </Suspense>
+        ) : (
+          <>
+            <div className="theme-heading">
+              <h2 id="appearance-title">Apariencia</h2>
+              <button aria-label="Cerrar sin aplicar" onClick={cancel}>
+                <X size={20} />
+              </button>
+            </div>
+            <div
+              className="theme-mode"
+              role="group"
+              aria-label="Modo de selección"
+            >
+              <button
+                aria-pressed={!customize}
+                onClick={() => setCustomize(false)}
+              >
+                Temas
+              </button>
+              <button
+                aria-pressed={customize}
+                onClick={() => setCustomize(true)}
+              >
+                Personalizar
+              </button>
+            </div>
+            {customize && (
+              <fieldset className="palette-options">
+                <legend>
+                  Paleta{" "}
+                  <span>
+                    {presets.find((item) => item.id === palette)?.color}
+                  </span>
+                </legend>
+                {presets.map(({ id, color }) => (
+                  <label key={id} data-theme={id} title={color}>
+                    <input
+                      className="sr-only"
+                      type="radio"
+                      name="palette"
+                      aria-label={color}
+                      value={id}
+                      checked={palette === id}
+                      onChange={() => preview({ ...appearance, palette: id })}
+                    />
+                    <span>
+                      {palette === id && <Check aria-hidden="true" size={16} />}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <fieldset
+              className={
+                customize ? "theme-options backgrounds" : "theme-options"
+              }
+            >
+              <legend className={customize ? undefined : "sr-only"}>
+                {customize ? "Fondo" : "Tema"}
+              </legend>
+              {presets.map(({ id, name, color }) => {
+                const checked =
+                  background.id === id && (customize || palette === id);
+                return (
+                  <label key={id} data-theme={customize ? palette : id}>
+                    <input
+                      className="sr-only"
+                      type="radio"
+                      name={customize ? "background" : "theme"}
+                      value={id}
+                      checked={checked}
+                      onChange={() =>
+                        preview(
+                          customize
+                            ? {
+                                ...appearance,
+                                background: { kind: "preset", id },
+                              }
+                            : presetPreference(id, appearance.paused),
+                        )
+                      }
+                    />
+                    <Swatch id={id} />
+                    <strong>{name}</strong>
+                    {!customize && <small>{color}</small>}
+                    {checked && <Check aria-hidden="true" size={18} />}
+                  </label>
+                );
+              })}
+            </fieldset>
+            <button
+              ref={createButton}
+              className="studio-trigger"
+              aria-label="Crea tu Trazo"
+              onClick={() => setStudio(true)}
+            >
+              <Sparkles size={17} /> Crea tu Trazo{" "}
+              {background.kind === "custom" && <small>· Fondo activo</small>}
+            </button>
+            <label className="theme-motion">
+              {appearance.paused || reduced ? (
+                <Pause size={17} />
+              ) : (
+                <Play size={17} />
+              )}
+              Pausar animaciones
+              <input
+                type="checkbox"
+                role="switch"
+                checked={appearance.paused || reduced}
+                disabled={reduced}
+                onChange={(event) =>
+                  preview({ ...appearance, paused: event.target.checked })
+                }
+              />
+            </label>
+            {reduced && (
+              <p>El sistema tiene activado el movimiento reducido.</p>
+            )}
+            <div className="theme-actions">
+              <button
+                className="theme-preview"
+                aria-label={
+                  compact ? "Volver a los temas" : "Ver tema en el diario"
+                }
+                title={compact ? "Volver a los temas" : "Ver tema en el diario"}
+                onClick={() => setCompact(!compact)}
+              >
+                {compact ? <Palette size={18} /> : <Eye size={18} />}
+              </button>
+              <button onClick={cancel}>Cancelar</button>
+              <button className="primary" onClick={() => confirm(appearance)}>
+                Aplicar
+              </button>
+            </div>
+          </>
         )}
-        <fieldset
-          className={customize ? "theme-options backgrounds" : "theme-options"}
-        >
-          <legend className={customize ? undefined : "sr-only"}>
-            {customize ? "Fondo" : "Tema"}
-          </legend>
-          {presets.map(({ id, name, color }) => {
-            const checked =
-              background.id === id && (customize || palette === id);
-            return (
-              <label key={id} data-theme={customize ? palette : id}>
-                <input
-                  className="sr-only"
-                  type="radio"
-                  name={customize ? "background" : "theme"}
-                  value={id}
-                  checked={checked}
-                  onChange={() =>
-                    preview(
-                      customize
-                        ? { ...appearance, background: { kind: "preset", id } }
-                        : presetPreference(id, appearance.paused),
-                    )
-                  }
-                />
-                <Swatch id={id} />
-                <strong>{name}</strong>
-                {!customize && <small>{color}</small>}
-                {checked && <Check aria-hidden="true" size={18} />}
-              </label>
-            );
-          })}
-        </fieldset>
-        <label className="theme-motion">
-          {appearance.paused || reduced ? (
-            <Pause size={17} />
-          ) : (
-            <Play size={17} />
-          )}
-          Pausar animaciones
-          <input
-            type="checkbox"
-            role="switch"
-            checked={appearance.paused || reduced}
-            disabled={reduced}
-            onChange={(event) =>
-              preview({ ...appearance, paused: event.target.checked })
-            }
-          />
-        </label>
-        {reduced && <p>El sistema tiene activado el movimiento reducido.</p>}
-        <div className="theme-actions">
-          <button
-            className="theme-preview"
-            aria-label={
-              compact ? "Volver a los temas" : "Ver tema en el diario"
-            }
-            title={compact ? "Volver a los temas" : "Ver tema en el diario"}
-            onClick={() => setCompact(!compact)}
-          >
-            {compact ? <Palette size={18} /> : <Eye size={18} />}
-          </button>
-          <button onClick={cancel}>Cancelar</button>
-          <button
-            className="primary"
-            onClick={() => {
-              setTemporary(!apply());
-              dialog.current?.close();
-            }}
-          >
-            Aplicar
-          </button>
-        </div>
       </dialog>
       {temporary && (
         <span role="status" className="theme-notice">

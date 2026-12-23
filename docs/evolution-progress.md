@@ -169,5 +169,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### Fase 3C · Crea tu Trazo
 
-- Autorizada sobre `0b43ea1`. Pendientes persistencia, intercambio de diseños, controles, previsualización y pruebas locales de la sección 8.
-- Primer hito. Persistencia en `trazo.designs.v1` y referencia por identificador en apariencia. Se comprueba el contrato al leer, guardar e intercambiar. Siete pruebas de biblioteca y preferencias superadas, build correcto y aviso de dependencias del efecto corregido. Pendientes controles, biblioteca visual y pruebas de navegador.
+- Autorizada sobre `0b43ea1`. Alcance de la sección 8 del plan.
+- `acfe379` incorpora persistencia en `trazo.designs.v1` y referencia por identificador en apariencia. Se comprueba el contrato al leer, guardar e intercambiar. Siete pruebas de biblioteca y preferencias superadas, build correcto y aviso de dependencias del efecto corregido.
+- `8235a51` añade composición y aleatorización de controles libres con bloqueos por parámetro, paleta, familia y geometría. Cuatro pruebas, incluidos 1080 ensayos reproducibles de las doce familias y los tres modos de composición.
+- Editor y biblioteca conectados desde Apariencia. Superadas pruebas de navegador del flujo completo de diseño, intercambio y gestión. Queda la comprobación final de las combinaciones de 3A.

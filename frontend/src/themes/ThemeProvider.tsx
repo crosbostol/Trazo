@@ -1,10 +1,12 @@
 import {
+  useContext,
   useLayoutEffect,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { ThemeContext } from "./themeContext";
+import type { Design } from "./procedural/design";
+import { DesignContext, ThemeContext } from "./themeContext";
 import { readPreference, savePreference, type Preference } from "./preference";
 
 const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -21,7 +23,24 @@ function motionStatus() {
   return media.matches ? "reduced" : document.hidden ? "hidden" : "active";
 }
 
+// Only the backdrop needs to re-render when the supplied geometry changes.
+function DesignScope({
+  children,
+  preview,
+}: {
+  children: ReactNode;
+  preview?: Design;
+}) {
+  const active = useContext(DesignContext);
+  return (
+    <DesignContext.Provider value={preview ?? active}>
+      {children}
+    </DesignContext.Provider>
+  );
+}
+
 export default function ThemeProvider({ children }: { children: ReactNode }) {
+  const [design, showDesign] = useState<Design>();
   const [saved, setSaved] = useState(readPreference);
   const [draft, preview] = useState<Preference | null>(null);
   const appearance = draft ?? saved;
@@ -41,23 +60,25 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
       );
   }, [appearance.palette, motion]);
 
-  function apply() {
-    setSaved(appearance);
+  function apply(value: Preference = appearance) {
+    setSaved(value);
     preview(null);
-    return savePreference(appearance);
+    return savePreference(value);
   }
 
   return (
     <ThemeContext.Provider
       value={{
         appearance,
+        saved,
+        showDesign,
         preview,
         apply,
         motion,
         reduced: status === "reduced",
       }}
     >
-      {children}
+      <DesignScope preview={design}>{children}</DesignScope>
     </ThemeContext.Provider>
   );
 }

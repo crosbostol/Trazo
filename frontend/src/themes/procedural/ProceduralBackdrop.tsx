@@ -1,3 +1,4 @@
+import { generatorFor } from "./catalog";
 import { memo, useId, useMemo } from "react";
 import { limits, type Design } from "./design";
 import { generateDesign } from "./geometry";
@@ -6,9 +7,11 @@ import "./motion.css";
 export const ProceduralPattern = memo(function ProceduralPattern({
   design,
   animated = false,
+  framed = false,
 }: {
   design: Design;
   animated?: boolean;
+  framed?: boolean;
 }) {
   const prefix = useId();
   const geometry = useMemo(() => {
@@ -30,7 +33,13 @@ export const ProceduralPattern = memo(function ProceduralPattern({
   return (
     <svg
       className="ambient-pattern procedural-pattern"
-      viewBox="0 0 1200 680"
+      viewBox={
+        framed
+          ? generatorFor(design.layers[0].family).frame === "span"
+            ? "115 -60 970 530"
+            : "580 -110 644 644"
+          : "0 0 1200 680"
+      }
       fill="none"
       stroke="currentColor"
       aria-hidden="true"

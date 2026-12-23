@@ -7,7 +7,9 @@ type ThemeState = {
   reduced: boolean;
   motion: boolean;
   preview: (value: Preference | null) => void;
-  apply: () => boolean;
+  apply: (value?: Preference) => boolean;
+  showDesign: (value: Design | undefined) => void;
+  saved: Preference;
 };
 
 // Isolate high-frequency geometry changes from the charts and the dashboard.
