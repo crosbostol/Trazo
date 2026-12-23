@@ -13,6 +13,7 @@ internal sealed class StrengthRow
     public DateTime CreatedAt { get; init; }
     public string Name { get; init; } = "";
     public int ExerciseOrder { get; init; }
+    public Guid SetId { get; init; }
     public Guid ExerciseId { get; init; }
     public int SetNumber { get; init; }
     public int Reps { get; init; }
