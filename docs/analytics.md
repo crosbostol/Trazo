@@ -72,6 +72,8 @@ El período se consulta una vez por páginas de hasta 256 filas con `contextFrom
 
 ### Mediciones locales con datos sintéticos
 
+Las cifras siguientes corresponden a la fase 4. El [informe de la fase 6](integration.md) incluye la nueva medición tras optimizar el análisis de sensibilidad y una prueba HTTP con almacenamiento efímero.
+
 `.NET 10`, Release, [ensayo reproducible](../tests/AnalyticsChecks/Measurements.cs). Mediana de nueve ejecuciones tras tres de calentamiento por escenario. Incluye cálculo y serialización UTF-8 de la respuesta sin detalle de fuerza. Excluye generación del historial, consulta de datos, red, middleware y navegador. Asignación acumulada del hilo por petición, distinta de memoria residente o pico. Los tiempos son de pared en este equipo.
 
 | Distribución | Historial | Filas con contexto | En filtro | Mediana (ms) | Asignados (bytes) | JSON (bytes) |

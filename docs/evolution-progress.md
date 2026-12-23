@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 5. **Siguiente:** 6, integración, regresiones y optimización. Esperar autorización y selección manual de razonamiento **Alto**. Consultar la [guía de Evolución](analytics.md).
+**Última fase completada:** 6, validación local. Consultar el [informe de integración y pendientes con proveedores](integration.md). **Siguiente:** 7, revisión económica y despliegue. Esperar autorización y selección manual de razonamiento **Alto**. Autorizar la revisión no autoriza push, Azure ni despliegue.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -15,8 +15,8 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 3C | Editor visual y biblioteca de diseños | Alto | Completada | 3B |
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Completada | 3C en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Completada | 3 y 4 |
-| 6 | Integración, regresiones y optimización | Alto | Pendiente de autorización | 1 a 5 |
-| 7 | Revisión económica y despliegue | Alto | Pendiente | 6 y permisos independientes |
+| 6 | Integración, regresiones y optimización | Alto | Completada en local, pendientes con proveedores | 1 a 5 |
+| 7 | Revisión económica y despliegue | Alto | Pendiente de autorización | 6 y permisos independientes |
 
 La numeración de esta tabla sustituye la del desglose inicial. La fase 1 reúne backend y móvil para comprobar el flujo completo. La 3 reúne tokens y animaciones. La 4 incluye persistencia y API para que la 5 reciba un contrato probado. Se conserva el orden técnico original. La revisión económica es transversal y se consolida en la fase 7.
 
@@ -105,9 +105,10 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 6. Integración, regresiones y optimización
 
-- [ ] Ejecutar build y lint, pruebas de backend, codecs, SQL desechable, autenticación, importación, dashboard, caminatas, fuerza, cuerpo, Evolución y flujo completo con Playwright. Documentar límites de los dobles de Cosmos.
-- [ ] Revisar visualmente 320, 390, 430, 768, 1440 y 1920 px. Conservar rutas de evidencia local sin incluir temporales en Git. Distinguir emulación de dispositivos físicos.
-- [ ] Verificar consumo, transferencia y latencia con historiales sintéticos. Actualizar guías y entregar informe integrado de cambios, pruebas, evidencia, commits y deuda.
+- [x] Ejecutar build y lint, pruebas de backend, códecs, autenticación, importación, dashboard, caminatas, fuerza, cuerpo, Evolución y flujo completo con Playwright. Documentar límites de los dobles de Cosmos.
+- [ ] Ejecutar api-smoke, ReviewChecks y dashboard-ui con SQL Server desechable cuando esté disponible. Ver [límites de la validación local](integration.md).
+- [x] Revisar visualmente 320, 390, 430, 768, 1440 y 1920 px. Conservar rutas de evidencia local sin incluir temporales en Git. Distinguir emulación de dispositivos físicos.
+- [x] Verificar asignaciones, transferencia y latencia locales con historiales sintéticos. Actualizar guías y entregar informe integrado de cambios, pruebas, evidencia, commits y deuda.
 
 ### 7. Revisión económica y despliegue
 
@@ -211,3 +212,11 @@ INSTRUCCIÓN PARA CONTINUAR:
 - `node tests/evolution-ui.mjs` pasó en Edge con Playwright a 320, 390, 430, 768, 1440 y 1920 px. Se probaron las seis paletas en el conjunto de anchos, combinaciones con fondo independiente y un diseño procedural guardado. Verificados historial vacío, primera sesión, muestra parcial, evidencia, límites de fecha, 12 y 24 semanas, filtro personalizado, error 422, reintento y cancelación con AbortSignal. Sin precarga desde Resumen. Una solicitud de analítica por selección aplicada, sin repetir al abrir detalles, cambiar métrica, explorar pausas ni modificar apariencia. Fuerza histórica solo al abrir esa ruta. Galería local con 25 capturas en `artifacts/evolution-5/index.html`. `node tests/themes-ui.mjs` pasó además 108 combinaciones en Resumen (36 por ancho a 320, 390 y 1440 px).
 - Las respuestas de Evolución se generaron con el motor de la fase 4 sobre datos sintéticos, con interceptación de red local. Quedan para la fase 6 la integración real, la comprobación en dispositivos físicos y la evaluación de rendimiento integral. Siguen pendientes los proveedores y mediciones indicados en la fase 4. No se consultó producción para probar la interfaz. Sin push ni despliegue de Trazo.
 - Cierre con `Record Evolution interface verification and hand off to integration`. La fase 6 requiere autorización y selección manual de razonamiento Alto.
+
+### Fase 6 · Integración, regresiones y optimización
+
+- Base `6d2a612`. Compilaciones locales de frontend y backend, 30 pruebas Node, ImportChecks, CosmosChecks, guía pública y 150 comprobaciones de analítica correctas. ReviewChecks compila. Sin Docker ni SQL Server para ejecutar las migraciones y pruebas desechables. Sin operaciones cloud.
+- `be1d12b` conecta Playwright con la aplicación ASP.NET Core y EF Core en memoria mediante un proyecto exclusivo de pruebas. Autenticación, CSRF, límite de intentos, importación, actividades, caminata, fuerza, cuerpo, Resumen, Evolución y salida correctos. Solo se simula `/api/database-info` en el navegador. Revisadas las 11 capturas de `artifacts/integration-6/index.html`. Pasaron también import-ui, themes-ui, procedural-ui, studio-ui y evolution-ui.
+- `8db3047` reutiliza el orden de las pendientes en el análisis de sensibilidad. 169 comprobaciones correctas. Los seis informes sintéticos del navegador conservaron el mismo contenido binario. La tendencia anual aislada bajó de 1.450.328 a 32.112 bytes asignados en esta máquina.
+- `a26e4ce` compara 100, 1.000 y 10.000 actividades con la misma ventana de 60 carreras. Las 36 respuestas locales fueron idénticas, de 81.311 bytes. Medianas HTTP con EF en memoria de 5,51 / 8,45 / 31,24 ms. El [informe](integration.md) incluye también el caso concentrado, la evidencia visual, los comandos, la observación de formato preexistente y los límites de los dobles.
+- Cierre local con `Document integration results and outstanding provider checks`. Build, Oxlint, 30 pruebas Node y 169 comprobaciones de analítica correctas. Playwright en Edge a 320, 390, 430, 768, 1440 y 1920 px. Pendientes SQL desechable, dispositivos físicos y validación de Cosmos y RU con autorización independiente. Sin push, despliegue ni acciones en Azure. Se conserva `.vite/` sin seguimiento. Fase 7 sin iniciar.

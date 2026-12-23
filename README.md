@@ -243,6 +243,9 @@ La importación no deduplica sesiones ni incorpora sincronización. Si hay un co
 En **Progreso** (`/progress`) puedes seleccionar un ejercicio del historial Strength, ver cuatro PRs simples, el mejor peso por sesión y todos sus sets con acceso a la actividad original. Desde el detalle de una actividad Strength, el nombre de cada ejercicio abre directamente `/progress?exercise=...`; también puedes compartir esa URL. Los nombres se agrupan solo con trim y comparación sin distinguir mayúsculas; el peso desconocido permanece desconocido. No requiere migraciones ni modifica registros. [Contrato, semántica de PRs, pruebas y deuda técnica](docs/strength-progress.md).
 
 ## Migraciones, compilación y pruebas
+
+Para ejecutar el flujo local con Playwright, la API y almacenamiento efímero sin SQL Server, consulta el [informe de integración](docs/integration.md). Incluye las mediciones de rendimiento y las verificaciones pendientes con proveedores reales.
+
 Los comandos EF y el smoke SQL de esta sección corresponden al provider local SQL Server. Desde la raíz:
 
 ```powershell
