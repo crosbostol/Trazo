@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 6, [validación local](integration.md). **Fase 7 en pausa** tras la [revisión económica y de preparación](release-readiness.md). Esperar autorización independiente. No hay permiso para push, publicación de imagen, Azure ni despliegue.
+**Última fase completada:** 7. [Despliegue conjunto verificado el 23-12-2026](near-zero-deployment.md). La [revisión económica](release-readiness.md) refleja el estado previo a las autorizaciones independientes.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Completada | 3C en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Completada | 3 y 4 |
 | 6 | Integración, regresiones y optimización | Alto | Completada en local, pendientes con proveedores | 1 a 5 |
-| 7 | Revisión económica y despliegue | Alto | Revisión local terminada. Publicación y despliegue pendientes | 6 y permisos independientes |
+| 7 | Revisión económica y despliegue | Alto | Completada. Producción verificada | 6 y permisos independientes |
 
 La numeración de esta tabla sustituye la del desglose inicial. La fase 1 reúne backend y móvil para comprobar el flujo completo. La 3 reúne tokens y animaciones. La 4 incluye persistencia y API para que la 5 reciba un contrato probado. Se conserva el orden técnico original. La revisión económica es transversal y se consolida en la fase 7.
 
@@ -114,7 +114,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 - [x] Comparar escenarios y mediciones con el plan. Separar costos históricos, supuestos y datos faltantes. Revisar workflows, versión conjunta, digest previsto y estrategia de rollback.
 - [x] Presentar revisión y detenerse antes de publicar u operar externamente. La autorización de la fase no permite push, Azure ni producción.
-- [ ] Solo bajo autorización explícita independiente que cubra las operaciones necesarias, realizar el único despliegue conjunto, verificar y registrar resultados. Mientras siga prohibido, dejar este punto pendiente.
+- [x] Bajo autorización explícita independiente, realizar el único despliegue conjunto, verificar y registrar resultados.
 
 ## Registro de avance
 
@@ -227,3 +227,9 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Controles locales de esta revisión: Git sin errores de espacios en el cambio conjunto, ascendencia de la base y del commit desplegado según el registro de noviembre, guía de 8.975 bytes idéntica al build local y sintaxis PowerShell del script de actualización verificada sin ejecutarlo. No se repitió la suite de la fase 6. Se conserva `.vite/` sin seguimiento.
 - El workflow puede publicar en GHCR al integrar en `main`. El SHA integrado, el digest candidato y la imagen activa para retorno requieren verificación posterior. Pendientes proveedores reales y dispositivos físicos. No se hizo push, no se activó ningún workflow ni se consultó Azure o producción.
 - Commit documental `Record local cost and release readiness review before publication`. Detenerse aquí. La autorización de esta revisión está agotada. Esperar permisos independientes para las operaciones que el propietario decida autorizar. Mantener un único despliegue conjunto.
+
+### Fase 7 · Cierre de producción del 23-12-2026
+
+- Tras autorizaciones separadas se verificaron configuración y costos, se publicó la rama y se ejecutó [CI sobre 0a654ea](https://github.com/crosbostol/Trazo/actions/runs/51448971072). Pasaron api-smoke y ReviewChecks con SQL Server desechable, pendientes de la fase 6. Se comprobaron los manifiestos, revisiones OCI y capas de ambas imágenes en GHCR.
+- Con autorización de despliegue y retorno se actualizó solo la imagen. [Evidencia y digest de recuperación](near-zero-deployment.md). Revisión sana, tráfico completo y comprobaciones autenticadas de lectura correctas. Sin rollback ni registros de prueba en producción.
+- Pendientes fuera del despliegue: navegador sobre SQL, pruebas completas de escritura en Cosmos aislado, medición de RU por informe, dispositivos físicos y seguimiento de costos efectivos. No se fusionó main. El commit local de cierre es `Record verified Trazo production rollout and rollback digest`.

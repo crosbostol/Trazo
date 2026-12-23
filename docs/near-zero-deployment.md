@@ -8,11 +8,21 @@ URL: https://trazo-mvp.agreeableisland-910dddf7.centralus.azurecontainerapps.io
 
 ## Vigencia y versiones
 
-Actualizado con el despliegue del 12-11-2026. Las mediciones de latencia y estimaciones de costos conservan su fecha original del 08-11-2026. Para navegar por guías actuales e informes históricos, usa el [índice](README.md).
+Actualizado con el despliegue del 23-12-2026. Las mediciones de latencia y estimaciones de costos de noviembre conservan su fecha original. Para navegar por guías actuales e informes históricos, usa el [índice](README.md).
 
 El [release v0.2.0](https://github.com/crosbostol/Trazo/releases/tag/v0.2.0) apunta a `9e343e0a36f2ba63f786cb16ae349495c47d640d`. Su workflow [verificado](https://github.com/crosbostol/Trazo/actions/runs/42548981288) publicó la imagen `ghcr.io/crosbostol/trazo@sha256:aac214edf8a2abd0187a358b85f87927c41e069cfe0c4b69d66156cbc7611e45`. La imagen de v0.2.0 no se desplegó; la primera imagen Cosmos de producción se compiló desde `53a3c2a`. Los cambios posteriores incluyen herramientas de preservación exacta de payload, pruebas y documentación.
 
-## Despliegue Ritmo del 12-11-2026 (actual)
+## Despliegue conjunto de Evolución del 23-12-2026 (actual)
+
+El [workflow de publicación](https://github.com/crosbostol/Trazo/actions/runs/51448971072) construyó la imagen Linux amd64 desde `0a654ea3359d706d984273ee2ebf448ee6b333fd` en `codex/trazo-evolution`. Se verificaron otra vez el digest de la etiqueta candidata y los dos manifiestos con sus revisiones OCI antes de actualizar únicamente la imagen.
+
+- Producción `trazo-mvp--0000002`, imagen `ghcr.io/crosbostol/trazo@sha256:dd919e8400932218c25fbd156772c22e1563dcda5e313c4b85e7afcc75f5095d`.
+- Retorno de esta versión, imagen previa de `trazo-mvp--0000001` verificada en GHCR `ghcr.io/crosbostol/trazo@sha256:7380021cc19e354409ed86bfdfee7d4dbca83907a1aed9ae53339f6d408e18c2`. Conservar Cosmos y usar el procedimiento por digest si se requiere una reversión autorizada.
+- Comprobación final en modo Single con una sola revisión activa, Healthy, una réplica y 100 % de tráfico. Coincidió la huella de la plantilla, configuración, identidad, entorno y perfil de ARM antes y después, excluyendo imagen y sufijo de revisión. Se mantienen 0,25 vCPU, 0,5 GiB, escala 1–1 y Cosmos. Sin migraciones ni cambios en SQL.
+- Durante la transición la guía devolvió 404 cuando aún se servía el frontend anterior. Tras quedar lista la revisión, la guía pública devolvió 200 en UTF-8 y coincidió byte a byte con el archivo local. Nueve recursos JS y CSS coincidieron por SHA-256. Salud, portada, rutas de importación y evolución y sesión anónima devolvieron 200. Las API privadas comprobadas rechazaron acceso anónimo con 401.
+- Se verificaron con la sesión existente Resumen, Evolución con y sin detalle de fuerza y el panel de apariencia. Se canceló la vista de apariencia sin guardar. Sin escrituras deportivas, cambios de credenciales ni rollback. Ver el [seguimiento](evolution-progress.md) para los límites de estas pruebas.
+
+## Despliegue Ritmo del 12-11-2026 (anterior)
 
 Se desplegó el commit `5ec65c21a609afecef6f6f388bdd07bc6ed94467`: diseño Ritmo con paleta oscura, curvas de pista, anillos de respiración decorativos y padding responsive del botón de copia. El [pipeline](https://github.com/crosbostol/Trazo/actions/runs/43334921843) completó build, codecs Cosmos, lint y smoke SQL. La etiqueta de revisión OCI de la imagen se contrastó con el commit antes de desplegar por digest.
 
