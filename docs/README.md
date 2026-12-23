@@ -6,6 +6,8 @@ Revisión documental: 12-11-2026. La guía de producción registra los despliegu
 
 - [Plan aprobado](evolution-plan.md) con alcance, contratos, metodología estadística y criterios de costo.
 - [Seguimiento por fases](evolution-progress.md) con estado, pruebas, commits y próxima autorización.
+- [Integración local](integration.md) con pruebas, evidencia y mediciones de la fase 6.
+- [Revisión económica y preparación de la versión](release-readiness.md) con riesgos, verificaciones pendientes y estrategia de retorno de la fase 7.
 
 ## Guías vigentes
 

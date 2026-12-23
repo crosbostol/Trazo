@@ -2,7 +2,7 @@
 
 Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`, rama local `codex/trazo-evolution`. Esta hoja es el punto de reanudación entre sesiones.
 
-**Última fase completada:** 6, validación local. Consultar el [informe de integración y pendientes con proveedores](integration.md). **Siguiente:** 7, revisión económica y despliegue. Esperar autorización y selección manual de razonamiento **Alto**. Autorizar la revisión no autoriza push, Azure ni despliegue.
+**Última fase completada:** 6, [validación local](integration.md). **Fase 7 en pausa** tras la [revisión económica y de preparación](release-readiness.md). Esperar autorización independiente. No hay permiso para push, publicación de imagen, Azure ni despliegue.
 
 | Fase | Trabajo | Razonamiento recomendado | Estado | Depende de |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ Leer primero el [plan aprobado](evolution-plan.md). Base de revisión `bdac815`,
 | 4 | Motor estadístico de inteligencia deportiva | Muy alto | Completada | 3C en la secuencia acordada |
 | 5 | Frontend de Evolución | Alto | Completada | 3 y 4 |
 | 6 | Integración, regresiones y optimización | Alto | Completada en local, pendientes con proveedores | 1 a 5 |
-| 7 | Revisión económica y despliegue | Alto | Pendiente de autorización | 6 y permisos independientes |
+| 7 | Revisión económica y despliegue | Alto | Revisión local terminada. Publicación y despliegue pendientes | 6 y permisos independientes |
 
 La numeración de esta tabla sustituye la del desglose inicial. La fase 1 reúne backend y móvil para comprobar el flujo completo. La 3 reúne tokens y animaciones. La 4 incluye persistencia y API para que la 5 reciba un contrato probado. Se conserva el orden técnico original. La revisión económica es transversal y se consolida en la fase 7.
 
@@ -112,8 +112,8 @@ INSTRUCCIÓN PARA CONTINUAR:
 
 ### 7. Revisión económica y despliegue
 
-- [ ] Comparar escenarios y mediciones con el plan. Separar costos históricos, supuestos y datos faltantes. Revisar workflows, versión conjunta, digest previsto y estrategia de rollback.
-- [ ] Presentar revisión y detenerse antes de publicar u operar externamente. La autorización de la fase no permite push, Azure ni producción.
+- [x] Comparar escenarios y mediciones con el plan. Separar costos históricos, supuestos y datos faltantes. Revisar workflows, versión conjunta, digest previsto y estrategia de rollback.
+- [x] Presentar revisión y detenerse antes de publicar u operar externamente. La autorización de la fase no permite push, Azure ni producción.
 - [ ] Solo bajo autorización explícita independiente que cubra las operaciones necesarias, realizar el único despliegue conjunto, verificar y registrar resultados. Mientras siga prohibido, dejar este punto pendiente.
 
 ## Registro de avance
@@ -220,3 +220,10 @@ INSTRUCCIÓN PARA CONTINUAR:
 - `8db3047` reutiliza el orden de las pendientes en el análisis de sensibilidad. 169 comprobaciones correctas. Los seis informes sintéticos del navegador conservaron el mismo contenido binario. La tendencia anual aislada bajó de 1.450.328 a 32.112 bytes asignados en esta máquina.
 - `a26e4ce` compara 100, 1.000 y 10.000 actividades con la misma ventana de 60 carreras. Las 36 respuestas locales fueron idénticas, de 81.311 bytes. Medianas HTTP con EF en memoria de 5,51 / 8,45 / 31,24 ms. El [informe](integration.md) incluye también el caso concentrado, la evidencia visual, los comandos, la observación de formato preexistente y los límites de los dobles.
 - Cierre local con `Document integration results and outstanding provider checks`. Build, Oxlint, 30 pruebas Node y 169 comprobaciones de analítica correctas. Playwright en Edge a 320, 390, 430, 768, 1440 y 1920 px. Pendientes SQL desechable, dispositivos físicos y validación de Cosmos y RU con autorización independiente. Sin push, despliegue ni acciones en Azure. Se conserva `.vite/` sin seguimiento. Fase 7 sin iniciar.
+
+### Fase 7 · Revisión económica y preparación, 23-12-2026
+
+- [Informe local](release-readiness.md) sobre `b93bd92`. Se revisaron el cambio conjunto desde `bdac815`, las mediciones de fase 6, la política de índices documentada, el flujo de publicación, el Dockerfile y el procedimiento de retorno. Sin necesidad prevista de recursos adicionales. El gasto vigente, las RU y el saldo del crédito quedan sin verificar.
+- Controles locales de esta revisión: Git sin errores de espacios en el cambio conjunto, ascendencia de la base y del commit desplegado según el registro de noviembre, guía de 8.975 bytes idéntica al build local y sintaxis PowerShell del script de actualización verificada sin ejecutarlo. No se repitió la suite de la fase 6. Se conserva `.vite/` sin seguimiento.
+- El workflow puede publicar en GHCR al integrar en `main`. El SHA integrado, el digest candidato y la imagen activa para retorno requieren verificación posterior. Pendientes proveedores reales y dispositivos físicos. No se hizo push, no se activó ningún workflow ni se consultó Azure o producción.
+- Commit documental `Record local cost and release readiness review before publication`. Detenerse aquí. La autorización de esta revisión está agotada. Esperar permisos independientes para las operaciones que el propietario decida autorizar. Mantener un único despliegue conjunto.
