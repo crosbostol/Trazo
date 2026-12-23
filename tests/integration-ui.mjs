@@ -22,10 +22,10 @@ const { chromium } = await import(
 const out = "artifacts/integration-6";
 await mkdir(out, { recursive: true });
 
-async function withHost(check) {
+async function withHost(check, args = []) {
   const server = spawn(
     process.env.DOTNET_HOST_PATH || "dotnet",
-    ["tests/IntegrationHost/bin/Release/net10.0/IntegrationHost.dll"],
+    ["tests/IntegrationHost/bin/Release/net10.0/IntegrationHost.dll", ...args],
     {
       windowsHide: true,
       stdio: ["pipe", "pipe", "inherit"],
@@ -56,6 +56,41 @@ async function withHost(check) {
     } finally {
       clearTimeout(stop);
     }
+  }
+}
+
+// Optional local HTTP benchmark. The provider is deliberately not used to estimate SQL or Cosmos performance.
+if (process.argv.includes("--measure")) {
+  let reference;
+  for (const size of [100, 1000, 10000]) {
+    await withHost(
+      async (base) => {
+        const client = new AuthClient(base);
+        await client.session();
+        assert.equal((await client.login()).status, 200);
+        const times = [];
+        for (let i = 0; i < 12; i++) {
+          const start = performance.now();
+          const response = await client.fetch(
+            "/api/analytics?from=2025-10-13&to=2026-01-04",
+          );
+          const body = await response.text();
+          if (i >= 3) times.push(performance.now() - start);
+          assert.equal(response.status, 200);
+          assert.equal(JSON.parse(body).totals.sessions, 60);
+          assert.doesNotMatch(body, /fixture-private-text|rawPayload/);
+          reference ??= body;
+          assert.ok(body === reference, "Older history changed the report");
+        }
+        console.log({
+          stored: size,
+          sessions: 60,
+          bytes: Buffer.byteLength(reference),
+          medianHttpMs: Number(times.sort((a, b) => a - b)[4].toFixed(2)),
+        });
+      },
+      ["--history", String(size)],
+    );
   }
 }
 
