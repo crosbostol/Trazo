@@ -15,6 +15,7 @@ import ActivityDetailPage from "./pages/ActivityDetailPage";
 import BodyPage from "./pages/BodyPage";
 const NewActivityPage = lazy(() => import("./pages/NewActivityPage"));
 const ImportPage = lazy(() => import("./pages/ImportPage"));
+const EvolutionPage = lazy(() => import("./pages/EvolutionPage"));
 const ProgressPage = lazy(() => import("./pages/ProgressPage"));
 import DatabaseBadge from "./DatabaseBadge";
 import { AuthProvider, AuthGate, LogoutButton } from "./Auth";
@@ -107,6 +108,10 @@ function AppShell({ showBackdrop }: { showBackdrop: boolean }) {
                     />
                     <Route path="/body" element={<BodyPage />} />
                     <Route path="/import" element={<ImportPage />} />
+                    <Route
+                      path="/progress/evolution"
+                      element={<EvolutionPage />}
+                    />
                     <Route path="/progress" element={<ProgressPage />} />
                     <Route
                       path="*"

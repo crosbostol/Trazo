@@ -217,7 +217,7 @@ export default function ActivityDetailPage() {
                           <td>{s.reps}</td>
                           <td>
                             {s.weightKg == null
-                              ? "Peso corporal"
+                              ? "Peso sin registrar"
                               : `${decimal(s.weightKg)} kg`}
                           </td>
                           <td>{duration(s.durationSeconds)}</td>

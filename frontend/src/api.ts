@@ -55,6 +55,10 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
         : "No encontramos esta actividad.",
       413: "La actividad supera el tamaño admitido. Revisa el tamaño de los detalles y del JSON.",
       415: "Envía el registro como JSON.",
+      422:
+        problem?.code === "analytics_limit"
+          ? "Hay demasiados registros. Acorta el período o desmarca el detalle de fuerza."
+          : "No se pudieron procesar los datos.",
       429: "Demasiados intentos. Espera un momento antes de volver a intentarlo.",
       503: "Servicio temporalmente no disponible. Espera antes de volver a intentarlo.",
     };

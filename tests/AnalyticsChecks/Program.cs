@@ -1,6 +1,12 @@
 using Progress.Api.Models;
 using static Progress.Api.Services.StrengthCalculator;
 
+if (args.Contains("--ui-fixtures"))
+{
+    UiFixtures.Write();
+    return;
+}
+
 var checks = 0;
 void Check(bool condition, string message)
 {
