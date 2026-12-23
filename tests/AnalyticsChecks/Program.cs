@@ -41,4 +41,5 @@ void StrengthRecords()
         "weighted timed sets");
 }
 StrengthRecords();
+StatisticsChecks.Run(Check, today);
 Console.WriteLine($"{checks} analytics checks passed.");
