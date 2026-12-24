@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../backend/Progress.Api.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.12" />
+    <!-- Compile the v1 codec against the API's models, avoiding duplicate model assemblies. -->
+    <PackageReference Include="Geralt" Version="4.5.1" />
+    <Compile Include="../../tools/Trazo.Backup/*.cs" Link="Backup/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
