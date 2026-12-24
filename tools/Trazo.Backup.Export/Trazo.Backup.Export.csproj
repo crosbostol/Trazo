@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="BackupExportChecks" />
+    <Compile Include="../Shared/PassphrasePrompt.cs" Link="PassphrasePrompt.cs" />
     <ProjectReference Include="../Trazo.Backup/Trazo.Backup.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Using Include="Microsoft.AspNetCore.Http" />

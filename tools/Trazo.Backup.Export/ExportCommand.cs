@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
-using System.Text;
 using Microsoft.Azure.Cosmos;
 
 namespace Trazo.Backup.Export;
@@ -30,10 +29,10 @@ internal static class ExportCommand
 
     internal static byte[] ConfirmPassphrase(Func<ConsoleKeyInfo> read, TextWriter output)
     {
-        byte[] first = ReadPassphrase("Frase de respaldo", read, output);
+        byte[] first = PassphrasePrompt.Read("Frase de respaldo", read, output);
         try
         {
-            var second = ReadPassphrase("Repite la frase", read, output);
+            var second = PassphrasePrompt.Read("Repite la frase", read, output);
             try
             {
                 if (!CryptographicOperations.FixedTimeEquals(first, second)) throw new ArgumentException();
@@ -46,35 +45,6 @@ internal static class ExportCommand
             CryptographicOperations.ZeroMemory(first);
             throw;
         }
-    }
-
-    private static byte[] ReadPassphrase(string prompt, Func<ConsoleKeyInfo> read, TextWriter output)
-    {
-        output.WriteLine(prompt);
-        var input = new char[1024];
-        int length = 0;
-        try
-        {
-            while (true)
-            {
-                var key = read();
-                if (key.Key == ConsoleKey.Enter) break;
-                if (key.Key == ConsoleKey.Escape || key.KeyChar == '\u0003') throw new OperationCanceledException();
-                if (key.Key == ConsoleKey.Backspace)
-                {
-                    if (length > 0) length--;
-                    continue;
-                }
-                if (key.KeyChar == '\0') continue;
-                if (char.IsControl(key.KeyChar) || length == input.Length) throw new ArgumentException();
-                input[length++] = key.KeyChar;
-            }
-            var utf8 = new UTF8Encoding(false, true);
-            if (utf8.GetByteCount(input, 0, length) is < 16 or > 1024 ||
-                input.AsSpan(0, length).IsWhiteSpace()) throw new ArgumentException();
-            return utf8.GetBytes(input, 0, length);
-        }
-        finally { Array.Clear(input); }
     }
 
     internal static async Task<int> RunAsync(ReadSession session, string path, byte[] password,

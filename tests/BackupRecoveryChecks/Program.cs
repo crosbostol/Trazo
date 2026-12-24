@@ -131,6 +131,52 @@ try
     Check(Compare(empty, password) == new Comparison(3, 0, 0, 0), "empty target comparison");
     Reject<InvalidDataException>(() => Compare(mixed, password), "independently verify comparison archive");
     Check(File.ReadAllBytes(path).SequenceEqual(bytes), "input unchanged");
+
+    // Exercise the same hidden passphrase reader as the console, entirely in memory.
+    string phrase = Convert.ToBase64String(password);
+    string second = Convert.ToBase64String(otherPassword);
+    var cliCopy = await Save([run, force], [body], System.Text.Encoding.UTF8.GetBytes(phrase));
+    var cliReference = await Save([run], [], System.Text.Encoding.UTF8.GetBytes(second));
+    var log = new StringWriter();
+    int Command(string[] args, string? keys = "", CancellationToken token = default)
+    {
+        var input = new Queue<char>(keys ?? "");
+        ConsoleKeyInfo Read()
+        {
+            char c = input.Dequeue();
+            return new(c, c switch { '\r' => ConsoleKey.Enter, '\u001b' => ConsoleKey.Escape, _ => ConsoleKey.A },
+                false, false, false);
+        }
+        return RecoveryCommand.Run(args, keys is null ? null : Read, log, token);
+    }
+
+    Check(Command(["--help"], null) == 0, "offline help");
+    Check(Command(["inspect", "--file", cliCopy], phrase + "\r") == 0 &&
+        log.ToString().Contains("Actividades 2, mediciones 1") &&
+        log.ToString().Contains("JSON original 1, vueltas 1, ejercicios 1, series 1"), "aggregate CLI inspection");
+    Check(Command(["verify", "--file", cliCopy], phrase + "\r") == 0, "offline verify command");
+    Check(Command(["dry-run", "--file", cliCopy, "--target", "empty-memory"], phrase + "\r") == 0 &&
+        log.ToString().Contains("Documentos 3, fragmentos 0"), "explicit in-memory dry run");
+    Check(Command(["dry-run", "--file", cliCopy, "--against", cliReference], phrase + "\r" + second + "\r") == 3 &&
+        log.ToString().Contains("idénticos 1"), "block occupied reference even for identical records");
+    Check(Command(["dry-run", "--file", cliCopy]) == 2 &&
+        Command(["dry-run", "--file", cliCopy, "--target", "production"]) == 2 &&
+        Command(["restore", "--file", cliCopy]) == 2, "no implicit target or persistent command");
+    Check(Command(["verify", "--file", cliCopy, "--password", phrase]) == 2 &&
+        Command(["inspect", "--file", cliCopy], null) == 2, "reject arguments with passwords and redirected input");
+    Check(Command(["verify", "--file", cliCopy], "\u001b") == 130, "escape cancels hidden input");
+    Check(Command(["verify", "--file", cliCopy], token: new CancellationToken(true)) == 130, "CLI cancellation");
+    Check(Command(["inspect", "--file", cliCopy + ".partial"]) == 1 &&
+        Command(["verify", "--file", "https://example.invalid/a.trazo-backup"]) == 1, "reject partial and remote paths");
+    Check(new[] { cliCopy, cliReference, phrase, second, run.Id.ToString(), run.Notes!, body.Notes! }
+        .All(secret => !log.ToString().Contains(secret)), "no sensitive data in CLI output");
+    log.GetStringBuilder().Clear();
+    Check(Command(["inspect", "--file", cliCopy], second + "\r") == 1 &&
+        !log.ToString().Contains("Actividades"), "wrong password reveals no counts");
+    Check(Command(["verify", "--file", cliCopy], phrase + "\r") == 0 &&
+        new[] { cliCopy, phrase, second, run.Id.ToString(), run.Notes!, body.Notes! }
+            .All(secret => !log.ToString().Contains(secret)), "redacted verification and failure output");
+    Check(folder.EnumerateFiles().Count() == 7, "no plaintext staging, report or output files");
 }
 finally
 {
