@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BackupRecoveryChecks" />
+    <ProjectReference Include="../Trazo.Backup/Trazo.Backup.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Compile Include="../../backend/Persistence/CosmosActivityCodec.cs" Link="Persistence/CosmosActivityCodec.cs" />
+  </ItemGroup>
+</Project>
