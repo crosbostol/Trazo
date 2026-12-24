@@ -83,6 +83,7 @@ try
     }
     var used = new TestTarget();
     OfflineRecovery.Simulate(new MemoryStream(bytes), password, used);
+    Reject<InvalidDataException>(() => used.Read("body-" + body.Id), "release final readback buffer");
     Reject<InvalidOperationException>(() => OfflineRecovery.Simulate(new MemoryStream(bytes), password, used), "no overwrite or reuse");
     Reject<InvalidDataException>(() => used.Create(run.Id.ToString(), []), "create-only IDs");
 
@@ -177,6 +178,15 @@ try
         new[] { cliCopy, phrase, second, run.Id.ToString(), run.Notes!, body.Notes! }
             .All(secret => !log.ToString().Contains(secret)), "redacted verification and failure output");
     Check(folder.EnumerateFiles().Count() == 7, "no plaintext staging, report or output files");
+
+    var scalePath = Path.Combine(folder.FullName, "scale.trazo-backup");
+    var many = Enumerable.Range(0, 10_000).Select(_ => new Activity { Date = day }).ToAsyncEnumerable();
+    var scaleReport = await PortableBackup.CreateAsync(scalePath, password, new(1, stamp, 10_000, 0),
+        many, AsyncEnumerable.Empty<BodyMeasurement>());
+    using var scaleFile = File.OpenRead(scalePath);
+    var scaleResult = OfflineRecovery.Simulate(scaleFile, password, new MemorySandbox());
+    Check(scaleResult.Manifest == scaleReport.Manifest && scaleResult.Documents == 10_000 &&
+        scaleResult.Fragments == 0, "10,000 synthetic activities verified and rehearsed");
 }
 finally
 {
