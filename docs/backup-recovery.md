@@ -2,6 +2,19 @@
 
 Plan aprobado tras v0.3.0. Este documento conserva las decisiones, la auditoría inicial y el punto de reanudación. Cada etapa requiere autorización independiente. Un commit local nunca autoriza publicación, lecturas de datos reales ni cambios de infraestructura.
 
+## Seguimiento
+
+| Etapa | Resultado | Evidencia |
+| --- | --- | --- |
+| DT-01A | Auditoría terminada y aprobada. Sin restauración. | Informe incluido abajo y plan en `8a7acc7`. |
+| DT-01B | [Contrato portátil v1](backup-format.md), escritura cifrada y verificación local terminadas. | Implementación y pruebas en `832a5b0`, referencia de compatibilidad y límites en `8daee0d`. |
+| DT-01C | Pendiente de autorización independiente. Razonamiento **Muy alto**. | Retomar con el exportador de lectura y dobles sintéticos. No ejecutar aún una copia real. |
+| DT-01D–F | Pendientes. | La recuperación efectiva y los objetivos operativos siguen sin comprobar. |
+
+Validación de B con .NET 10 en Windows, compilación Release sin advertencias ni errores. Pasaron las 54 comprobaciones de BackupChecks, incluidas la lectura independiente del perfil con la misma biblioteca, JSON sintético de más de 2 MB, 10.000 actividades generadas progresivamente, frase errónea, alteración, truncamiento, orden, versión, límites, cancelación, limpieza y protección del destino. Pasaron también CosmosChecks (cinco grupos del codec local), ImportChecks (incluidos seis recorridos HTTP locales), AnalyticsChecks (169) y las 30 pruebas de Node de `tests/*.test.mjs`.
+
+Sin acceso a Azure, bases reales, copias históricas ni datos personales en B. Sin cambios en la aplicación desplegada, push o despliegue. Sin consumo de RU por las pruebas. No se midió el costo de una exportación real ni se verificó portabilidad en otra máquina. Mantener DT-01 abierto.
+
 ## Objetivos y estrategia
 
 | Incidente | Pérdida de datos tolerable (RPO) | Recuperación objetivo (RTO) |
