@@ -19,6 +19,7 @@ Consulta las guías vigentes para trabajar con la aplicación. Para decidir qué
 | [Producción y operaciones](near-zero-deployment.md) | Cosmos Free Tier, GHCR, ACA con una réplica encendida, costos estimados, límites y rollback |
 | [Evolución](analytics.md) | Contrato de la API, indicadores, umbrales, interpretación y pruebas |
 | [Respaldo y recuperación](backup-recovery.md) | DT-01, objetivos, auditoría de Cosmos DB, costos y seguimiento por etapas |
+| [Exportador de respaldo](backup-export.md) | Alcance de lectura, control de RU, límites y pruebas con datos sintéticos |
 | [Guía pública de importación](../frontend/public/ai-import.txt) | Campos y ejemplos de los seis tipos de actividad |
 | [Frontend](../frontend/README.md) | Desarrollo React, proxy, compilación y autenticación |
 | [Progreso de fuerza](strength-progress.md) | Contratos, agrupación y PRs; implementaciones SQL y Cosmos |
