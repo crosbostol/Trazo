@@ -4,7 +4,7 @@
 
 ## Estado y límites de acceso
 
-La herramienta se ejecuta localmente con .NET 10. No forma parte de la aplicación ni de su imagen. En C se validó con dobles. **La primera lectura de datos reales queda reservada a DT-01E, con autorización independiente.** DT-01D podrá trabajar sin conexión.
+La herramienta se ejecuta localmente con .NET 10. No forma parte de la aplicación ni de su imagen. En C se validó con dobles. La [primera exportación real autorizada en E](backup-recovery.md) se comprobó con el verificador local. Los permisos temporales de aquella operación no autorizan futuras modificaciones en Azure.
 
 - El [adaptador](../tools/Trazo.Backup.Export/CosmosReads.cs) usa las versiones de Microsoft.Azure.Cosmos y Azure.Identity del backend. Solo abre consultas de inventario y lecturas puntuales. No crea recursos, contenedores, documentos ni asignaciones.
 - Para una futura ejecución autorizada se usará la identidad Entra activa de Azure CLI mediante `AzureCliCredential`. La herramienta no inicia sesión, no acepta cadenas de conexión ni usa las claves locales de Cosmos. Solo admite un endpoint HTTPS de cuenta en `documents.azure.com`, sin credenciales, puerto alternativo, ruta, consulta o fragmento. La validación del dominio no identifica el proyecto. En E comprobar expresamente la cuenta, el tenant y el usuario previstos.
@@ -44,4 +44,4 @@ dotnet tools/Trazo.Backup.Export/bin/Release/net10.0/Trazo.Backup.Export.dll --h
 
 Resultados locales en Windows · 66 comprobaciones correctas. La huella lógica de la exportación coincidió con la generada directamente a partir de los originales sintéticos usando el mismo manifiesto. Se probaron JSON de más de 2 MB, campos desconocidos dentro del original, precisión, Unicode, nulos, mediciones, fuerza, fragmentos actuales e históricos, cancelación, corrupción, cambios de inventario, errores y redacción de salidas.
 
-En el escenario de 10.000 actividades sin fragmentos se observaron 10.000 lecturas puntuales y 160 páginas simuladas entre ambos inventarios, incluyendo una página vacía inicial por recorrido. Las cargas y esperas se simularon. No extrapolar RU, costo ni duración reales de esta prueba. En E medir esos valores y confirmar la forma efectiva de las respuestas, ETags, continuaciones, acceso y compatibilidad del historial con los límites de v1.
+En el escenario de 10.000 actividades sin fragmentos se observaron 10.000 lecturas puntuales y 160 páginas simuladas entre ambos inventarios, incluyendo una página vacía inicial por recorrido. Las cargas y esperas se simularon. No extrapolar RU, costo ni duración reales de esta prueba. El [informe de E](backup-recovery.md) registra mediciones reales para un historial que solo necesitó una página por inventario.

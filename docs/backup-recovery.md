@@ -10,8 +10,8 @@ Plan aprobado tras v0.3.0. Este documento conserva las decisiones, la auditoría
 | DT-01B | [Contrato portátil v1](backup-format.md), escritura cifrada y verificación local terminadas. | Implementación y pruebas en `832a5b0`, referencia de compatibilidad y límites en `8daee0d`. |
 | DT-01C | [Exportador de solo lectura](backup-export.md) completado con dobles y datos sintéticos. | Transporte y métricas en `9e4df88`, reconstrucción y comprobación del inventario en `ab86beb`, consola y escala en `26b7d55`, cargos de respuestas rechazadas en `2686696`. |
 | DT-01D | [Inspección, verificación y simulación sin conexión](backup-offline.md) completadas con datos sintéticos y dobles. | Lectura autenticada en `5abc12c`, simulación y comparación en `a3bbbb1`, consola en `1d4abc9` y validación de escala en `8399151`. |
-| DT-01E | **Bloqueada antes de exportar por el firewall**. Data Reader temporal retirado y verificado. Razonamiento **Alto**. | Requiere conectividad autorizada y volver a comprobar permisos. Siguen pendientes la copia real, las RU de exportación y la verificación de ambas copias. |
-| DT-01F | Pendiente. | Ensayo aislado, acceso efectivo, tiempos y costos de recuperación sin comprobar. |
+| DT-01E | **Primera copia real cifrada y verificada**. Acceso temporal retirado. | 43,65 RU de exportación y 2 RU de metadatos. Segunda copia independiente y su verificación diferidas por decisión del usuario. |
+| DT-01F | Pendiente de autorización independiente. Razonamiento **Muy alto**. | Ensayo aislado, acceso efectivo, tiempos y costos de recuperación sin comprobar. |
 
 Validación de B con .NET 10 en Windows, compilación Release sin advertencias ni errores. Pasaron las 54 comprobaciones de BackupChecks, incluidas la lectura independiente del perfil con la misma biblioteca, JSON sintético de más de 2 MB, 10.000 actividades generadas progresivamente, frase errónea, alteración, truncamiento, orden, versión, límites, cancelación, limpieza y protección del destino. Pasaron también CosmosChecks (cinco grupos del codec local), ImportChecks (incluidos seis recorridos HTTP locales), AnalyticsChecks (169) y las 30 pruebas de Node de `tests/*.test.mjs`.
 
@@ -39,6 +39,28 @@ Sin contacto con Azure ni datos reales en D. La herramienta solo simula la creac
 - La prueba autenticada de metadatos antes del permiso devolvió HTTP 403 por permisos (subestado 5301). Con el permiso confirmado, el SDK devolvió HTTP 403 por firewall. Cada intento notificó 0 RU. No se consultaron documentos, no se inició la exportación y no se pidió la frase. Las RU de exportación y su costo siguen sin medirse.
 - Se retiró la asignación temporal al fallar. Dos lecturas consecutivas y una comprobación independiente confirmaron su ausencia. Quedó únicamente la asignación original de la identidad administrada de la aplicación, sin roles de datos para el usuario. El firewall se mantuvo intacto con 162 reglas. Sin push ni despliegue.
 - Para reintentar, utilizar una salida de red ya permitida o solicitar una decisión independiente sobre acceso de red. No se autorizó modificar el firewall. Volver a limitar la lectura al usuario y contenedor autorizados y retirar el permiso temporal al terminar, también ante error. Confirmar el medio independiente de la segunda copia antes de cerrar E. F sigue pendiente.
+
+### DT-01E · Primera copia real verificada el 24 de diciembre de 2026
+
+El usuario autorizó una asignación temporal de Cosmos DB Built-in Data Reader en `trazo/records` y una regla para la única IPv4 de origen indicada por Cosmos. La frase se introdujo y confirmó sin eco en una consola privada. Un lanzador local temporal usó el código del exportador y del verificador v1. No se guardaron en Git datos personales, direcciones, nombres de archivo reales, claves ni huellas de registros.
+
+| Medición | Resultado |
+| --- | --- |
+| Inventarios de la partición personal | Dos páginas en total, con coincidencia de IDs, tipos y ETags antes de publicar |
+| Lecturas puntuales | 32, correspondientes a 31 actividades y una medición |
+| Solicitudes del exportador | 34 intentos, sin 429 ni reintentos |
+| Volumen | 119.829 bytes de contenido leído y 38.034 bytes en el archivo cifrado |
+| Consumo del exportador | 43,65 RU |
+| Metadatos de acceso | 2 RU adicionales notificadas, 45,65 RU observadas en total |
+| Tiempo | 14,58 s de exportación y verificación, excluidas la espera de apertura de red y la retirada de permisos |
+
+El escritor verificó el temporal antes de publicar. Después se abrió el archivo final en modo de lectura y se volvió a ejecutar la verificación local completa. Coincidieron el manifiesto y la huella lógica. Se comprobó la restricción local de acceso al usuario, administradores y SYSTEM y la ausencia de parciales. El respaldo permanece fuera del repositorio, en la carpeta local de copias de Trazo. El nombre refleja el inicio de la sesión de consola y el manifiesto registra el inicio de la exportación.
+
+Se confirmaron Free Tier y 400 RU/s de capacidad manual sin cambios. Se estima un incremento de 0 USD por capacidad provisionada durante esta operación, conforme al [modelo de Free Tier](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier). Las RU son las notificadas por el SDK. Los bytes excluyen cabeceras y tráfico interno. No se consultó la factura ni se midieron cargos efectivos de transferencia.
+
+**Cierre del acceso temporal.** El firewall pasó de 162 a 163 reglas y volvió a las 162 originales. Tras retirar el rol y la IP se hicieron dos comprobaciones de cada retirada y una consulta final independiente. Azure confirmó el estado `Succeeded`. Se compararon con la referencia inicial el conjunto completo de reglas, el acceso público, la autenticación local, las excepciones de red, el filtro y reglas de redes virtuales y todas las asignaciones nativas de datos. Coincidencia exacta. Cero asignaciones del usuario y solo la asignación original de la aplicación. Sin cambios de capacidad, push ni despliegue.
+
+Por decisión del usuario se difieren la segunda copia en un medio independiente y su comprobación. Se conserva una sola copia portátil verificada. Todavía no se cumple el objetivo 3-2-1. La integridad del archivo no acredita el acceso a la aplicación después de una restauración. No se inició DT-01F.
 
 ## Objetivos y estrategia
 
