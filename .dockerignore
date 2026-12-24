@@ -11,6 +11,8 @@ scripts
 **/.env*
 **/appsettings.*.local.json
 **/*.dump
+**/*.trazo-backup
+**/*.trazo-backup.partial
 **/*.pfx
 **/*.pem
 **/config.local.ps1

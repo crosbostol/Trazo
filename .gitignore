@@ -16,4 +16,6 @@ artifacts/
 **/*.key
 **/*.p12
 **/*.clixml
+*.trazo-backup
+*.trazo-backup.partial
 backend/wwwroot/
