@@ -47,13 +47,15 @@ internal sealed class ReadSession(ICosmosReads source, Func<TimeSpan, Cancellati
             if (attempt > 0) Metrics.Retries++;
             HttpStatusCode status;
             TimeSpan? retryAfter;
-            double charge;
+            TimeSpan pause;
             Page? page = null;
             try
             {
                 using var response = await send();
                 status = response.StatusCode;
-                charge = response.Headers.RequestCharge;
+                // A response is already charged even when its body is truncated
+                // or reading the content is cancelled.
+                pause = RecordCharge(response.Headers.RequestCharge);
                 retryAfter = int.TryParse(response.Headers["x-ms-retry-after-ms"], CultureInfo.InvariantCulture,
                     out int ms) && ms >= 0 ? TimeSpan.FromMilliseconds(ms) : null;
                 if (response.IsSuccessStatusCode)
@@ -65,15 +67,10 @@ internal sealed class ReadSession(ICosmosReads source, Func<TimeSpan, Cancellati
             catch (CosmosException error)
             {
                 status = error.StatusCode;
-                charge = error.RequestCharge;
+                pause = RecordCharge(error.RequestCharge);
                 retryAfter = error.RetryAfter;
             }
 
-            if (!double.IsFinite(charge) || charge < 0)
-                throw new InvalidDataException("Invalid request charge.");
-            Metrics.RequestUnits += charge;
-            // Pace sequentially after each charge, including empty and final pages.
-            var pause = TimeSpan.FromMilliseconds(Math.Ceiling(charge * 1000 / TargetRuPerSecond));
             if (page is not null)
             {
                 if (query) Metrics.Pages++;
@@ -94,6 +91,15 @@ internal sealed class ReadSession(ICosmosReads source, Func<TimeSpan, Cancellati
                 throw new IOException("Server retry delay exceeds the export limit.");
             await wait(backoff > pause ? backoff : pause, ct);
         }
+    }
+
+    private TimeSpan RecordCharge(double charge)
+    {
+        if (!double.IsFinite(charge) || charge < 0)
+            throw new InvalidDataException("Invalid request charge.");
+        Metrics.RequestUnits += charge;
+        // Pace sequentially after each charge, including empty and final pages.
+        return TimeSpan.FromMilliseconds(Math.Ceiling(charge * 1000 / TargetRuPerSecond));
     }
 
     private async Task<byte[]> ReadContentAsync(Stream? content, CancellationToken ct)

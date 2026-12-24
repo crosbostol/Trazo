@@ -54,7 +54,9 @@ Check(session.Metrics.Retries == 0, "no retry on permission errors");
 fake.Read = _ => Reply(status: HttpStatusCode.ServiceUnavailable, retryMs: 31000);
 await Reject<IOException>(() => fake.Session().ItemAsync("example", default), "never retry before long retry-after");
 fake.Read = _ => Reply(new byte[4 * 1024 * 1024 + 1]);
-await Reject<InvalidDataException>(() => fake.Session().ItemAsync("example", default), "bounded response");
+session = fake.Session();
+await Reject<InvalidDataException>(() => session.ItemAsync("example", default), "bounded response");
+Check(session.Metrics is { RequestUnits: 1, Items: 0, Bytes: > 0 }, "charge retained for rejected response");
 using var cancellation = new CancellationTokenSource();
 fake.Read = _ => Reply(status: HttpStatusCode.RequestTimeout);
 session = new(fake, (_, token) => { cancellation.Cancel(); return Task.FromCanceled(token); });
@@ -123,6 +125,8 @@ try
     await Invalid(s => s.Index.Add(s.Index[0]), "duplicate inventory ID");
     await Invalid(s => s.Add(new BodyMeasurement { Id = run.Id, Date = day }), "logical ID collision");
     await Invalid(s => s.RepeatToken = true, "pagination loop");
+    await Invalid(s => s.Reads.Query = _ => Reply("""{"Documents":[],"_count":1}"""u8.ToArray()),
+        "truncated inventory page");
     await Invalid(s => s.Items.Clear(), "point read 404");
     await Invalid(s => s.Items.Values.First()["_etag"] = "changed", "ETag changed on point read");
     await Invalid(s => s.Items.Values.First()["ownerId"] = "other", "point read outside owner");
