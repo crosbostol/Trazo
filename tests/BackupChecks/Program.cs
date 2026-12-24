@@ -78,6 +78,11 @@ async Task<byte[]> Pack()
 BackupReport Verify(byte[] bytes) => PortableBackup.Verify(new MemoryStream(bytes), password);
 byte[] valid = await Pack();
 var report = Verify(valid);
+// Do not update this fingerprint when the application model changes. Preserve
+// the v1 reader and explicitly version any incompatible format changes.
+const string v1Digest = "d1934f68050869cd16d9731743ed5ddd091e8227f19da64d0ef4052a29fb8ab6";
+Check(report.Sha256 == v1Digest, "v1 synthetic schema fingerprint");
+Check(VersionOneChecks.ReadFixture(valid, password, v1Digest), "independent v1 framing and crypto profile");
 Check(report.Manifest == manifest && report.Sha256.Length == 64, "manifest, counts, full verification");
 byte[] second = await Pack();
 Check(!second.SequenceEqual(valid) && Verify(second) == report, "fresh encryption, stable logical digest");
@@ -147,6 +152,14 @@ var inventory = new Inventory(manifest);
 inventory.Add(run);
 Reject(() => inventory.Add(run), "duplicate activity");
 Reject(() => new Inventory(manifest).Add(new Activity { Date = day, Walking = new() }), "wrong nested owner");
+foreach (string literal in new[] { "null", "true", "1e200000", "[]", "\"\\u0000\"" })
+{
+    using var original = JsonDocument.Parse(literal);
+    var record = new Activity { Date = day, RawPayload = original };
+    var decoded = Records.Decode<Activity>(Records.Encode(record));
+    using var restored = decoded.RawPayload;
+    Check(decoded.RawPayloadJson == literal, "exact scalar or array distinct from absent payload");
+}
 
 var folder = Directory.CreateTempSubdirectory("trazo-synthetic-");
 try
@@ -163,6 +176,11 @@ try
     }
 
     await Failed<InvalidDataException>(Create(manifest, source.ToAsyncEnumerable()), "missing measurements, cleanup");
+    await Failed<ArgumentException>(PortableBackup.CreateAsync(path, Array.Empty<byte>(), empty,
+        AsyncEnumerable.Empty<Activity>(), AsyncEnumerable.Empty<BodyMeasurement>()), "empty password, cleanup");
+    var oversizedItem = new Activity { Date = day, Notes = new string('a', EncryptedFrames.MaxRecordBytes) };
+    await Failed<InvalidDataException>(Create(empty with { Activities = 1 }, new[] { oversizedItem }.ToAsyncEnumerable()),
+        "oversized JSON rejected without publishing a truncated file");
     using var cts = new CancellationTokenSource();
     async IAsyncEnumerable<Activity> Interrupted()
     {
@@ -192,6 +210,10 @@ try
     catch (IOException) { refused = true; }
     using (var original = File.OpenRead(path))
         Check(refused && PortableBackup.Verify(original, password) == saved, "existing backup unchanged");
+    File.Delete(path);
+
+    var emptyReport = await Create(empty, AsyncEnumerable.Empty<Activity>());
+    Check(emptyReport.Manifest == empty, "valid empty archive with authenticated end");
     File.Delete(path);
 
     var many = Enumerable.Range(0, 10_000).Select(_ => new Activity { Date = day }).ToAsyncEnumerable();
