@@ -9,8 +9,9 @@ Plan aprobado tras v0.3.0. Este documento conserva las decisiones, la auditoría
 | DT-01A | Auditoría terminada y aprobada. Sin restauración. | Informe incluido abajo y plan en `8a7acc7`. |
 | DT-01B | [Contrato portátil v1](backup-format.md), escritura cifrada y verificación local terminadas. | Implementación y pruebas en `832a5b0`, referencia de compatibilidad y límites en `8daee0d`. |
 | DT-01C | [Exportador de solo lectura](backup-export.md) completado con dobles y datos sintéticos. | Transporte y métricas en `9e4df88`, reconstrucción y comprobación del inventario en `ab86beb`, consola y escala en `26b7d55`, cargos de respuestas rechazadas en `2686696`. |
-| DT-01D | Pendiente de autorización independiente. Razonamiento **Muy alto**. | Retomar con inspección y verificación sin conexión, simulación y controles de recuperación aislada. |
-| DT-01E–F | Pendientes. | Acceso a datos reales, costo efectivo, ensayo aislado y objetivos de recuperación sin comprobar. |
+| DT-01D | [Inspección, verificación y simulación sin conexión](backup-offline.md) completadas con datos sintéticos y dobles. | Lectura autenticada en `5abc12c`, simulación y comparación en `a3bbbb1`, consola en `1d4abc9` y validación de escala en `8399151`. |
+| DT-01E | Pendiente de autorización independiente. Razonamiento **Alto**. | Verificar permisos y red antes de la primera copia real. Medir costo, verificar sin conexión y comprobar la segunda copia. |
+| DT-01F | Pendiente. | Ensayo aislado, acceso efectivo, tiempos y costos de recuperación sin comprobar. |
 
 Validación de B con .NET 10 en Windows, compilación Release sin advertencias ni errores. Pasaron las 54 comprobaciones de BackupChecks, incluidas la lectura independiente del perfil con la misma biblioteca, JSON sintético de más de 2 MB, 10.000 actividades generadas progresivamente, frase errónea, alteración, truncamiento, orden, versión, límites, cancelación, limpieza y protección del destino. Pasaron también CosmosChecks (cinco grupos del codec local), ImportChecks (incluidos seis recorridos HTTP locales), AnalyticsChecks (169) y las 30 pruebas de Node de `tests/*.test.mjs`.
 
@@ -19,6 +20,10 @@ Sin acceso a Azure, bases reales, copias históricas ni datos personales en B. S
 Validación de C en Release sin errores ni advertencias. Pasaron BackupExportChecks (66), BackupChecks (54), CosmosChecks (cinco grupos de codec), ImportChecks (incluidos seis recorridos HTTP locales), AnalyticsChecks (169) y Node (30). Se probó la ayuda local del ejecutable. El escenario de 10.000 actividades simuló dos inventarios y una lectura completa por actividad. La comprobación del origen se ejecuta después de verificar el temporal cifrado y antes de publicarlo. El contrato binario v1 se conserva.
 
 Sin acceso a Azure ni a datos reales en C. Sin push, despliegue ni cambios en producción. No se verificaron RBAC, firewall, respuestas reales del SDK ni costos. La primera exportación real requiere autorización independiente en E. El control de cambios multipágina no garantiza una instantánea transaccional.
+
+Validación de D en Windows con .NET 10, compilación Release sin errores ni advertencias. Pasaron BackupRecoveryChecks (51), BackupChecks (59), BackupExportChecks (66), CosmosChecks (cinco grupos), ImportChecks (incluidos seis recorridos HTTP locales), AnalyticsChecks (169) y Node (30). Se verificó la ayuda del ejecutable. El ensayo incluyó 10.000 actividades sintéticas y una prueba separada con JSON de más de 2 MB. El formato binario v1 se conserva.
+
+Sin contacto con Azure ni datos reales en D. La herramienta solo simula la creación y lectura de documentos en memoria. La comparación usa otra copia cifrada como referencia. El inicio de sesión real, la recuperación en otra máquina, PITR y los objetivos RPO y RTO siguen pendientes. Sin push ni despliegue.
 
 ## Objetivos y estrategia
 

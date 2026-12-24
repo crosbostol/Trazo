@@ -4,7 +4,7 @@
 
 ## Alcance
 
-Biblioteca .NET 10 sin acceso al backend, Azure ni bases de datos. Recibe un inventario y dos secuencias asíncronas de objetos lógicos ya reconstruidos. Produce un único archivo `.trazo-backup`. La API pública de verificación devuelve solo el manifiesto y la huella al validar el archivo entero. El [exportador de C](backup-export.md) usa una validación opcional del origen antes de publicar. La interfaz de inspección y la restauración pertenecen a etapas posteriores.
+Biblioteca .NET 10 sin acceso al backend, Azure ni bases de datos. Recibe un inventario y dos secuencias asíncronas de objetos lógicos ya reconstruidos. Produce un único archivo `.trazo-backup`. La API pública de verificación devuelve solo el manifiesto y la huella al validar el archivo entero. El [exportador de C](backup-export.md) usa una validación opcional del origen antes de publicar. La [consola de D](backup-offline.md) permite inspeccionar agregados, verificar y simular la recuperación sin conexión.
 
 El formato de contenedor es propio de Trazo. Usa [Argon2id de libsodium](https://doc.libsodium.org/password_hashing/default_phf) y [secretstream de libsodium](https://doc.libsodium.org/secret-key_cryptography/secretstream) a través de [Geralt 4.5.1](https://www.nuget.org/packages/Geralt/4.5.1). La biblioteca nativa resuelta en las pruebas fue libsodium 1.0.22. Requiere un entorno compatible con ambas. No depende del usuario de Windows, de DPAPI ni de la contraseña de la aplicación.
 
