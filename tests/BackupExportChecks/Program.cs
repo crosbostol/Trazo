@@ -167,6 +167,49 @@ try
     var unused = new FakeReads();
     await Reject<IOException>(() => new CosmosExporter(unused.Session()).ExportAsync(path, password),
         "reject existing destination before reading");
+    string[] argsOnly = ["--endpoint", "https://synthetic.documents.azure.com", "--output", path];
+    Check(!ExportCommand.TryParse(argsOnly, out _, out _), "CLI refuses existing destination");
+    File.Delete(path);
+
+    Check(ExportCommand.TryParse(argsOnly, out _, out _) &&
+        !ExportCommand.TryParse([.. argsOnly, "--password", "example"], out _, out _) &&
+        !ExportCommand.TryParse([.. argsOnly, "--owner", "other"], out _, out _) &&
+        !ExportCommand.TryParse(["--connection-string", "example", "--output", path], out _, out _),
+        "CLI accepts only endpoint and new file");
+    var log = new StringWriter();
+    ConsoleKeyInfo[] Keys(string value) => value.Select(c => new ConsoleKeyInfo(c,
+        c switch { '\r' => ConsoleKey.Enter, '\b' => ConsoleKey.Backspace, _ => ConsoleKey.A },
+        false, false, false)).ToArray();
+    const string text = " sintética-🚴-solo-prueba ";
+    var keys = new Queue<ConsoleKeyInfo>(Keys(text + "x\b\r" + text + "\r"));
+    var confirmed = ExportCommand.ConfirmPassphrase(keys.Dequeue, log);
+    Check(System.Text.Encoding.UTF8.GetString(confirmed) == text && !log.ToString().Contains("sintética"),
+        "UTF-8, backspace, whitespace preserved, no echo");
+    CryptographicOperations.ZeroMemory(confirmed);
+    keys = new Queue<ConsoleKeyInfo>(Keys(text + "\r" + text + "x\r"));
+    await Reject<ArgumentException>(() => Task.FromResult(ExportCommand.ConfirmPassphrase(keys.Dequeue, log)),
+        "confirmation mismatch");
+    keys = new Queue<ConsoleKeyInfo>(Keys("short\r"));
+    await Reject<ArgumentException>(() => Task.FromResult(ExportCommand.ConfirmPassphrase(keys.Dequeue, log)),
+        "short passphrase rejected");
+
+    var hostileError = new FakeReads
+    {
+        Query = _ => throw new CosmosException("private-token", HttpStatusCode.Forbidden, 0, "synthetic-id", 1.25)
+    };
+    Check(await ExportCommand.RunAsync(hostileError.Session(), path, password, log, default) == 1 &&
+        !log.ToString().Contains("private-token") && !log.ToString().Contains("synthetic-id") &&
+        log.ToString().Contains("RU 1.25") && !File.Exists(path), "SDK failure redacted with charge reported");
+
+    var scale = new SyntheticStore { PageSize = 128 };
+    for (int i = 0; i < 10_000; i++) scale.Add(new Activity { Date = day, Notes = "private-synthetic-note" });
+    session = scale.Reads.Session();
+    log = new StringWriter();
+    int status = await ExportCommand.RunAsync(session, path, password, log, default);
+    Check(status == 0 && session.Metrics is { Pages: 160, Items: 10_000, Attempts: 10_160, Retries: 0 } &&
+        scale.Reads.ReadIds.Distinct().Count() == 10_000 && log.ToString().Contains("Actividades 10000") &&
+        !log.ToString().Contains("private-synthetic-note") && !log.ToString().Contains(scale.Reads.ReadIds.First()) &&
+        !log.ToString().Contains(path), "10,000 activities, one point read each, aggregate output only");
     File.Delete(path);
 }
 finally

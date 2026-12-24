@@ -15,6 +15,7 @@ internal sealed class SyntheticStore
     internal Action? BeforeFinalScan;
     internal bool RepeatToken;
     internal int Scans;
+    internal int PageSize = 3;
 
     internal SyntheticStore()
     {
@@ -22,7 +23,7 @@ internal sealed class SyntheticStore
         {
             if (token is null && ++Scans == 2) BeforeFinalScan?.Invoke();
             int start = token == null ? -1 : int.Parse(token);
-            var page = start == -1 ? [] : Index.Skip(start).Take(3).ToArray();
+            var page = start == -1 ? [] : Index.Skip(start).Take(PageSize).ToArray();
             int next = Math.Max(start, 0) + page.Length;
             return Reply(JsonSerializer.SerializeToUtf8Bytes(new { Documents = page, _count = page.Length }),
                 RepeatToken ? "0" : next < Index.Count ? next.ToString() : null, charge: 2);
