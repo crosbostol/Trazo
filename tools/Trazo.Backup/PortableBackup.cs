@@ -9,7 +9,7 @@ public static class PortableBackup
     // Only publish a fully re-read, verified file in the destination directory.
     public static async Task<BackupReport> CreateAsync(string path, ReadOnlyMemory<byte> passphrase,
         BackupManifest manifest, IAsyncEnumerable<Activity> activities, IAsyncEnumerable<BodyMeasurement> measurements,
-        CancellationToken cancellation = default)
+        CancellationToken cancellation = default, Func<CancellationToken, Task>? validateSource = null)
     {
         cancellation.ThrowIfCancellationRequested();
         manifest.Validate();
@@ -29,6 +29,9 @@ public static class PortableBackup
                 file.Position = 0;
                 if (Verify(file, passphrase.Span, cancellation) != result)
                     throw new InvalidDataException("Backup verification failed.");
+                // A paginated source may have changed while writing or verifying.
+                cancellation.ThrowIfCancellationRequested();
+                if (validateSource is not null) await validateSource(cancellation);
             }
             cancellation.ThrowIfCancellationRequested();
             File.Move(temp, destination, overwrite: false);
