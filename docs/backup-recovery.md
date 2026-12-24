@@ -10,7 +10,7 @@ Plan aprobado tras v0.3.0. Este documento conserva las decisiones, la auditoría
 | DT-01B | [Contrato portátil v1](backup-format.md), escritura cifrada y verificación local terminadas. | Implementación y pruebas en `832a5b0`, referencia de compatibilidad y límites en `8daee0d`. |
 | DT-01C | [Exportador de solo lectura](backup-export.md) completado con dobles y datos sintéticos. | Transporte y métricas en `9e4df88`, reconstrucción y comprobación del inventario en `ab86beb`, consola y escala en `26b7d55`, cargos de respuestas rechazadas en `2686696`. |
 | DT-01D | [Inspección, verificación y simulación sin conexión](backup-offline.md) completadas con datos sintéticos y dobles. | Lectura autenticada en `5abc12c`, simulación y comparación en `a3bbbb1`, consola en `1d4abc9` y validación de escala en `8399151`. |
-| DT-01E | Autorizada la lectura. **Bloqueada antes de exportar** por falta de permisos de datos del usuario de Azure CLI. Razonamiento **Alto**. | Véase la comprobación previa de E. La autorización excluye cambios en Azure. Siguen pendientes la copia real, las RU y la verificación de ambas copias. |
+| DT-01E | **Bloqueada antes de exportar por el firewall**. Data Reader temporal retirado y verificado. Razonamiento **Alto**. | Requiere conectividad autorizada y volver a comprobar permisos. Siguen pendientes la copia real, las RU de exportación y la verificación de ambas copias. |
 | DT-01F | Pendiente. | Ensayo aislado, acceso efectivo, tiempos y costos de recuperación sin comprobar. |
 
 Validación de B con .NET 10 en Windows, compilación Release sin advertencias ni errores. Pasaron las 54 comprobaciones de BackupChecks, incluidas la lectura independiente del perfil con la misma biblioteca, JSON sintético de más de 2 MB, 10.000 actividades generadas progresivamente, frase errónea, alteración, truncamiento, orden, versión, límites, cancelación, limpieza y protección del destino. Pasaron también CosmosChecks (cinco grupos del codec local), ImportChecks (incluidos seis recorridos HTTP locales), AnalyticsChecks (169) y las 30 pruebas de Node de `tests/*.test.mjs`.
@@ -25,13 +25,20 @@ Validación de D en Windows con .NET 10, compilación Release sin errores ni adv
 
 Sin contacto con Azure ni datos reales en D. La herramienta solo simula la creación y lectura de documentos en memoria. La comparación usa otra copia cifrada como referencia. El inicio de sesión real, la recuperación en otra máquina, PITR y los objetivos RPO y RTO siguen pendientes. Sin push ni despliegue.
 
-### DT-01E · Comprobación previa del 24 de diciembre de 2026
+### DT-01E · Comprobación inicial del 24 de diciembre de 2026
 
 - Verificada la suscripción activa Visual Studio Professional, la coincidencia del endpoint de la aplicación con la cuenta de Cosmos y el contenedor `trazo/records` con partición `/ownerId`. Claves locales deshabilitadas.
 - Se encontró una sola asignación nativa de datos en la cuenta. Corresponde a la identidad administrada que utiliza la aplicación, con Data Contributor en el contenedor. Se confirmó el tenant y se contrastó el identificador del usuario de Azure CLI. Este usuario no tiene asignación de datos y no hay asignaciones para grupos.
 - Red pública filtrada por 162 reglas, sin excepción general ni endpoint privado. La petición de diagnóstico sin credenciales a la raíz de la cuenta devolvió HTTP 401 sin cabecera de RU. La conectividad autenticada desde el equipo sigue sin comprobar. El diagnóstico de permisos se basa en las asignaciones consultadas.
 - No se consultaron documentos deportivos ni se ejecutó el exportador. No se solicitó la frase. Sin archivo generado, verificación offline ni segunda copia. RU de exportación y costo efectivo sin medir. Ningún cambio en Azure.
 - Para retomar, confirmar una identidad autorizada o solicitar autorización específica para asignar temporalmente [Cosmos DB Built-in Data Reader](https://learn.microsoft.com/en-us/azure/cosmos-db/reference-data-plane-security) al usuario de la CLI solo en `/dbs/trazo/colls/records` y retirar exclusivamente esa asignación al terminar, incluso ante error. El ámbito del contenedor permitiría leer también la partición de claves. El exportador restringe todas sus lecturas a `personal`. No usar la identidad de la aplicación ni modificar el firewall. Volver a verificar acceso antes de solicitar la frase en consola privada. Mantener F pendiente.
+
+### DT-01E · Segundo intento con lector temporal
+
+- Con autorización explícita se asignó Cosmos DB Built-in Data Reader exclusivamente al usuario de Azure CLI en `/dbs/trazo/colls/records`. Se verificaron el principal, la definición y el ámbito de la asignación antes de comprobar el acceso.
+- La prueba autenticada de metadatos antes del permiso devolvió HTTP 403 por permisos (subestado 5301). Con el permiso confirmado, el SDK devolvió HTTP 403 por firewall. Cada intento notificó 0 RU. No se consultaron documentos, no se inició la exportación y no se pidió la frase. Las RU de exportación y su costo siguen sin medirse.
+- Se retiró la asignación temporal al fallar. Dos lecturas consecutivas y una comprobación independiente confirmaron su ausencia. Quedó únicamente la asignación original de la identidad administrada de la aplicación, sin roles de datos para el usuario. El firewall se mantuvo intacto con 162 reglas. Sin push ni despliegue.
+- Para reintentar, utilizar una salida de red ya permitida o solicitar una decisión independiente sobre acceso de red. No se autorizó modificar el firewall. Volver a limitar la lectura al usuario y contenedor autorizados y retirar el permiso temporal al terminar, también ante error. Confirmar el medio independiente de la segunda copia antes de cerrar E. F sigue pendiente.
 
 ## Objetivos y estrategia
 
