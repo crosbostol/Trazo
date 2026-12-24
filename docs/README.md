@@ -1,11 +1,13 @@
 # Documentación de Trazo
 
-Revisión documental: 12-11-2026. La guía de producción registra los despliegues del botón de copia y del diseño Ritmo del 12-11-2026; las mediciones de latencia y costos conservan la fecha del 08-11-2026.
+**Versión de referencia: [v0.3.0](https://github.com/crosbostol/Trazo/releases/tag/v0.3.0)** · [Pendientes y prioridades](technical-debt.md) · [Operación y retorno](near-zero-deployment.md)
 
-## Evolución de Trazo
+Consulta las guías vigentes para trabajar con la aplicación. Para decidir qué queda por hacer usa el registro de deuda, que incorpora los resultados posteriores a los informes de cada fase.
+
+## Evidencia histórica de v0.3.0
 
 - [Plan aprobado](evolution-plan.md) con alcance, contratos, metodología estadística y criterios de costo.
-- [Seguimiento por fases](evolution-progress.md) con estado, pruebas, commits y próxima autorización.
+- [Seguimiento por fases](evolution-progress.md) con pruebas, commits y cierre de producción.
 - [Integración local](integration.md) con pruebas, evidencia y mediciones de la fase 6.
 - [Revisión económica y preparación de la versión](release-readiness.md) con riesgos, verificaciones pendientes y estrategia de retorno de la fase 7.
 
@@ -15,7 +17,8 @@ Revisión documental: 12-11-2026. La guía de producción registra los despliegu
 | --- | --- |
 | [README principal](../README.md) | Inicio local con SQL Server, funcionalidades, API, importación y pruebas por provider |
 | [Producción y operaciones](near-zero-deployment.md) | Cosmos Free Tier, GHCR, ACA con una réplica encendida, costos estimados, límites y rollback |
-| [Diseño Ritmo y estudios locales](ink-concept.md) | Propuestas visuales, integración y comprobaciones de interfaz |
+| [Evolución](analytics.md) | Contrato de la API, indicadores, umbrales, interpretación y pruebas |
+| [Guía pública de importación](../frontend/public/ai-import.txt) | Campos y ejemplos de los seis tipos de actividad |
 | [Frontend](../frontend/README.md) | Desarrollo React, proxy, compilación y autenticación |
 | [Progreso de fuerza](strength-progress.md) | Contratos, agrupación y PRs; implementaciones SQL y Cosmos |
 | [Caminatas](walking-details.md) | Reglas del bloque walking e historia del modelo SQL |
@@ -29,12 +32,13 @@ El JSON de importación conserva el contrato de `POST /api/activities`. Cambiar 
 
 [v0.1.0](https://github.com/crosbostol/Trazo/releases/tag/v0.1.0) conserva el checkpoint anterior a Cosmos. [v0.2.0](https://github.com/crosbostol/Trazo/releases/tag/v0.2.0) apunta al commit `9e343e0a36f2ba63f786cb16ae349495c47d640d` e incluye bundle Git, manifiesto y checksums. Estos bundles son respaldo de código, no de los datos personales.
 
-La imagen actual se compiló desde `5ec65c21a609afecef6f6f388bdd07bc6ed94467` y se desplegó el 12-11-2026. La imagen del release v0.2.0 no se desplegó automáticamente. La [guía de producción](near-zero-deployment.md) registra los digests actual y anterior, revisión, pruebas y condiciones de rollback. Los commits posteriores al tag no cambian el release existente.
+La etiqueta `v0.3.0` apunta al código desplegado el 23-12-2026 (`0a654ea`). La integración en `main` (`bdb033b`) incluye también el registro documental posterior. La [guía de producción](near-zero-deployment.md) identifica la revisión activa en ese corte, el digest desplegado y la imagen Cosmos de retorno. La publicación de una imagen y el despliegue son pasos independientes.
 
 ## Informes históricos
 
 Estos documentos conservan evidencia de su etapa original; sus referencias a producción, costos o tareas pendientes deben leerse con esa fecha. No usar las guías SQL/ACR para desplegar sobre la aplicación Cosmos actual.
 
+- [Diseño Ritmo y estudios locales](ink-concept.md), anteriores a la personalización de v0.3.0.
 - [Revisión técnica inicial](technical-review.md) y [verificación de fase 3](phase3-verification.md).
 - [Comparación original de persistencia](persistence-comparison.md) y [migración de PostgreSQL a SQL Server](sql-server-migration.md). SQL sigue vigente localmente.
 - [Provisioning SQL/ACR](azure-deployment.md), [estado histórico](azure-deployment-status.md), [ofertas gratuitas](azure-free-offers-verification.md) y [operación de SQL Free](azure-sql-free-operational-check.md).

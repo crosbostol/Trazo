@@ -1,8 +1,8 @@
 # Trazo · diario personal de entrenamiento
 
-MVP para registrar running, fuerza, caminatas, ciclismo, hiking, otros deportes y mediciones corporales. React + TypeScript + Vite y ASP.NET Core 10. Desarrollo local con EF Core/SQL Server; **producción migrada el 08-11-2026 a Cosmos DB Free Tier + GHCR + Container Apps Consumption, con una réplica siempre encendida por elección del usuario**. Se conservaron datos, claves de sesión, SQL y el checkpoint anterior para rollback. ACR fue retirado después de preservar su imagen original en GHCR. Estado, costos, límites y operaciones actuales en [docs/near-zero-deployment.md](docs/near-zero-deployment.md).
+Trazo permite registrar entrenamientos y mediciones corporales, importar actividades en JSON y analizar la evolución personal. Usa React, TypeScript, Vite y ASP.NET Core 10. El desarrollo local usa SQL Server. Producción usa Cosmos DB y Azure Container Apps con una réplica mínima.
 
-Documentación: [índice y vigencia de las guías](docs/README.md). Código publicado: [v0.2.0](https://github.com/crosbostol/Trazo/releases/tag/v0.2.0); publicar una imagen no la despliega automáticamente.
+[Versión v0.3.0](https://github.com/crosbostol/Trazo/releases/tag/v0.3.0) · [Índice documental](docs/README.md) · [Operaciones y recuperación](docs/near-zero-deployment.md) · [Pendientes priorizados](docs/technical-debt.md)
 
 ## Ejecutar localmente
 
@@ -44,10 +44,11 @@ Para detener solo SQL nuevo: `docker compose stop sqlserver`. Para tests sobre e
 
 ## Funcionalidades
 
-- Diseño Ritmo: paleta oscura, curvas de pista y anillos de respiración decorativos; respeta la preferencia de movimiento reducido. El botón de copia queda alineado a la derecha en escritorio y ocupa el ancho disponible en móvil.
+- **Apariencia** permite combinar seis paletas y seis fondos, pausar las animaciones y crear diseños procedurales en **Crea tu Trazo**. La biblioteca es local al navegador. Exporta los diseños en JSON para trasladarlos a otro dispositivo.
+- **[Evolución](docs/analytics.md)** en `/progress/evolution` analiza constancia, carga, pausas, carrera y fuerza. Muestra la evidencia y cuántas observaciones faltan cuando la muestra es insuficiente.
 - Dashboard oscuro y responsive: selector Semana/Mes/Personalizado, sesiones y métricas de running del período, series diarias/semanales y última actividad global.
 - Actividades: listado cronológico, filtro por deporte, registro manual y detalle; eliminación con confirmación en pantalla.
-- Importar: `/import`, JSON pegado, comprobación local, formato sin pérdida de precisión, vista previa, sensaciones editables y confirmación antes de guardar.
+- Importar: `/import`, JSON pegado, comprobación local, formato sin pérdida de precisión, vista previa, sensaciones editables y confirmación antes de guardar. Los errores detallados permiten localizar campos y copiar el diagnóstico.
 - Running: todas las métricas solicitadas, laps, sensaciones y payload original JSON opcional. Las métricas ausentes se mantienen como `null`.
 - Fuerza: ejercicios ordenados, sets, repeticiones, peso opcional, duración opcional y lado izquierdo/derecho/ambos. Los sets por tiempo aceptan `reps: 0` si tienen duración.
 - Cuerpo: registro independiente de peso/grasa corporal, notas, historial y gráfico.
@@ -163,6 +164,7 @@ Documento **OpenAPI** disponible en desarrollo, con sesión iniciada: **http://1
 | GET | `/api/activities/{id}` | Detalle con laps/ejercicios/sets ordenados; `404` si no existe |
 | DELETE | `/api/activities/{id}` | Borra actividad y dependencias; `204` o `404` |
 | GET | `/api/dashboard` | Agregados y series temporales |
+| GET | `/api/analytics` | [Informe de Evolución](docs/analytics.md) con fechas opcionales `from` y `to` y detalle de fuerza bajo demanda (`includeStrength=true`) |
 | GET | `/api/strength/exercises` | Ejercicios agrupados del historial de fuerza |
 | GET | `/api/strength/progress?exercise=...` | Sesiones, sets, PRs y serie del ejercicio |
 | POST | `/api/body-measurements` | Crea medición; `201` |
@@ -288,14 +290,9 @@ dotnet ef database update --project backend
 
 El arranque en producción no migra ni agrega seed automáticamente. El estado actual está en [docs/near-zero-deployment.md](docs/near-zero-deployment.md); los documentos Azure SQL anteriores son históricos. GitHub Actions compila, prueba con SQL aislado y publica imágenes en GHCR; no despliega automáticamente. El Dockerfile multi-stage sirve React y API en el puerto 8080. El helper `scripts/azure/update-cosmos-image.ps1` actualiza una imagen por digest conservando la configuración actual. El deploy SQL/ACR antiguo rechaza modificar una aplicación Cosmos. No ejecutar scripts de destroy históricos sobre los recursos conservados para rollback.
 
-## Siguiente iteración propuesta
+## Próximos pasos
 
-1. Edición de registros y paginación/filtros por fechas.
-2. Afinar la captura de ritmos como `mm:ss` y laps en una tabla editable.
-3. Agregar pruebas automatizadas de navegador y más casos de consistencia entre métricas.
-4. Probar restauración PITR de Cosmos y vigilar las cuotas compartidas de Azure.
-
-Garmin, importación de archivos deportivos, IA y analytics avanzados quedan fuera de esta iteración. La importación de JSON pegado sí está disponible.
+El [registro de deuda técnica](docs/technical-debt.md) reúne prioridades, dependencias y criterios de cierre. El [seguimiento de v0.3.0](docs/evolution-progress.md) conserva las decisiones y los resultados de cada fase.
 
 ## Evaluación de infraestructura — noviembre de 2026
 

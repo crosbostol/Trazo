@@ -22,6 +22,8 @@ La numeración de esta tabla sustituye la del desglose inicial. La fase 1 reúne
 
 ## Deuda técnica futura, fuera de esta actualización
 
+Esta sección conserva el alcance original. El [registro de deuda técnica](technical-debt.md) centraliza el estado vigente.
+
 Registrada por solicitud del propietario durante la fase 4. Sin investigación ni implementación en estas fases.
 
 1. Evaluar la retirada definitiva del proveedor SQL Server y el uso exclusivo de Cosmos DB, incluidos desarrollo local y CI/CD.
@@ -106,7 +108,8 @@ INSTRUCCIÓN PARA CONTINUAR:
 ### 6. Integración, regresiones y optimización
 
 - [x] Ejecutar build y lint, pruebas de backend, códecs, autenticación, importación, dashboard, caminatas, fuerza, cuerpo, Evolución y flujo completo con Playwright. Documentar límites de los dobles de Cosmos.
-- [ ] Ejecutar api-smoke, ReviewChecks y dashboard-ui con SQL Server desechable cuando esté disponible. Ver [límites de la validación local](integration.md).
+- [x] Ejecutar api-smoke y ReviewChecks con SQL Server desechable. Completado posteriormente en CI durante la fase 7.
+- [ ] Ejecutar dashboard-ui sobre SQL desechable. Ver [DT-09](technical-debt.md).
 - [x] Revisar visualmente 320, 390, 430, 768, 1440 y 1920 px. Conservar rutas de evidencia local sin incluir temporales en Git. Distinguir emulación de dispositivos físicos.
 - [x] Verificar asignaciones, transferencia y latencia locales con historiales sintéticos. Actualizar guías y entregar informe integrado de cambios, pruebas, evidencia, commits y deuda.
 
@@ -233,3 +236,7 @@ INSTRUCCIÓN PARA CONTINUAR:
 - Tras autorizaciones separadas se verificaron configuración y costos, se publicó la rama y se ejecutó [CI sobre 0a654ea](https://github.com/crosbostol/Trazo/actions/runs/51448971072). Pasaron api-smoke y ReviewChecks con SQL Server desechable, pendientes de la fase 6. Se comprobaron los manifiestos, revisiones OCI y capas de ambas imágenes en GHCR.
 - Con autorización de despliegue y retorno se actualizó solo la imagen. [Evidencia y digest de recuperación](near-zero-deployment.md). Revisión sana, tráfico completo y comprobaciones autenticadas de lectura correctas. Sin rollback ni registros de prueba en producción.
 - Pendientes fuera del despliegue: navegador sobre SQL, pruebas completas de escritura en Cosmos aislado, medición de RU por informe, dispositivos físicos y seguimiento de costos efectivos. No se fusionó main. El commit local de cierre es `Record verified Trazo production rollout and rollback digest`.
+
+### Cierre posterior al despliegue
+
+El commit documental `93605d2` se integró junto con el historial de evolución en `main` mediante `bdb033b`. La [versión v0.3.0](https://github.com/crosbostol/Trazo/releases/tag/v0.3.0) identifica el commit de la imagen desplegada (`0a654ea`). Los resultados de cada fase se conservan como evidencia de su fecha.
