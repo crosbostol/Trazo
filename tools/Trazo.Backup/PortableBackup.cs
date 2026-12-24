@@ -3,6 +3,9 @@ using Progress.Api.Models;
 
 namespace Trazo.Backup;
 
+public sealed record BackupInspection(BackupManifest Manifest, int WithRawPayload,
+    long Laps, long Exercises, long Sets);
+
 public static class PortableBackup
 {
     // The caller owns and clears the UTF-8 passphrase and disposes source payloads.
@@ -88,6 +91,38 @@ public static class PortableBackup
 
     // Verification consumes the entire stream. No data escapes before the final tag and EOF.
     public static BackupReport Verify(Stream file, ReadOnlySpan<byte> passphrase, CancellationToken cancellation = default)
+        => Scan(file, passphrase, cancellation);
+
+    public static BackupInspection Inspect(Stream file, ReadOnlySpan<byte> passphrase, CancellationToken cancellation = default)
+    {
+        int withPayload = 0;
+        long laps = 0, exercises = 0, sets = 0;
+        var report = Scan(file, passphrase, cancellation, activity =>
+        {
+            if (activity.RawPayload != null) withPayload++;
+            laps += activity.Running?.Laps.Count ?? 0;
+            exercises += activity.Exercises.Count;
+            foreach (var exercise in activity.Exercises) sets += exercise.Sets.Count;
+        });
+        return new(report.Manifest, withPayload, laps, exercises, sets);
+    }
+
+    // For offline simulation only. Visitors must keep all state private and
+    // disposable until both scans agree. Never use this for external writes.
+    internal static BackupReport ReplayVerified(Stream file, ReadOnlySpan<byte> passphrase,
+        Action<Activity> activity, Action<BodyMeasurement> measurement, CancellationToken cancellation)
+    {
+        if (!file.CanSeek || file.Position != 0)
+            throw new ArgumentException("Expected a seekable archive at its start.");
+        var verified = Verify(file, passphrase, cancellation);
+        file.Position = 0;
+        if (Scan(file, passphrase, cancellation, activity, measurement) != verified)
+            throw new InvalidDataException("Archive changed between reads.");
+        return verified;
+    }
+
+    private static BackupReport Scan(Stream file, ReadOnlySpan<byte> passphrase, CancellationToken cancellation,
+        Action<Activity>? onActivity = null, Action<BodyMeasurement>? onMeasurement = null)
     {
         try
         {
@@ -116,15 +151,21 @@ public static class PortableBackup
                 var activity = Read<Activity>();
                 using var payload = activity.RawPayload;
                 inventory.Add(activity);
+                onActivity?.Invoke(activity);
             }
             for (int i = 0; i < manifest.Measurements; i++)
-                inventory.Add(Read<BodyMeasurement>());
+            {
+                var measurement = Read<BodyMeasurement>();
+                inventory.Add(measurement);
+                onMeasurement?.Invoke(measurement);
+            }
             inventory.Complete();
             cancellation.ThrowIfCancellationRequested();
             var trailer = Records.Decode<Trailer>(frames.Read(EncryptedFrames.MaxControlBytes, final: true));
             var digest = Convert.ToHexStringLower(hash.GetHashAndReset());
             if (digest != trailer.Sha256 || file.ReadByte() != -1)
                 throw new InvalidDataException("Invalid backup digest or trailing bytes.");
+            cancellation.ThrowIfCancellationRequested();
             return new(manifest, digest);
         }
         catch (Exception error) when (error is CryptographicException or EndOfStreamException)

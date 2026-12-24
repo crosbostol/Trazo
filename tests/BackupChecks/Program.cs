@@ -85,6 +85,16 @@ Check(report.Sha256 == v1Digest, "v1 synthetic schema fingerprint");
 Check(VersionOneChecks.ReadFixture(valid, password, v1Digest), "independent v1 framing and crypto profile");
 Check(report.Manifest == manifest && report.Sha256.Length == 64, "manifest, counts, full verification");
 byte[] second = await Pack();
+var inspection = PortableBackup.Inspect(new MemoryStream(valid), password);
+Check(inspection == new BackupInspection(manifest, 1, 1, 1, 1), "verified aggregate inspection");
+Reject(() => PortableBackup.Inspect(new MemoryStream(valid[..^1]), password), "inspection requires authenticated end");
+int visits = 0;
+Reject(() => PortableBackup.ReplayVerified(new MemoryStream(valid[..^1]), password,
+    _ => visits++, _ => visits++, default), "no replay of damaged archive");
+Check(visits == 0, "no partial replay before verification");
+var replay = PortableBackup.ReplayVerified(new MemoryStream(valid), password,
+    _ => visits++, _ => visits++, default);
+Check(replay == report && visits == 4, "verified replay covers both record types");
 Check(!second.SequenceEqual(valid) && Verify(second) == report, "fresh encryption, stable logical digest");
 Check(valid.AsSpan().IndexOf("synthetic-private-note"u8) < 0 && valid.AsSpan().IndexOf(password) < 0 &&
     valid.AsSpan().IndexOf("schemaVersion"u8) < 0, "no clear notes, password or manifest");
