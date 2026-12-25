@@ -11,7 +11,9 @@ Plan aprobado tras v0.3.0. Este documento conserva las decisiones, la auditoría
 | DT-01C | [Exportador de solo lectura](backup-export.md) completado con dobles y datos sintéticos. | Transporte y métricas en `9e4df88`, reconstrucción y comprobación del inventario en `ab86beb`, consola y escala en `26b7d55`, cargos de respuestas rechazadas en `2686696`. |
 | DT-01D | [Inspección, verificación y simulación sin conexión](backup-offline.md) completadas con datos sintéticos y dobles. | Lectura autenticada en `5abc12c`, simulación y comparación en `a3bbbb1`, consola en `1d4abc9` y validación de escala en `8399151`. |
 | DT-01E | **Primera copia real cifrada y verificada**. Acceso temporal retirado. | 43,65 RU de exportación y 2 RU de metadatos. Segunda copia independiente y su verificación diferidas por decisión del usuario. |
-| DT-01F | Pendiente de autorización independiente. Razonamiento **Muy alto**. | Ensayo aislado, acceso efectivo, tiempos y costos de recuperación sin comprobar. |
+| DT-01F1 | **[Ensayo local sintético completado](backup-rehearsal.md)**. `349f329` y `0e9633f`. | Integridad, acceso autenticado, consulta de solo lectura y cierre verificados en memoria. Sin Azure ni copia real. |
+| DT-01F2 | Pendiente de autorización independiente. Razonamiento **Muy alto**. | Ensayar localmente la copia real de E y medir fidelidad, acceso y tiempos. |
+| DT-01F3–F5 | [Secuencia y límites](backup-rehearsal.md). | F3 documentará el procedimiento de emergencia. Emulador y PITR diferidos. |
 
 Validación de B con .NET 10 en Windows, compilación Release sin advertencias ni errores. Pasaron las 54 comprobaciones de BackupChecks, incluidas la lectura independiente del perfil con la misma biblioteca, JSON sintético de más de 2 MB, 10.000 actividades generadas progresivamente, frase errónea, alteración, truncamiento, orden, versión, límites, cancelación, limpieza y protección del destino. Pasaron también CosmosChecks (cinco grupos del codec local), ImportChecks (incluidos seis recorridos HTTP locales), AnalyticsChecks (169) y las 30 pruebas de Node de `tests/*.test.mjs`.
 
@@ -60,7 +62,7 @@ Se confirmaron Free Tier y 400 RU/s de capacidad manual sin cambios. Se estima u
 
 **Cierre del acceso temporal.** El firewall pasó de 162 a 163 reglas y volvió a las 162 originales. Tras retirar el rol y la IP se hicieron dos comprobaciones de cada retirada y una consulta final independiente. Azure confirmó el estado `Succeeded`. Se compararon con la referencia inicial el conjunto completo de reglas, el acceso público, la autenticación local, las excepciones de red, el filtro y reglas de redes virtuales y todas las asignaciones nativas de datos. Coincidencia exacta. Cero asignaciones del usuario y solo la asignación original de la aplicación. Sin cambios de capacidad, push ni despliegue.
 
-Por decisión del usuario se difieren la segunda copia en un medio independiente y su comprobación. Se conserva una sola copia portátil verificada. Todavía no se cumple el objetivo 3-2-1. La integridad del archivo no acredita el acceso a la aplicación después de una restauración. No se inició DT-01F.
+Por decisión del usuario se difieren la segunda copia en un medio independiente y su comprobación. Se conserva una sola copia portátil verificada. Todavía no se cumple el objetivo 3-2-1. La integridad del archivo no acredita el acceso a la aplicación después de una restauración. Al cierre de E aún no se había iniciado DT-01F.
 
 ## Objetivos y estrategia
 

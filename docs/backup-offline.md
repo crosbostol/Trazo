@@ -6,7 +6,7 @@
 
 La herramienta lee archivos locales `.trazo-backup`. No tiene cliente de Azure, conexión SQL, comando de restauración persistente, sobrescritura, borrado ni recuperación selectiva. La prueba de acceso se limita a crear y leer datos en un doble aislado en memoria. El archivo conserva el formato v1.
 
-DT-01D se validó exclusivamente con archivos sintéticos. En [DT-01E](backup-recovery.md) se volvió a abrir y verificar la primera copia real autorizada con la biblioteca local. La recuperación real en un entorno aislado pertenece a F. No se ha ensayado el inicio de sesión de Trazo con datos recuperados.
+DT-01D se validó exclusivamente con archivos sintéticos. En [DT-01E](backup-recovery.md) se volvió a abrir y verificar la primera copia real autorizada con la biblioteca local. [DT-01F1](backup-rehearsal.md) comprobó el inicio de sesión y la consulta de datos sintéticos recuperados en memoria. El ensayo con la copia real sigue pendiente de autorización para F2.
 
 ## Preparación y pruebas
 
