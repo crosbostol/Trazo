@@ -11,9 +11,12 @@ if (args is ["--check"])
     await StoreChecks.RunAsync();
     return 0;
 }
+if (args is ["--check-session"]) return await PrivateRehearsal.RunAsync(false);
+if (args is ["--dt01e"] && !Console.IsInputRedirected && !Console.IsOutputRedirected && !Console.IsErrorRedirected)
+    return await PrivateRehearsal.RunAsync(true);
 if (args is not ["--synthetic"] || Console.IsInputRedirected != Console.IsOutputRedirected)
 {
-    Console.Error.WriteLine("RecoveryHost --synthetic | --check");
+    Console.Error.WriteLine("RecoveryHost --synthetic | --check | --check-session | --dt01e");
     return 2;
 }
 

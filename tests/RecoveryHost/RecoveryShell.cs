@@ -7,15 +7,15 @@ internal static class RecoveryShell
         path.StartsWith("/activities/", StringComparison.Ordinal) && Guid.TryParseExact(path[12..], "D", out _);
 
     // Adapt the built Vite shell only in this process. No edits to the production bundle.
-    internal static string Load()
+    internal static string Load(bool privateCopy)
     {
         string html = File.ReadAllText("frontend/dist/index.html");
         if (!html.Contains("<body>") || !html.Contains("</head>")) throw new InvalidDataException();
         return html.Replace("<title>", "<title>Ensayo local · ").Replace("</head>", Styles + "</head>")
-            .Replace("<body>", """
+            .Replace("<body>", $"""
                 <body>
                 <div id="recovery-notice" role="status">
-                  <strong>Recuperación local</strong><span>Solo lectura</span><span>Datos sintéticos</span>
+                  <strong>Recuperación local</strong><span>Solo lectura</span><span>{(privateCopy ? "Copia privada" : "Datos sintéticos")}</span>
                 </div>
                 """);
     }

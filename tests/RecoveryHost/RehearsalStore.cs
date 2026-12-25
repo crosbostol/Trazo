@@ -30,8 +30,12 @@ internal sealed class RehearsalStore
             => throw new InvalidOperationException("Read-only recovery.");
     }
 
-    internal async Task LoadAsync(SyntheticArchive archive, CancellationToken ct)
+    internal Task<BackupReport> LoadAsync(SyntheticArchive archive, CancellationToken ct) =>
+        LoadAsync(archive.Content, archive.Secret, ct);
+
+    internal async Task<BackupReport> LoadAsync(Stream source, byte[] secret, CancellationToken ct)
     {
+        BackupReport report;
         if (ready) throw new InvalidOperationException("A new rehearsal requires a new store.");
         var options = new DbContextOptionsBuilder<ProgressDbContext>().UseInMemoryDatabase(name, root).Options;
         var expected = new Dictionary<Guid, byte[]>();
@@ -43,7 +47,7 @@ internal sealed class RehearsalStore
             try
             {
                 // Keep staged objects private until both authenticated passes agree.
-                PortableBackup.ReplayVerified(archive.Content, archive.Secret, item =>
+                report = PortableBackup.ReplayVerified(source, secret, item =>
                 {
                     expected.Add(item.Id, Digest(item));
                     if (item.RawPayloadJson is string raw)
@@ -79,6 +83,7 @@ internal sealed class RehearsalStore
         if (expected.Count != 0) throw new InvalidDataException("Incomplete readback.");
         ct.ThrowIfCancellationRequested();
         ready = true;
+        return report;
 
         void Match(Guid id, byte[] actual)
         {

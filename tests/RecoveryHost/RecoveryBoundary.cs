@@ -13,7 +13,7 @@ using Progress.Api.Persistence;
 
 namespace Trazo.Rehearsal;
 
-internal sealed class RecoveryBoundary : IStartupFilter
+internal sealed class RecoveryBoundary(bool privateCopy) : IStartupFilter
 {
     internal static void PrepareProcess(string hash)
     {
@@ -33,7 +33,9 @@ internal sealed class RecoveryBoundary : IStartupFilter
         Environment.SetEnvironmentVariable("Auth__PasswordHash", hash);
     }
 
-    internal static void Configure(IWebHostBuilder host)
+    internal static void Configure(IWebHostBuilder host) => Configure(host, false);
+
+    internal static void Configure(IWebHostBuilder host, bool privateCopy)
     {
         var run = Guid.NewGuid().ToString("N");
         host.UseEnvironment("Rehearsal");
@@ -58,13 +60,13 @@ internal sealed class RecoveryBoundary : IStartupFilter
                 };
             });
             services.PostConfigure<AntiforgeryOptions>(options => options.Cookie.Name = $"trazo-recovery-csrf-{run}");
-            services.AddSingleton<IStartupFilter, RecoveryBoundary>();
+            services.AddSingleton<IStartupFilter>(new RecoveryBoundary(privateCopy));
         });
     }
 
     public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
     {
-        var html = RecoveryShell.Load();
+        var html = RecoveryShell.Load(privateCopy);
         app.Use(async (context, proceed) =>
         {
             var req = context.Request;

@@ -73,6 +73,8 @@ function foreignHost(base) {
 if (import.meta.main) {
   for (const args of [
     [],
+    ["--dt01e"],
+    ["--dt01e", "other.trazo-backup"],
     ["--file", "synthetic.trazo-backup"],
     ["--synthetic", "--target", "other"],
   ]) {

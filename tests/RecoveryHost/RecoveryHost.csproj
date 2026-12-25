@@ -13,5 +13,6 @@
     <!-- Compile the v1 codec against the API's models, avoiding duplicate model assemblies. -->
     <PackageReference Include="Geralt" Version="4.5.1" />
     <Compile Include="../../tools/Trazo.Backup/*.cs" Link="Backup/%(Filename)%(Extension)" />
+    <Compile Include="../../tools/Shared/PassphrasePrompt.cs" Link="Backup/PassphrasePrompt.cs" />
   </ItemGroup>
 </Project>
