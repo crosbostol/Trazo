@@ -1,20 +1,20 @@
 # DT-01F · Ensayo de recuperación aislada
 
-**F1 completada con datos sintéticos. F2 requiere autorización independiente.** El [seguimiento de DT-01](backup-recovery.md) conserva las mediciones de la exportación, los objetivos de pérdida tolerable (RPO) y tiempo de recuperación (RTO), y la decisión de diferir la segunda copia.
+**F1 completada con datos sintéticos. F2 autorizada y pendiente de completar el ensayo privado.** El [seguimiento de DT-01](backup-recovery.md) conserva las mediciones de la exportación, los objetivos de pérdida tolerable (RPO) y tiempo de recuperación (RTO), y la decisión de diferir la segunda copia.
 
 ## Alcance y secuencia
 
 | Etapa | Razonamiento | Entrega y estado |
 | --- | --- | --- |
 | F1 | Muy alto | Entorno local de consulta, pruebas de integridad, acceso y navegación con un archivo sintético generado íntegramente en memoria. Validado en `349f329` y `0e9633f`. |
-| F2 | Muy alto | Pendiente. Habilitar y ensayar la lectura local de la copia cifrada de E únicamente con autorización y frase introducida en privado. Medir acceso y fidelidad. |
+| F2 | Muy alto | Entrada privada y prueba automática implementadas en `cd3895f`. Pendiente de introducir la frase en consola para medir acceso y fidelidad con la copia de E. |
 | F3 | Alto | Pendiente de F2. Documentar el procedimiento de emergencia, tiempos, incidencias, límites y objetivos alcanzados. Mantener abiertos los riesgos sin comprobar. |
 | F4 | Muy alto | Diferida, opcional con DT-02. Evaluar el emulador local para comprobar el SDK de Cosmos, particiones, consultas y reconstrucción de documentos. |
 | F5 | Muy alto | Diferida. Una restauración a un instante anterior (PITR) en una cuenta temporal aislada exige cotización y autorización independiente para creación, ensayo y limpieza. Nunca restaurar sobre producción. |
 
 ## Qué demuestra F1
 
-[RecoveryHost](../tests/RecoveryHost/Program.cs) es un ejecutable de pruebas independiente. Acepta exclusivamente `--check` o `--synthetic`. No admite rutas, archivos externos, selección de cuenta ni destino de restauración. No se distribuye con la API.
+[RecoveryHost](../tests/RecoveryHost/Program.cs) es un ejecutable de pruebas independiente. Los modos de F1, `--check` y `--synthetic`, solo emplean datos generados en memoria. Ningún modo admite rutas de entrada, selección de cuenta ni destino de restauración. No se distribuye con la API.
 
 1. Genera un archivo portátil v1 cifrado en memoria con una clave aleatoria. Incluye carrera con vuelta, caminata, fuerza con serie y una medición corporal. El JSON de prueba contiene Unicode, claves repetidas, escapes y un entero superior a la precisión exacta habitual de JavaScript.
 2. El [almacén](../tests/RecoveryHost/RehearsalStore.cs) exige memoria vacía y usa las dos pasadas autenticadas de `ReplayVerified`. Conserva el texto original del JSON. Otro contexto de EF vuelve a leer los registros y sus relaciones sin seguimiento y compara por ID el SHA-256 de la representación v1 con el de cada registro de entrada. Cualquier diferencia, ausencia, duplicado o cancelación impide publicar el resultado.
@@ -57,7 +57,24 @@ Para revisar manualmente, ejecutar `& $sdk $hostDll --synthetic` en una consola 
 
 **Costo y límites.** F1 no usa servicios de Azure, solicita 0 RU y no añade infraestructura ni cargos de nube. No se consultó facturación. Consume CPU y memoria del equipo durante la sesión. EF InMemory verifica la lectura lógica con la aplicación, sin reproducir el comportamiento transaccional, las particiones, los índices ni la recuperación física de Cosmos. El aislamiento es de aplicación y proceso. No protege ante un equipo comprometido ni garantiza borrado seguro de memoria, paginación o volcados.
 
-## Criterios para F2 cuando se autorice
+## Controles de DT-01F2
+
+El [ensayo privado](../tests/RecoveryHost/PrivateRehearsal.cs) añade dos modos separados. Con el entorno de F1, `& $sdk $hostDll --check-session` prueba la consulta automática exclusivamente con el archivo sintético. El modo `--dt01e` requiere permiso para leer la copia real y una consola interactiva sin redirecciones. La autorización de esta fase se limita a este ensayo.
+
+- Solo admite el único archivo portátil de la carpeta local de respaldos que coincida con la referencia de E. Rechaza ambigüedad, enlaces de archivo y tamaños inesperados. Mantiene abierto el archivo con permiso de lectura y sin compartir escritura ni eliminación. Compara el SHA-256 del cifrado al entrar y al salir, incluso si falla la carga.
+- La frase se introduce sin eco y se limpia su búfer al terminar la carga. Una primera verificación independiente valida el archivo completo y el manifiesto. La carga incluye las dos pasadas autenticadas habituales, la comparación con la primera verificación y la comprobación de cada registro tras releerlo desde EF. El servidor comienza después de comprobar la fidelidad.
+- El [recorrido de acceso](../tests/recovery-access.mjs) utiliza una contraseña efímera distinta, transmitida por una tubería privada. Edge se inicia sin interfaz y con un contexto nuevo. Solo se admiten peticiones de la página al origen local. Se comprueban los detalles por API, una selección por fecha, un detalle visual, Cuerpo y Evolución con filtros a 390 y 1440 px. Al finalizar se exige un 401 tras cerrar sesión y se comprueba el cierre del puerto.
+- No se generan imágenes, trazas de navegación ni exportaciones de registros. El resultado local en `artifacts/recovery-f2/` se limita a estados, recuentos y tiempos. Nunca adjuntar datos, huellas, rutas personales ni secretos a los informes. El ensayo caduca a los diez minutos, incluidos los de espera de la frase.
+
+### Primer intento de F2 · 25 de diciembre de 2026
+
+La compilación Release de RecoveryHost terminó sin advertencias ni errores. Pasaron `--check`, `--check-session`, los tres grupos HTTP (incluido el rechazo de entrada redirigida en modo privado), BackupChecks (59), BackupRecoveryChecks (51), BackupExportChecks (66), Node (30) y Prettier para ambos scripts. El recorrido completo con datos **sintéticos** duró 10,315 s, con el resumen visible a los 4,787 s. No usar estos tiempos para estimar el RTO real.
+
+En la sesión privada se identificó una sola copia portátil de 38.034 bytes. La espera de entrada privada caducó a los diez minutos sin recibir una frase confirmada. El proceso terminó con código 2 antes del descifrado, sin iniciar el servidor ni el navegador de recuperación. Coincidieron el SHA-256 del archivo antes y después, tanto en el proceso como en la comprobación externa, y la fecha de última modificación. No se consultó Azure ni se consumieron RU.
+
+Para retomar F2 cuando el titular esté disponible, usar el entorno local descrito arriba y abrir `& $sdk $hostDll --dt01e` en consola interactiva. Introducir la frase únicamente allí. Repetir la comprobación externa de conservación antes y después. Registrar el resultado agregado de esta ejecución, sin confundir el estado del archivo cifrado con la validación del contenido recuperado. No iniciar F3.
+
+### Criterios de aceptación de F2
 
 - Implementar una entrada específica de solo lectura y conservar el original intacto. Recibir la frase sin eco, sin argumentos, variables de entorno ni registros. Mantenerla separada de la contraseña efímera de la aplicación. No reutilizar la automatización de capturas con información real.
 - Comparar el manifiesto de E (31 actividades y una medición) con los datos recuperados. Verificar IDs, fechas, metadatos, vueltas, ejercicios, series, mediciones, texto JSON y huellas. Detenerse ante discrepancias, incluso si proceden del orden de colecciones o de la interpretación de fechas sin zona. Evitar normalizaciones silenciosas.
