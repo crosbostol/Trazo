@@ -1,6 +1,6 @@
 # DT-01F · Ensayo de recuperación aislada
 
-**F1 y F2 completadas. F3 pendiente de autorización.** El [seguimiento de DT-01](backup-recovery.md) conserva las mediciones de la exportación, los objetivos de pérdida tolerable (RPO) y tiempo de recuperación (RTO), y la decisión de diferir la segunda copia.
+**F1–F3 completadas. F4 y F5 diferidas.** Consultar el [procedimiento de emergencia](backup-emergency.md) ante un incidente. El [seguimiento de DT-01](backup-recovery.md) conserva las mediciones de la exportación, los objetivos de pérdida tolerable (RPO) y tiempo de recuperación (RTO), y la decisión de diferir la segunda copia.
 
 ## Alcance y secuencia
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | F1 | Muy alto | Entorno local de consulta, pruebas de integridad, acceso y navegación con un archivo sintético generado íntegramente en memoria. Validado en `349f329` y `0e9633f`. |
 | F2 | Muy alto | Completada con la copia real de E. Entrada privada y prueba automática en `cd3895f`, primer intento en `f2bb056` y corrección de fidelidad en `13a8548`. |
-| F3 | Alto | Pendiente de autorización. Documentar el procedimiento de emergencia, tiempos, incidencias, límites y objetivos alcanzados. Mantener abiertos los riesgos sin comprobar. |
+| F3 | Alto | [Procedimiento de emergencia](backup-emergency.md) en `c3ec859`. Documentados resultados, objetivos, límites de la validación y riesgos pendientes. |
 | F4 | Muy alto | Diferida, opcional con DT-02. Evaluar el emulador local para comprobar el SDK de Cosmos, particiones, consultas y reconstrucción de documentos. |
 | F5 | Muy alto | Diferida. Una restauración a un instante anterior (PITR) en una cuenta temporal aislada exige cotización y autorización independiente para creación, ensayo y limpieza. Nunca restaurar sobre producción. |
 
@@ -107,3 +107,9 @@ La antigüedad observada fue inferior a siete días y se obtuvo acceso local en 
 - Comparar el manifiesto de E (31 actividades y una medición) con los datos recuperados. Verificar IDs, fechas, metadatos, vueltas, ejercicios, series, mediciones, texto JSON y huellas. Detenerse ante discrepancias, incluso si proceden del orden de colecciones o de la interpretación de fechas sin zona. Evitar normalizaciones silenciosas.
 - Comprobar acceso, detalle, filtros y Evolución en vistas móvil y de escritorio. Registrar solo resultados agregados y duraciones de verificación y descifrado, carga, arranque, inicio de sesión y primera consulta. Comprobar cierre y conservación del archivo.
 - Contrastar la antigüedad de la última copia sana y el tiempo hasta poder consultar los datos con los objetivos de siete días y 24 horas respectivamente. Los 14,58 s medidos en E corresponden a exportación y verificación.
+
+## DT-01F3 · Validación documental del 25 de diciembre de 2026
+
+Se contrastó la guía con los comandos de la herramienta sin conexión y del ensayo privado, y con los resultados registrados en F2. Se validó la sintaxis de los cinco bloques de PowerShell. Solo se ejecutaron los bloques de ayuda y comprobación sintética. Pasaron `--help`, `--check`, `--check-session` y las 51 comprobaciones de BackupRecoveryChecks. El ensayo sintético verificó acceso, detalles, medición, filtros, Evolución y cierre. Se mantuvieron separadas las mediciones del ensayo real de F2.
+
+En F3 no se abrió el respaldo real, no se pidió la frase y no se contactó con Azure. No se ha probado el procedimiento completo desde un equipo nuevo. DT-01 permanece parcial. F4 y F5 requieren decisiones independientes.

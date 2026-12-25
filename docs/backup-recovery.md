@@ -13,7 +13,8 @@ Plan aprobado tras v0.3.0. Este documento conserva las decisiones, la auditoría
 | DT-01E | **Primera copia real cifrada y verificada**. Acceso temporal retirado. | 43,65 RU de exportación y 2 RU de metadatos. Segunda copia independiente y su verificación diferidas por decisión del usuario. |
 | DT-01F1 | **[Ensayo local sintético completado](backup-rehearsal.md)**. `349f329` y `0e9633f`. | Integridad, acceso autenticado, consulta de solo lectura y cierre verificados en memoria. Sin Azure ni copia real. |
 | DT-01F2 | **[Ensayo privado completado](backup-rehearsal.md)**. `cd3895f`, `f2bb056` y `13a8548`. | Copia real intacta. Coincidieron 31 actividades y una medición. Resumen visible a los 3,254 s desde la recepción de la frase y cierre a los 8,968 s en el intento satisfactorio. |
-| DT-01F3–F5 | [Secuencia y límites](backup-rehearsal.md). F3 requiere autorización independiente y razonamiento **Alto**. | F3 documentará el procedimiento de emergencia. Emulador y PITR diferidos. |
+| DT-01F3 | **[Procedimiento de emergencia completado](backup-emergency.md)** en `c3ec859`. | Decisiones por incidente, comprobaciones locales, resultados de F2, evaluación de objetivos y riesgos. Sin acceso a datos reales ni a Azure en F3. |
+| DT-01F4–F5 | [Secuencia y límites](backup-rehearsal.md). Diferidas. Razonamiento **Muy alto**. | F4 es opcional con DT-02. F5 requiere presupuesto y permisos específicos. Ninguna etapa iniciada. |
 
 Validación de B con .NET 10 en Windows, compilación Release sin advertencias ni errores. Pasaron las 54 comprobaciones de BackupChecks, incluidas la lectura independiente del perfil con la misma biblioteca, JSON sintético de más de 2 MB, 10.000 actividades generadas progresivamente, frase errónea, alteración, truncamiento, orden, versión, límites, cancelación, limpieza y protección del destino. Pasaron también CosmosChecks (cinco grupos del codec local), ImportChecks (incluidos seis recorridos HTTP locales), AnalyticsChecks (169) y las 30 pruebas de Node de `tests/*.test.mjs`.
 
@@ -73,7 +74,7 @@ Por decisión del usuario se difieren la segunda copia en un medio independiente
 | Pérdida de acceso a Azure o al equipo | Hasta 7 días con copia semanal independiente | Datos legibles localmente en 24 h |
 | Corrupción detectada tarde | Última copia sana disponible | Identificarla en 24 h |
 
-Son objetivos por comprobar. Un rollback de imagen no revierte escrituras. El tiempo hasta volver a disponer del servicio completo depende también de red, permisos, identidad y aprovisionamiento.
+El [balance de F3](backup-emergency.md) distingue los objetivos del resultado puntual de F2. La copia tenía 21 h 21 min y el resumen estuvo visible en 3,254 s en un equipo preparado. Falta demostrar la frecuencia semanal, la recuperación tras pérdida del equipo, el retorno de imagen y PITR. Un rollback de imagen no revierte escrituras. El tiempo hasta volver a disponer del servicio completo depende también de red, permisos, identidad y aprovisionamiento.
 
 - Conservar PITR continuo de siete días. Considerar 30 días si el tiempo real de detección lo justifica. Combinarlo con exportaciones lógicas completas, manuales, portátiles y cifradas. PITR solo depende de la cuenta y de la ventana de retención. La copia independiente cubre otros fallos, con menor frecuencia y riesgo de olvido o pérdida de la frase.
 - Aplicar 3-2-1 con producción, una copia local y otra en un medio independiente, preferiblemente desconectado y fuera del equipo, utilizando almacenamiento disponible. Verificar ambas copias. Conservar cuatro semanales, doce mensuales, una anual por año y copias previas a migraciones o borrados masivos. Sin eliminación automática.
