@@ -23,6 +23,7 @@ Consulta las guías vigentes para trabajar con la aplicación. Para decidir qué
 | [Exportador de respaldo](backup-export.md) | Alcance de lectura, control de RU, límites y pruebas con datos sintéticos |
 | [Recuperación sin conexión](backup-offline.md) | Inspección, verificación, comparación de copias y simulación en memoria |
 | [Ensayo local de recuperación](backup-rehearsal.md) | DT-01F1 con datos sintéticos y resultados de integridad, acceso y tiempos de F2 con la copia real |
+| [Cosmos DB local](cosmos-local.md) | DT-02 y DT-01F4, integración con el emulador de Windows y recuperación sintética |
 | [Guía pública de importación](../frontend/public/ai-import.txt) | Campos y ejemplos de los seis tipos de actividad |
 | [Frontend](../frontend/README.md) | Desarrollo React, proxy, compilación y autenticación |
 | [Progreso de fuerza](strength-progress.md) | Contratos, agrupación y PRs; implementaciones SQL y Cosmos |

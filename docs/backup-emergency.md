@@ -133,5 +133,5 @@ No declarar el servicio recuperado por una simulación exitosa. Antes de reanuda
 
 1. **Pérdida simultánea del equipo y la única copia verificada.** Sigue diferida la segunda copia en un medio independiente. Priorizar su verificación y la custodia separada de la frase y las herramientas. La [política de conservación](backup-recovery.md) propone 3-2-1 y copias semanales. No hay automatización ni cumplimiento sostenido demostrado.
 2. **Dependencia del entorno local.** Falta ensayar en otro equipo, con otra generación y con acceso interactivo privado. El aislamiento en memoria no garantiza borrado de paginación o volcados. Usar exclusivamente un equipo de confianza.
-3. **Diferencias con Cosmos.** Las pruebas sintéticas cubren fragmentación lógica. Queda por validar el comportamiento del proveedor, particiones y fragmentos en un entorno representativo. DT-01F4 está diferida junto a DT-02.
+3. **Diferencias con Cosmos.** Las pruebas sintéticas cubren fragmentación lógica. La [integración local de DT-01F4 y DT-02](cosmos-local.md) registra la cobertura del proveedor y sus límites.
 4. **Recuperación física y costo.** No se han medido PITR, el retorno a producción ni sus costos reales. DT-01F5 sigue diferida y exige autorización y presupuesto independientes.
