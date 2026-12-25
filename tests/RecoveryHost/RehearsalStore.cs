@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Progress.Api.Data;
 using Progress.Api.Models;
@@ -14,11 +15,29 @@ internal sealed class RehearsalStore
     private readonly InMemoryDatabaseRoot root = new();
     private readonly string name = Guid.NewGuid().ToString("N");
     private bool ready;
+    internal bool HasUnspecifiedTime { get; private set; }
+    internal bool HasNonSequentialArrays { get; private set; }
+
+    // The SQL model reads datetime2 as UTC. InMemory can retain the original
+    // DateTimeKind from v1, including values with no zone marker.
+    private sealed class ArchiveModel(ModelCustomizerDependencies dependencies) : ModelCustomizer(dependencies)
+    {
+        public override void Customize(ModelBuilder builder, DbContext context)
+        {
+            base.Customize(builder, context);
+            builder.Entity<Activity>().Property(a => a.CreatedAt).HasConversion(t => t, t => t);
+            builder.Entity<Activity>().Property(a => a.UpdatedAt).HasConversion(t => t, t => t);
+        }
+    }
+
+    private void ConfigureMemory(DbContextOptionsBuilder options) =>
+        options.UseInMemoryDatabase(name, root).ReplaceService<IModelCustomizer, ArchiveModel>();
 
     internal void ConfigureReadOnly(DbContextOptionsBuilder options)
     {
         if (!ready) throw new InvalidOperationException("The archive has not been checked.");
-        options.UseInMemoryDatabase(name, root).AddInterceptors(new BlockWrites());
+        ConfigureMemory(options);
+        options.AddInterceptors(new BlockWrites());
     }
 
     private sealed class BlockWrites : SaveChangesInterceptor
@@ -37,7 +56,9 @@ internal sealed class RehearsalStore
     {
         BackupReport report;
         if (ready) throw new InvalidOperationException("A new rehearsal requires a new store.");
-        var options = new DbContextOptionsBuilder<ProgressDbContext>().UseInMemoryDatabase(name, root).Options;
+        var builder = new DbContextOptionsBuilder<ProgressDbContext>();
+        ConfigureMemory(builder);
+        var options = builder.Options;
         var expected = new Dictionary<Guid, byte[]>();
         await using (var db = new ProgressDbContext(options))
         {
@@ -49,6 +70,11 @@ internal sealed class RehearsalStore
                 // Keep staged objects private until both authenticated passes agree.
                 report = PortableBackup.ReplayVerified(source, secret, item =>
                 {
+                    HasUnspecifiedTime |= item.CreatedAt.Kind == DateTimeKind.Unspecified ||
+                        item.UpdatedAt.Kind == DateTimeKind.Unspecified;
+                    HasNonSequentialArrays |= item.Running is { } run && !run.Laps.SequenceEqual(run.Laps.OrderBy(l => l.LapNumber)) ||
+                        !item.Exercises.SequenceEqual(item.Exercises.OrderBy(e => e.Order)) ||
+                        item.Exercises.Any(e => !e.Sets.SequenceEqual(e.Sets.OrderBy(s => s.SetNumber)));
                     expected.Add(item.Id, Digest(item));
                     if (item.RawPayloadJson is string raw)
                     {
@@ -67,12 +93,13 @@ internal sealed class RehearsalStore
             finally { foreach (var payload in payloads) payload.Dispose(); }
         }
 
-        // A different context must reconstruct the complete graph from the provider.
+        // Compare the stored graph before any UI ordering. If insertion order
+        // isn't retained by the provider, the unmodified v1 digest must fail.
         await using var reader = new ProgressDbContext(options);
         await foreach (var item in reader.Activities.AsNoTracking()
-            .Include(x => x.Running!).ThenInclude(r => r.Laps.OrderBy(l => l.LapNumber))
+            .Include(x => x.Running!).ThenInclude(r => r.Laps)
             .Include(x => x.Walking)
-            .Include(x => x.Exercises.OrderBy(e => e.Order)).ThenInclude(e => e.Sets.OrderBy(s => s.SetNumber))
+            .Include(x => x.Exercises).ThenInclude(e => e.Sets)
             .AsAsyncEnumerable().WithCancellation(ct))
         {
             using var payload = item.RawPayload;

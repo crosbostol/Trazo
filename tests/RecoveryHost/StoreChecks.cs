@@ -38,6 +38,23 @@ internal static class StoreChecks
         db.Activities.Remove(run);
         await Reject<InvalidOperationException>(() => Task.FromResult(db.SaveChanges()));
         await Reject<InvalidOperationException>(() => db.SaveChangesAsync());
+        using var historical = new SyntheticArchive();
+        await historical.BuildAsync(default, historical: true);
+        var second = new RehearsalStore();
+        await second.LoadAsync(historical, default);
+        var read = new DbContextOptionsBuilder<ProgressDbContext>();
+        second.ConfigureReadOnly(read);
+        await using var reopened = new ProgressDbContext(read.Options);
+        var activity = await reopened.Activities.Include(a => a.Running!).ThenInclude(r => r.Laps)
+            .SingleAsync(a => a.Running != null);
+        using var original = activity.RawPayload;
+        var force = await reopened.Activities.Include(a => a.Exercises).ThenInclude(e => e.Sets)
+            .SingleAsync(a => a.Type == Progress.Api.Models.ActivityType.Strength);
+        if (activity.CreatedAt.Kind != DateTimeKind.Unspecified || activity.UpdatedAt.Kind != DateTimeKind.Utc ||
+            activity.Running!.Laps[0].LapNumber != 2 || force.Exercises[0].Order != 2 ||
+            force.Exercises[1].Sets[0].SetNumber != 2 || await reopened.Activities.CountAsync() != 3)
+            throw new Exception("Historical representation changed.");
+        Console.WriteLine("PASS exact historical timestamp kinds and original sequence of laps, exercises and sets");
         Console.WriteLine("PASS authenticated staging, cancellation, exact readback, single use and sync/async write barriers");
     }
 }

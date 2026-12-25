@@ -89,6 +89,8 @@ internal static class PrivateRehearsal
                     step.Restart();
                     source.Position = 0;
                     if (await store.LoadAsync(source, secret, ct) != verified) throw new InvalidDataException();
+                    if (store.HasUnspecifiedTime) Report("Conservadas fechas sin zona");
+                    if (store.HasNonSequentialArrays) Report("Conservado orden de archivo distinto del orden deportivo");
                     Report($"Carga y lectura exacta ms={step.ElapsedMilliseconds} actividades={manifest.Activities} mediciones={manifest.Measurements}");
                 }
                 finally { CryptographicOperations.ZeroMemory(secret); }
@@ -136,7 +138,7 @@ internal static class PrivateRehearsal
             return 0;
         }
         catch (OperationCanceledException) { Report("Cancelado"); return 2; }
-        catch (Exception) { Report($"Fallo en {stage}"); return 1; }
+        catch (Exception ex) { Report($"Fallo en {stage} ({ex.GetType().Name})"); return 1; }
     }
 
     private static async Task CheckBrowserAsync(Uri address, string password, bool real, Stopwatch total,

@@ -12,7 +12,7 @@ internal sealed class SyntheticArchive : IDisposable
     internal readonly byte[] Secret = RandomNumberGenerator.GetBytes(32);
     internal const string Json = """{ "sensor":9007199254740993, "x":1, "x":2, "note":"ñ🚴\u0000" }""";
 
-    internal async Task BuildAsync(CancellationToken ct)
+    internal async Task BuildAsync(CancellationToken ct, bool historical = false)
     {
         var now = DateTime.UtcNow;
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(now,
@@ -36,6 +36,14 @@ internal sealed class SyntheticArchive : IDisposable
         var press = new StrengthExercise { ActivityId = force.Id, ExerciseName = "Press", Order = 1 };
         press.Sets.Add(new() { StrengthExerciseId = press.Id, SetNumber = 1, WeightKg = 20, Reps = 10 });
         force.Exercises.Add(press);
+        if (historical)
+        {
+            // v1 preserves array positions independently of the sporting sequence numbers.
+            run.CreatedAt = DateTime.SpecifyKind(now, DateTimeKind.Unspecified);
+            run.Running.Laps.Insert(0, new() { ActivityId = run.Id, LapNumber = 2, DistanceKm = 1 });
+            press.Sets.Insert(0, new() { StrengthExerciseId = press.Id, SetNumber = 2, Reps = 8 });
+            force.Exercises.Insert(0, new() { ActivityId = force.Id, ExerciseName = "Remo", Order = 2 });
+        }
         var body = new BodyMeasurement { WeightKg = 70.5, Date = today, Notes = "Medición sintética" };
         await PortableBackup.WriteAsync(Content, Secret, new(1, now, 3, 1),
             new[] { run, walk, force }.ToAsyncEnumerable(), new[] { body }.ToAsyncEnumerable(), ct);
