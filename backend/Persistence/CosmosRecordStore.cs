@@ -19,6 +19,22 @@ public sealed class CosmosRecordStore : IDisposable
     private readonly CosmosClient client;
     private readonly Container container;
 
+    // The test host supplies an already isolated client. The public DI constructor
+    // below is still the only way to configure an endpoint in the application.
+    internal CosmosRecordStore(CosmosClient client, string database, string container)
+    {
+        const string prefix = "trazo_test_";
+        if (client.Endpoint != new Uri("https://localhost:8081/") ||
+            !database.StartsWith(prefix, StringComparison.Ordinal) ||
+            !Guid.TryParseExact(database[prefix.Length..], "N", out _) ||
+            container is not ("records" or "restored"))
+            throw new ArgumentException("Expected an isolated local test target.");
+        this.client = client;
+        DatabaseName = database;
+        ContainerName = container;
+        this.container = client.GetContainer(database, container);
+    }
+
     public CosmosRecordStore(IConfiguration configuration)
     {
         var endpoint = configuration["Cosmos:Endpoint"] ?? throw new InvalidOperationException("Configura Cosmos:Endpoint.");
