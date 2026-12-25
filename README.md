@@ -2,7 +2,7 @@
 
 Trazo permite registrar entrenamientos y mediciones corporales, importar actividades en JSON y analizar la evolución personal. Usa React, TypeScript, Vite y ASP.NET Core 10. El desarrollo local usa SQL Server. Producción usa Cosmos DB y Azure Container Apps con una réplica mínima.
 
-[Versión v0.3.0](https://github.com/crosbostol/Trazo/releases/tag/v0.3.0) · [Índice documental](docs/README.md) · [Operaciones y recuperación](docs/near-zero-deployment.md) · [Pendientes priorizados](docs/technical-debt.md)
+[Versión v0.3.0](https://github.com/crosbostol/Trazo/releases/tag/v0.3.0) · [Índice documental](docs/README.md) · [Operaciones](docs/near-zero-deployment.md) · [Emergencia de datos](docs/backup-emergency.md) · [Pendientes priorizados](docs/technical-debt.md)
 
 ## Ejecutar localmente
 
