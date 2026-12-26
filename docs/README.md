@@ -4,6 +4,10 @@
 
 Consulta las guías vigentes para trabajar con la aplicación. Para decidir qué queda por hacer usa el registro de deuda, que incorpora los resultados posteriores a los informes de cada fase.
 
+## Desarrollo local de v0.4.0
+
+[Importación FIT de running y seguimiento por fases](fit-v0.4.0.md). Incluye el contrato del detalle, las pruebas locales y el trabajo pendiente antes de publicar.
+
 ## Evidencia histórica de v0.3.0
 
 - [Plan aprobado](evolution-plan.md) con alcance, contratos, metodología estadística y criterios de costo.
