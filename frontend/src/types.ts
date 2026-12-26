@@ -30,6 +30,8 @@ export interface Exercise {
   sets: StrengthSet[];
 }
 export interface Activity {
+  fitHash?: string | null;
+  commune?: string | null;
   id: string;
   date: string;
   type: ActivityType;

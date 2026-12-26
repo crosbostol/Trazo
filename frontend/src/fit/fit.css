@@ -1,0 +1,127 @@
+.fit-box {
+  padding: clamp(16px, 3vw, 26px);
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.fit-heading,
+.fit-actions,
+.fit-ok {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.fit-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.fit-heading button {
+  margin-left: auto;
+}
+.fit-heading p,
+.fit-note p,
+.fit-options p,
+.fit-stats dt,
+.fit-ok {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.fit-ok {
+  gap: 7px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.fit-ok svg,
+.fit-box a {
+  color: var(--accent);
+}
+.fit-fields,
+.fit-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.fit-stats,
+.fit-note {
+  padding: 17px;
+  border-radius: 14px;
+  margin: 0;
+  background: var(--surface-raised);
+}
+.fit-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.fit-stats dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fit-options {
+  display: grid;
+  gap: 8px;
+  border: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.fit-options legend {
+  font-weight: 600;
+  padding: 0;
+}
+.fit-options label {
+  flex-direction: row;
+  align-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  cursor: pointer;
+  color: var(--text);
+}
+.fit-options label:has(:checked) {
+  border-color: var(--accent);
+}
+.fit-options input {
+  accent-color: var(--accent);
+  width: auto;
+}
+.fit-actions {
+  justify-content: flex-end;
+}
+@media (max-width: 650px) {
+  .fit-box {
+    gap: 14px;
+  }
+  .fit-heading {
+    gap: 10px;
+  }
+  .fit-heading button {
+    width: 100%;
+  }
+  .fit-heading > div {
+    flex: 1;
+  }
+  .fit-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .fit-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px;
+  }
+  .fit-fields {
+    grid-template-columns: 1fr;
+  }
+  .fit-actions {
+    gap: 8px;
+  }
+  .fit-actions button {
+    flex: auto;
+  }
+}

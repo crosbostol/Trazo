@@ -1,3 +1,4 @@
+import FitImport from "../fit/FitImport";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Copy, Trash2 } from "lucide-react";
@@ -62,6 +63,9 @@ export default function ActivityDetailPage() {
       >
         <SportIcon type={a.type} />
       </PageTitle>
+      {a.type === "Running" && (
+        <FitImport key={a.id} activity={a} onSaved={reload} />
+      )}
       <section className="panel">
         <SectionHeading title="Cómo te sentiste" />
         <div className="subjective">
