@@ -33,10 +33,18 @@ internal sealed class Emulator(string key)
             throw new InvalidOperationException("Only the local emulator is allowed.");
     }
 
-    private CosmosClient Client()
+    internal CosmosClient ExportClient() => Client(export: true);
+
+    private CosmosClient Client(bool export = false)
     {
         if (Convert.FromBase64String(key).Length != 64) throw new InvalidOperationException("Expected local key.");
         var options = CosmosReads.Options();
+        if (!export)
+        {
+            // Match the API retry policy. The exporter handles its own throttling in ReadSession.
+            options.MaxRetryAttemptsOnRateLimitedRequests = 5;
+            options.MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(20);
+        }
         options.LimitToEndpoint = true;
         options.UseSystemTextJsonSerializerWithOptions = CosmosRecordStore.JsonOptions;
         options.HttpClientFactory = () => new HttpClient(new SocketsHttpHandler

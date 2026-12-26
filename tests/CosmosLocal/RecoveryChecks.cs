@@ -35,7 +35,8 @@ internal static class RecoveryChecks
     {
         using var source = emulator.Store("records");
         using var target = emulator.Store("restored");
-        var from = db.GetContainer("records");
+        using var exporter = emulator.ExportClient();
+        var from = exporter.GetContainer(db.Id, "records");
         var when = DateTime.UtcNow.AddDays(-1);
         var day = DateOnly.FromDateTime(when);
         var range = new DateRange(day, day);
@@ -143,7 +144,8 @@ internal static class RecoveryChecks
 
         var changed = await SourceInventory.LoadAsync(Session(from), ct);
         var chunk = CosmosActivityCodec.Encode(run).Chunks.First();
-        await from.DeleteItemAsync<object>(chunk.Id, new PartitionKey(CosmosRecordStore.OwnerId), cancellationToken: ct);
+        await db.GetContainer("records").DeleteItemAsync<object>(chunk.Id,
+            new PartitionKey(CosmosRecordStore.OwnerId), cancellationToken: ct);
         try { await changed.ValidateAsync(Session(from), ct); throw new Exception("Changed inventory accepted."); }
         catch (InvalidDataException) { }
         try { await source.ReadActivityAsync(run.Id, ct); throw new Exception("Missing fragment accepted."); }
@@ -166,8 +168,14 @@ internal static class RecoveryChecks
             {
                 Date = day.AddDays(-(i % 350)), DurationSeconds = 1200, Type = ActivityType.Other
             }).ToArray();
-            await Parallel.ForEachAsync(extra, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = 4 },
-                async (activity, token) => await store.CreateActivityAsync(activity, token));
+            // Pace fixture creation at the local container's capacity. This is
+            // a pagination test, not a parallel load test or an RU benchmark.
+            foreach (var batch in extra.Chunk(20))
+            {
+                await Task.Delay(600, ct);
+                foreach (var activity in batch)
+                    await store.CreateActivityAsync(activity, ct);
+            }
             ids.UnionWith(extra.Select(a => a.Id));
             var metrics = new Progress.Api.Analytics.ReadMetrics();
             var rows = await metrics.Collect(analytics.Activities(new DateRange(day.AddDays(-350), day.AddDays(2)), ct),
@@ -177,8 +185,7 @@ internal static class RecoveryChecks
         }
     }
 
-    private static ReadSession Session(Container container) =>
-        new(new LocalReads(container), (_, token) => { token.ThrowIfCancellationRequested(); return Task.CompletedTask; });
+    private static ReadSession Session(Container container) => new(new LocalReads(container));
 
     private static byte[] Digest<T>(T record) => SHA256.HashData(Records.Encode(record));
 

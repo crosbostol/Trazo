@@ -43,6 +43,8 @@ catch (Exception error)
     Console.Error.WriteLine(error is CosmosException cosmos
         ? $"Local Cosmos HTTP {(int)cosmos.StatusCode} substatus {cosmos.SubStatusCode}"
         : $"Local test failed: {error.GetType().Name}");
+    if (error is IOException && error.Message.StartsWith("Cosmos read failed (HTTP "))
+        Console.Error.WriteLine(error.Message);
     Console.Error.WriteLine(error.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("CosmosLocal")));
     return 1;
 }
