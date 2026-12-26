@@ -33,8 +33,17 @@ internal sealed class LogicalRecords(ReadSession session, SourceInventory invent
             if (activity.Id.ToString("D") != expected.Id ||
                 (chunks is null && activity.RawPayloadJson != raw.GetString()))
                 throw new InvalidDataException("Activity could not be reconstructed exactly.");
+            if (activity.FitHash is string hash)
+            {
+                var stamp = inventory.TakeFit(FitDocument.Key(hash));
+                using var detail = Open(await session.ItemAsync(stamp.Id, ct), stamp);
+                var fit = detail.RootElement.Deserialize<FitDocument>(CosmosActivityCodec.JsonOptions)
+                    ?? throw new InvalidDataException("Missing FIT document.");
+                activity.FitArchive = fit.Verify(activity.Id, hash);
+            }
             yield return activity;
         }
+        if (inventory.Fits.Count != 0) throw new InvalidDataException("Orphan FIT document.");
     }
 
     private async Task<List<CosmosPayloadChunk>> ReadChunksAsync(CosmosPayloadReference manifest, Stamp parent,

@@ -29,13 +29,21 @@ internal static class Records
         {
             if (info.Type == typeof(Activity))
             {
+                // Optional v1 extension. Legacy records omit all three FIT fields.
+                var archive = info.CreateJsonPropertyInfo(typeof(string), "fitArchive");
+                archive.Get = target => ((Activity)target).FitArchive;
+                archive.Set = (target, value) => ((Activity)target).FitArchive = (string?)value;
+                archive.ShouldSerialize = (_, value) => value is not null;
+                info.Properties.Add(archive);
                 // Preserve exact JSON text, including unknown fields and number lexemes.
                 info.Properties.Remove(info.Properties.Single(p => p.Name == "rawPayload"));
                 info.Properties.Single(p => p.Name == "rawPayloadJson").Set = (target, value) =>
                     ((Activity)target).RawPayload = value is string raw ? JsonDocument.Parse(raw) : null;
             }
             // Missing data must never silently acquire new GUIDs, dates or defaults.
-            foreach (var property in info.Properties) property.IsRequired = true;
+            foreach (var property in info.Properties)
+                property.IsRequired = info.Type != typeof(Activity) ||
+                    property.Name is not ("fitArchive" or "fitHash" or "commune");
         });
         return new()
         {
@@ -96,6 +104,7 @@ internal static class Records
 internal sealed class Inventory(BackupManifest manifest)
 {
     private readonly HashSet<Guid> ids = [];
+    private readonly HashSet<string> fits = [];
     private int activities;
     private int measurements;
 
@@ -109,6 +118,13 @@ internal sealed class Inventory(BackupManifest manifest)
             item.Exercises is null)
             throw new InvalidDataException("Invalid or duplicate activity.");
 
+        if (item.FitHash != null || item.FitArchive != null)
+        {
+            if (item.Type != ActivityType.Running || item.Running is null ||
+                item.FitHash is not string hash || !FitSeries.ValidHash(hash) || !fits.Add(hash) ||
+                item.FitArchive is null || Math.Abs(FitSeries.Read(item.FitArchive).TimerMs / 1000d - item.DurationSeconds) > 0.5)
+                throw new InvalidDataException("Incomplete or duplicate FIT.");
+        }
         var children = new HashSet<Guid>();
         foreach (var exercise in item.Exercises)
         {

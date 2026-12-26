@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Azure.Cosmos;
 using Progress.Api.Models;
+using Progress.Api.Persistence;
 using Trazo.Backup;
 using Trazo.Backup.Export;
 using static FakeReads;
@@ -119,6 +120,26 @@ try
         if (folder.EnumerateFiles().Any()) throw new Exception("File left after " + name);
     }
 
+    var fitRun = new Activity { Date = day, DurationSeconds = 2, Type = ActivityType.Running,
+        FitHash = new string('a', 64), Commune = "Comuna de prueba" };
+    fitRun.Running = new() { ActivityId = fitRun.Id };
+    var series = new FitSeries(1, 2000, 2, [0, 1], [0, 10], [0, 100], [1, 2], [126, null],
+        [0, 128], [0, 200], [null, 1], [], [], [], null, null);
+    fitRun.FitArchive = series.Compress();
+    var detail = FitDocument.Create(fitRun.Id, fitRun.FitHash, fitRun.FitArchive);
+    JsonObject FitRow() => JsonSerializer.SerializeToNode(detail, CosmosActivityCodec.JsonOptions)!.AsObject();
+    var fitStore = new SyntheticStore();
+    fitStore.Add(fitRun);
+    fitStore.Add(FitRow());
+    var fitResult = await new CosmosExporter(fitStore.Reads.Session()).ExportAsync(path, password);
+    File.Delete(path);
+    var fitExpected = await PortableBackup.CreateAsync(path, password, fitResult.Manifest,
+        new[] { fitRun }.ToAsyncEnumerable(), Array.Empty<BodyMeasurement>().ToAsyncEnumerable());
+    Check(fitExpected == fitResult, "FIT detail preserved without GPS or raw file");
+    File.Delete(path);
+    await Invalid(s => s.Add(FitRow()), "orphan FIT");
+    await Invalid(s => s.Add(fitRun), "missing FIT", false);
+    await Invalid(s => { s.Add(fitRun); var bad = FitRow(); bad["data"] = "invalid"; s.Add(bad); }, "damaged FIT", false);
     await Invalid(s => s.Index[0]["ownerId"] = "system:dataprotection", "foreign partition inventory");
     await Invalid(s => s.Index[0]["documentType"] = "dataProtectionKey", "unknown data type");
     await Invalid(s => s.Index[0].Remove("_etag"), "missing ETag");

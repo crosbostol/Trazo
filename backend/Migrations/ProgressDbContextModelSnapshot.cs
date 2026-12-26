@@ -41,6 +41,27 @@ namespace Progress.Api.Migrations
                     b.ToTable("DataProtectionKeys");
                 });
 
+            modelBuilder.Entity("Progress.Api.Data.SqlFitDetail", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Hash");
+
+                    b.HasIndex("ActivityId")
+                        .IsUnique();
+
+                    b.ToTable("SqlFitDetail");
+                });
+
             modelBuilder.Entity("Progress.Api.Models.Activity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -50,6 +71,10 @@ namespace Progress.Api.Migrations
                     b.Property<string>("ActivitySubtype")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Commune")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(7)");
@@ -62,6 +87,11 @@ namespace Progress.Api.Migrations
 
                     b.Property<int?>("Energy")
                         .HasColumnType("int");
+
+                    b.Property<string>("FitHash")
+                        .IsConcurrencyToken()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<int?>("Mood")
                         .HasColumnType("int");
@@ -525,6 +555,15 @@ namespace Progress.Api.Migrations
 
                             t.HasCheckConstraint("CK_WalkingDetails_TrainingLoad", "[TrainingLoad] >= 0");
                         });
+                });
+
+            modelBuilder.Entity("Progress.Api.Data.SqlFitDetail", b =>
+                {
+                    b.HasOne("Progress.Api.Models.Activity", null)
+                        .WithOne()
+                        .HasForeignKey("Progress.Api.Data.SqlFitDetail", "ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Progress.Api.Models.RunningDetails", b =>

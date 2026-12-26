@@ -9,6 +9,7 @@
     <InternalsVisibleTo Include="BackupChecks" />
     <InternalsVisibleTo Include="Trazo.Backup.Recovery" />
     <PackageReference Include="Geralt" Version="4.5.1" />
+    <Compile Include="../../backend/Models/FitSeries.cs" Link="Models/FitSeries.cs" />
     <Compile Include="../../backend/Models/Activity.cs" Link="Models/Activity.cs" />
     <Compile Include="../../backend/Models/WalkingDetails.cs" Link="Models/WalkingDetails.cs" />
   </ItemGroup>

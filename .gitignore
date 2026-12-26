@@ -19,3 +19,7 @@ artifacts/
 *.trazo-backup
 *.trazo-backup.partial
 backend/wwwroot/
+
+# Private training files
+garmin-data/
+**/*.[fF][iI][tT]

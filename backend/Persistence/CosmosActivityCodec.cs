@@ -9,6 +9,26 @@ using Progress.Api.Models;
 
 namespace Progress.Api.Persistence;
 
+public sealed record FitDocument(string Id, string OwnerId, string DocumentType, int SchemaVersion,
+    Guid ActivityId, string Data, string Checksum)
+{
+    public static string Key(string hash) => "fit-" + hash;
+    private static string Digest(string data) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(data)));
+
+    public static FitDocument Create(Guid id, string hash, string data) =>
+        new(Key(hash), CosmosActivityCodec.OwnerId, "fitDetail", 1, id, data, Digest(data));
+
+    public string Verify(Guid id, string hash)
+    {
+        if (!FitSeries.ValidHash(hash) || Id != Key(hash) || OwnerId != CosmosActivityCodec.OwnerId ||
+            DocumentType != "fitDetail" || SchemaVersion != 1 || ActivityId != id ||
+            Data is null || Digest(Data) != Checksum)
+            throw new InvalidDataException("Invalid FIT document.");
+        return Data;
+    }
+}
+
 public sealed record CosmosPayloadReference(string Sha256, int ChunkCount, int ByteLength, int CompressedLength, string StorageSha256, string? Generation = null);
 public sealed record CosmosPayloadChunk(string Id, string OwnerId, string DocumentType, string Sha256, int Number, string Data);
 public sealed record EncodedCosmosActivity(byte[] DocumentBytes, IReadOnlyList<CosmosPayloadChunk> Chunks);

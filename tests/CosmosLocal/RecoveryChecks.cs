@@ -48,6 +48,9 @@ internal static class RecoveryChecks
         var run = new Activity { Type = ActivityType.Running, RawPayload = raw };
         run.Running = new() { ActivityId = run.Id, DistanceKm = 1,
             Laps = [new() { ActivityId = run.Id, LapNumber = 1, DistanceKm = 1 }] };
+        run.FitHash = new string('b', 64);
+        run.FitArchive = new FitSeries(1, 60000, 60, [0, 60], [0, 100000], [0, 1000], [0, 20],
+            [120, 130], [0, 128], [0, 120], [null, 0], [], [], [], null, null).Compress();
         var force = new Activity { Type = ActivityType.Strength };
         var exercise = new StrengthExercise { ActivityId = force.Id, ExerciseName = "Press", Order = 1 };
         exercise.Sets.Add(new() { StrengthExerciseId = exercise.Id, SetNumber = 1, WeightKg = 20, Reps = 10 });
@@ -126,6 +129,12 @@ internal static class RecoveryChecks
                 {
                     var restored = await target.ReadActivityAsync(id, ct) ?? throw new InvalidDataException("Missing root.");
                     using var payload = restored.RawPayload;
+                    if (restored.FitHash is string fitHash)
+                    {
+                        var detail = await target.ReadBytesAsync(FitDocument.Key(fitHash), CosmosRecordStore.OwnerId, ct);
+                        restored.FitArchive = JsonSerializer.Deserialize<FitDocument>(detail!, CosmosActivityCodec.JsonOptions)!
+                            .Verify(id, fitHash);
+                    }
                     Require(Digest(restored).SequenceEqual(hash), "exact readback");
                 }
                 Require(Digest((await target.ListBodyAsync(ct)).Single()).SequenceEqual(Digest(body)), "measurement");

@@ -20,6 +20,7 @@ internal sealed record Stamp(string Id, string Type, string ETag)
         {
             case "activity" when Canonical(id):
             case "body" when id.StartsWith("body-", StringComparison.Ordinal) && Canonical(id[5..]):
+            case "fitDetail" when Regex.IsMatch(id, @"\Afit-[a-f0-9]{64}\z"):
             case "payloadChunk" when Regex.IsMatch(id, @"\Apayload-(?:[a-f0-9]{32}-)?[a-f0-9]{64}-[0-9]{6}\z"):
                 return new(id, type, tag);
             default:
@@ -34,6 +35,7 @@ internal sealed record Stamp(string Id, string Type, string ETag)
 internal sealed class SourceInventory
 {
     private readonly Dictionary<string, Stamp> entries = new(StringComparer.Ordinal);
+    internal readonly HashSet<string> Fits = [];
     internal readonly List<Stamp> Activities = [];
     internal readonly List<Stamp> Measurements = [];
     internal static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
@@ -47,6 +49,7 @@ internal sealed class SourceInventory
             if (!inventory.entries.TryAdd(stamp.Id, stamp))
                 throw new InvalidDataException("Duplicate physical document.");
             if (stamp.Type == "payloadChunk") continue;
+            if (stamp.Type == "fitDetail") { inventory.Fits.Add(stamp.Id); continue; }
             bool body = stamp.Type == "body";
             if (!logicalIds.Add(body ? stamp.Id[5..] : stamp.Id) || logicalIds.Count > 100_000)
                 throw new InvalidDataException("Duplicate ID or too many records for v1.");
@@ -54,6 +57,9 @@ internal sealed class SourceInventory
         }
         return inventory;
     }
+
+    internal Stamp TakeFit(string id) => Fits.Remove(id)
+        ? entries[id] : throw new InvalidDataException("Missing or shared FIT document.");
 
     internal Stamp Chunk(string id) =>
         entries.TryGetValue(id, out var entry) && entry.Type == "payloadChunk"

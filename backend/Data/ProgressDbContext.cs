@@ -39,6 +39,14 @@ public class ProgressDbContext(DbContextOptions<ProgressDbContext> options) : Db
             b.HasOne(x => x.Walking).WithOne().HasForeignKey<WalkingDetails>(x => x.ActivityId).OnDelete(DeleteBehavior.Cascade);
             b.HasMany(x => x.Exercises).WithOne().HasForeignKey(x => x.ActivityId).OnDelete(DeleteBehavior.Cascade);
         });
+        model.Entity<Activity>().Property(x => x.FitHash).HasMaxLength(64).IsConcurrencyToken();
+        model.Entity<Activity>().Property(x => x.Commune).HasMaxLength(100);
+        model.Entity<SqlFitDetail>(b =>
+        {
+            b.HasKey(x => x.Hash);
+            b.Property(x => x.Hash).HasMaxLength(64);
+            b.HasOne<Activity>().WithOne().HasForeignKey<SqlFitDetail>(x => x.ActivityId).OnDelete(DeleteBehavior.Cascade);
+        });
         model.Entity<RunningDetails>(b =>
         {
             b.ToTable(t =>

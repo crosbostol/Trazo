@@ -81,6 +81,14 @@ internal static class OfflineRecovery
             }
             var actual = CosmosActivityCodec.Decode(root, chunks);
             using var payload = actual.RawPayload;
+            if (original.FitHash is string hash)
+            {
+                var fit = FitDocument.Create(original.Id, hash, original.FitArchive!);
+                Create(fit.Id, JsonSerializer.SerializeToUtf8Bytes(fit, CosmosActivityCodec.JsonOptions));
+                actual.FitArchive = JsonSerializer.Deserialize<FitDocument>(target.Read(fit.Id), CosmosActivityCodec.JsonOptions)!
+                    .Verify(original.Id, hash);
+                fragments++;
+            }
             // The Cosmos codec treats historical unspecified timestamps as UTC.
             // Compare their exact ticks in the original representation.
             actual.CreatedAt = DateTime.SpecifyKind(actual.CreatedAt, original.CreatedAt.Kind);

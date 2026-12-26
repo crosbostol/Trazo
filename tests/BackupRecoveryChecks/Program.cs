@@ -49,6 +49,17 @@ async Task<string> Save(Activity[] activities, BodyMeasurement[] measurements, b
 }
 try
 {
+    var fitRun = new Activity { Date = day, DurationSeconds = 2, Type = ActivityType.Running,
+        FitHash = new string('a', 64), Commune = "Comuna de prueba" };
+    fitRun.Running = new() { ActivityId = fitRun.Id };
+    var series = new FitSeries(1, 2000, 2, [0, 1], [0, 10], [0, 100], [1, 2], [126, null],
+        [0, 128], [0, 200], [null, 1], [], [], [], null, null);
+    fitRun.FitArchive = series.Compress();
+    var fitPath = await Save([fitRun], [], password);
+    using (var fitFile = File.OpenRead(fitPath))
+        Check(OfflineRecovery.Simulate(fitFile, password, new MemorySandbox()) is { Documents: 2, Fragments: 1 },
+            "FIT detail verified separately from activity");
+    File.Delete(fitPath);
     var path = await Save([run, force], [body], password);
     var bytes = File.ReadAllBytes(path);
     var fragmented = await Save([walk], [], password);

@@ -16,3 +16,7 @@ scripts
 **/*.pfx
 **/*.pem
 **/config.local.ps1
+
+# Private training files
+garmin-data/
+**/*.[fF][iI][tT]

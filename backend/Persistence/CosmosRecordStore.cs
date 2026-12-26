@@ -9,7 +9,7 @@ namespace Progress.Api.Persistence;
 
 public sealed class CosmosPersistenceException() : Exception("No se pudo completar la operación de almacenamiento. Inténtalo nuevamente.");
 
-public sealed class CosmosRecordStore : IDisposable
+public sealed partial class CosmosRecordStore : IDisposable
 {
     public const string OwnerId = CosmosActivityCodec.OwnerId;
     public const string KeyOwnerId = "system:dataprotection";
@@ -110,6 +110,16 @@ public sealed class CosmosRecordStore : IDisposable
     public async Task CreateActivityAsync(Activity activity, CancellationToken ct = default)
     {
         var encoded = CosmosActivityCodec.Encode(activity);
+        if (activity.FitHash is string hash)
+        {
+            var data = activity.FitArchive ?? throw new InvalidDataException("FIT archive required.");
+            FitSeries.Read(data);
+            foreach (var chunk in encoded.Chunks)
+                await CreateImmutableAsync(chunk.Id, OwnerId, JsonSerializer.SerializeToUtf8Bytes(chunk, JsonOptions), ct);
+            if (!await CommitFitAsync(activity.Id, encoded.DocumentBytes, FitDocument.Create(activity.Id, hash, data), null, ct))
+                throw new InvalidDataException("FIT restore conflict.");
+            return;
+        }
         foreach (var chunk in encoded.Chunks) await CreateImmutableAsync(chunk.Id, OwnerId, JsonSerializer.SerializeToUtf8Bytes(chunk, JsonOptions), ct);
         // The root is the only discoverable activity and is committed last. No upsert:
         // a retry or migration must never overwrite a different existing activity.
@@ -138,9 +148,16 @@ public sealed class CosmosRecordStore : IDisposable
             payload = manifest.Deserialize<CosmosPayloadReference>(JsonOptions);
         try
         {
-            using var response = await container.DeleteItemStreamAsync(id.ToString("D"), new PartitionKey(OwnerId), cancellationToken: ct);
-            if (response.StatusCode == HttpStatusCode.NotFound) return false;
-            response.EnsureSuccessStatusCode();
+            var batch = container.CreateTransactionalBatch(new PartitionKey(OwnerId))
+                .DeleteItem(id.ToString("D"), new TransactionalBatchItemRequestOptions
+                {
+                    IfMatchEtag = root.RootElement.GetProperty("_etag").GetString()
+                });
+            if (root.RootElement.TryGetProperty("fitHash", out var fit) && fit.ValueKind == JsonValueKind.String)
+                batch.DeleteItem(FitDocument.Key(fit.GetString()!));
+            using var response = await batch.ExecuteAsync(ct);
+            if (response.Count > 0 && response[0].StatusCode == HttpStatusCode.NotFound) return false;
+            if (!response.IsSuccessStatusCode) throw new CosmosPersistenceException();
             // New chunks belong to a single activity, so successful deletion also
             // removes its opaque payload. Legacy shared chunks require mark/sweep.
             if (payload?.Generation is not null)
