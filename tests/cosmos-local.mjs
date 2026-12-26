@@ -5,6 +5,8 @@ import { createInterface } from 'node:readline'
 import { AuthClient, checkAuth, testPasswordHash } from './auth-client.mjs'
 import { checkCosmosData } from './cosmos-scenarios.mjs'
 
+import { checkFit } from './fit-api.mjs'
+
 const args = process.argv.slice(2)
 assert.ok(!args.length || (args.length === 1 && args[0] === '--scale'), 'Only --scale is allowed')
 const key = process.env.TRAZO_EMULATOR_KEY
@@ -61,6 +63,7 @@ try {
   client = await checkAuth(base)
   client.timeoutMs = 120000
   await checkCosmosData({ request, database, base, passed })
+  await checkFit(request, client)
   const cookies = new Map(client.cookies)
   child.stdin.write('restart\n')
   await ready()

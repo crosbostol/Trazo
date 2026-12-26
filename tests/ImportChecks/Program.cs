@@ -6,6 +6,45 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Progress.Api.Services;
 
+if (args is ["--fit-stdin"] && Console.IsInputRedirected)
+{
+    // Local decoder contract check. Never print or persist source values.
+    while (Console.ReadLine() is string line)
+    {
+        try
+        {
+            var input = JsonSerializer.Deserialize<FitImport>(line, FitSeries.Json)!;
+            var data = input.Prepare();
+            var a = new Activity { Date = input.Date, Type = ActivityType.Running };
+            input.Merge(a);
+            FitSeries.Read(data);
+            Console.WriteLine($"PASS FIT contract and compression ({data.Length} bytes of Base64)");
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"FAIL FIT {e.GetType().Name} {e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("FitSeries.cs") || l.Contains("FitImport.cs"))}");
+            Environment.ExitCode = 1;
+        }
+    }
+    return;
+}
+
+// A partial FIT may improve one lap metric without replacing the user's notes or other measurements.
+var target = new Activity { Date = new(2025, 3, 1), Type = ActivityType.Running, DurationSeconds = 61,
+    Notes = "manual", Rpe = 4, SubjectiveNotes = "bien", Energy = 3 };
+target.Running = new RunningDetails { ActivityId = target.Id, AverageHeartRate = 125, MaxHeartRate = 162,
+    Laps = [new() { ActivityId = target.Id, LapNumber = 1, DurationSeconds = 61, DistanceKm = 0.2 }] };
+var fit = new FitImport(new string('a', 64), "running", target.Date, target.Id, "Centro", "ignored",
+    new() { TotalDurationSeconds = 60, AverageHeartRate = 128,
+        Laps = [new() { LapNumber = 1, DurationSeconds = 60 }] },
+    new(1, 60000, 60, [0], [0], [0], [0], [128], [null], [null], [null], [], [], [], null, null));
+fit.Prepare();
+fit.Merge(target);
+if (target is not { DurationSeconds: 60, Notes: "manual", Rpe: 4, SubjectiveNotes: "bien", Energy: 3,
+    Running: { AverageHeartRate: 128, MaxHeartRate: 162, Laps: [{ DurationSeconds: 60, DistanceKm: 0.2 }] } })
+    throw new Exception("FIT merge lost a legacy value.");
+Console.WriteLine("PASS FIT priority, partial lap and subjective data preservation");
+
 // Disposable loopback host for the shared activity reader, without credentials or data stores.
 var builder = WebApplication.CreateBuilder();
 builder.Logging.ClearProviders();
