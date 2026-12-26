@@ -100,7 +100,9 @@ dotnet tests/AnalyticsChecks/bin/Release/net10.0/AnalyticsChecks.dll --measure
 
 [Comprobaciones locales](../tests/AnalyticsChecks/Program.cs) con datos sintéticos. [Proyecciones](../tests/AnalyticsChecks/ProjectionChecks.cs) comprueba SQL generado por EF, proyecciones sobre colecciones y un doble paginado del SDK con resultados sintéticos. [HTTP](../tests/AnalyticsChecks/HttpChecks.cs) usa Kestrel en loopback, cookie efímera y fuente en memoria para probar el endpoint real. La paridad observada se limita a esas pruebas.
 
-**Estado al cierre de v0.3.0.** [CI](https://github.com/crosbostol/Trazo/actions/runs/51448971072) ejecutó `api-smoke.mjs` y `ReviewChecks` con SQL desechable, incluidos escenarios de [Resumen](../tests/dashboard-checks.mjs) y [Fuerza](../tests/strength-progress-checks.mjs). Se verificaron lecturas de Evolución con y sin detalle de fuerza en producción. Los escenarios de escritura en Cosmos aislado, las RU y el navegador sobre SQL se siguen en [DT-02, DT-03 y DT-09](technical-debt.md).
+**Estado al cierre de v0.3.0.** [CI](https://github.com/crosbostol/Trazo/actions/runs/51448971072) ejecutó `api-smoke.mjs` y `ReviewChecks` con SQL desechable, incluidos escenarios de [Resumen](../tests/dashboard-checks.mjs) y [Fuerza](../tests/strength-progress-checks.mjs). Se verificaron lecturas de Evolución con y sin detalle de fuerza en producción.
+
+Después de la versión se validó la [integración con Cosmos local](cosmos-local.md) y se revisó el [costo de Evolución](technical-debt.md#auditoría-de-diciembre). La prueba de navegador sobre SQL continúa en [DT-09](technical-debt.md).
 
 ## Interfaz de Evolución · Fase 5
 
