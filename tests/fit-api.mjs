@@ -100,8 +100,35 @@ export async function checkFit(request, client) {
   assert.equal(actual.fitHash, hash);
   assert.equal(actual.commune, "Centro");
   assert.equal(actual.fitArchive, undefined);
+  const read = (id, key = hash, encoding = "gzip") =>
+    client.fetch(path + "/" + id, {
+      headers: { "X-Fit-Hash": key, "Accept-Encoding": encoding },
+    });
+  assert.equal((await read(legacy.id, "bad")).status, 400);
+  assert.equal((await read(legacy.id, "0".repeat(64))).status, 404);
+  assert.equal(
+    (await read("11111111-1111-1111-1111-111111111111")).status,
+    404,
+  );
+  const anonymous = await fetch(client.base + path + "/" + legacy.id, {
+    headers: { "X-Fit-Hash": hash },
+  });
+  assert.equal(anonymous.status, 401);
+  for (const encoding of ["gzip", "identity"]) {
+    const detail = await read(legacy.id, hash, encoding);
+    assert.equal(detail.status, 200);
+    assert.equal(
+      detail.headers.get("content-encoding"),
+      encoding === "gzip" ? "gzip" : null,
+    );
+    assert.match(detail.headers.get("cache-control"), /no-store/);
+    assert.deepEqual(await detail.json(), series);
+  }
+  console.log("PASS authenticated FIT series, ID binding, gzip and identity");
+
   assert.equal((await request("/api/activities")).length, 1);
   await request("/api/activities/" + legacy.id, "DELETE", undefined, 204);
+  assert.equal((await read(legacy.id)).status, 404);
   const responses = await Promise.all([send(input), send(input)]);
   assert.deepEqual(responses.map((r) => r.status).sort(), [200, 409]);
   assert.equal((await request("/api/activities")).length, 1);

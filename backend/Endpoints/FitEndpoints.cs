@@ -14,9 +14,41 @@ public static class FitEndpoints
     public sealed record Candidate(Guid Id, DateOnly Date, int DurationSeconds, double? DistanceKm,
         int? AverageHeartRate, string? FitHash);
 
+    private static async Task<IResult> ReadSeries(Guid id, HttpContext http, CosmosRecordStore store, CancellationToken ct)
+    {
+        // The authenticated activity response already contains the key. Do not read
+        // the activity (or its original payload) again or put the fingerprint in URLs.
+        var hash = http.Request.Headers["X-Fit-Hash"].ToString();
+        if (!FitSeries.ValidHash(hash)) return Results.BadRequest();
+        var bytes = await store.ReadBytesAsync(FitDocument.Key(hash), CosmosRecordStore.OwnerId, ct);
+        if (bytes == null) return Results.NotFound();
+        try
+        {
+            var detail = JsonSerializer.Deserialize<FitDocument>(bytes, CosmosActivityCodec.JsonOptions);
+            if (detail == null || detail.ActivityId != id) return Results.NotFound();
+            var data = detail.Verify(id, hash);
+            if (data.Length > FitSeries.MaxEncoded) return Results.Problem(statusCode: 422);
+            http.Response.Headers.Vary = "Accept-Encoding, X-Fit-Hash";
+            // Reuse the validated, checksummed gzip produced at import.
+            if (http.Request.GetTypedHeaders().AcceptEncoding?.Any(e =>
+                e.Value.Equals("gzip", StringComparison.OrdinalIgnoreCase) && e.Quality != 0) == true)
+            {
+                var compressed = Convert.FromBase64String(data);
+                http.Response.Headers.ContentEncoding = "gzip";
+                return Results.Bytes(compressed, "application/json");
+            }
+            return Results.Json(FitSeries.Read(data), FitSeries.Json);
+        }
+        catch (Exception e) when (e is InvalidDataException or JsonException or FormatException)
+        {
+            return Results.Problem(statusCode: 422);
+        }
+    }
+
     public static void MapFitApi(this WebApplication app, bool cosmos)
     {
         var group = app.MapGroup("/api/activities/fit").RequireAuthorization();
+        if (cosmos) group.MapGet("/{id:guid}", ReadSeries);
         group.MapPost("/matches", async Task<IResult> (Lookup query, HttpContext http, CancellationToken ct) =>
         {
             if (!FitSeries.ValidHash(query.Hash) || query.Date == default) return Results.BadRequest();
