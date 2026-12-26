@@ -1,6 +1,6 @@
 # DT-01F · Ensayo de recuperación aislada
 
-**F1–F3 completadas. F4 en curso con DT-02. F5 diferida.** Consultar el [procedimiento de emergencia](backup-emergency.md) ante un incidente. El [seguimiento de DT-01](backup-recovery.md) conserva las mediciones de la exportación, los objetivos de pérdida tolerable (RPO) y tiempo de recuperación (RTO), y la decisión de diferir la segunda copia.
+**F1–F4 completadas. F5 diferida.** Consultar el [procedimiento de emergencia](backup-emergency.md) ante un incidente. El [seguimiento de DT-01](backup-recovery.md) conserva las mediciones de la exportación, los objetivos de pérdida tolerable (RPO) y tiempo de recuperación (RTO), y la decisión de diferir la segunda copia.
 
 ## Alcance y secuencia
 
@@ -9,7 +9,7 @@
 | F1 | Muy alto | Entorno local de consulta, pruebas de integridad, acceso y navegación con un archivo sintético generado íntegramente en memoria. Validado en `349f329` y `0e9633f`. |
 | F2 | Muy alto | Completada con la copia real de E. Entrada privada y prueba automática en `cd3895f`, primer intento en `f2bb056` y corrección de fidelidad en `13a8548`. |
 | F3 | Alto | [Procedimiento de emergencia](backup-emergency.md) en `c3ec859`. Documentados resultados, objetivos, límites de la validación y riesgos pendientes. |
-| F4 | Muy alto | [Integración local con DT-02](cosmos-local.md). Adaptador y comprobaciones preparados. Pendiente ejecutar sobre el emulador. |
+| F4 | Muy alto | [Integración local con DT-02](cosmos-local.md). Recuperación verificada con archivo sintético, SDK real y emulador de Windows. |
 | F5 | Muy alto | Diferida. Una restauración a un instante anterior (PITR) en una cuenta temporal aislada exige cotización y autorización independiente para creación, ensayo y limpieza. Nunca restaurar sobre producción. |
 
 ## Qué demuestra F1

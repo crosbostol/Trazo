@@ -4,7 +4,7 @@ Pruebas de integración y recuperación sintética en una sola fase. [Script](..
 
 ## Ejecución en Windows
 
-Desde la raíz del repositorio, con .NET 10, paquetes NuGet locales y Node 24. Para la suite completa se necesita el [emulador de Windows](https://learn.microsoft.com/en-us/azure/cosmos-db/emulator-release-notes) instalado, detenido y con su certificado local válido. Si el módulo de Microsoft necesita elevación, atender el aviso de Windows. No desactivar la validación TLS ni permitir el acceso por red.
+Desde la raíz del repositorio, con .NET 10, paquetes NuGet locales y Node 24. Para la suite completa se necesita el [emulador de Windows](https://learn.microsoft.com/en-us/azure/cosmos-db/emulator-release-notes) instalado, detenido y con su certificado local válido. Usar PowerShell normal y atender los avisos de administrador al iniciar y apagar el emulador. No desactivar la validación TLS ni permitir el acceso por red.
 
 ```powershell
 # Solo compilación, esquema y barreras, sin iniciar el emulador.
@@ -14,7 +14,7 @@ Desde la raíz del repositorio, con .NET 10, paquetes NuGet locales y Node 24. P
 .\scripts\Test-CosmosLocal.ps1 -Scale
 ```
 
-El script utiliza la caché local de paquetes y el [módulo del emulador](https://learn.microsoft.com/en-us/azure/cosmos-db/emulator-windows-arguments). Genera una clave local de prueba, usa `artifacts/cosmos-local/data`, solicita arranque sin telemetría ni cambios en el firewall y comprueba el apagado al terminar. Si ya hay una sesión activa, se detiene antes de intervenir.
+El script utiliza la caché local de paquetes y comprueba la firma del [ejecutable del emulador](https://learn.microsoft.com/en-us/azure/cosmos-db/emulator-windows-arguments). Genera una clave local de prueba, usa `artifacts/cosmos-local/data`, solicita arranque sin telemetría ni cambios en el firewall y comprueba el apagado al terminar. Si ya hay una sesión activa o está ocupado el puerto 8081, se detiene antes de intervenir. Si se cancela el aviso de apagado, comprobar el estado del proceso antes de volver a ejecutar.
 
 ## Qué verificar
 
@@ -28,5 +28,19 @@ No se reciben rutas de respaldo ni datos personales. Los resultados locales no a
 ## Seguimiento
 
 - `fbf506d` y `7b94948`. Casos compartidos, aislamiento y prueba de recuperación local.
-- El 25 de diciembre de 2026 se verificó la firma Microsoft del instalador 2.14.29. La solicitud de elevación se cerró sin completar la instalación. Pendiente ejecutar la suite contra el emulador y verificar el cierre efectivo.
+- El 25 de diciembre de 2026 se instaló el emulador 2.14.29 firmado por Microsoft. Las pruebas iniciales revelaron un fallo al eliminar una actividad, una lectura sin espera de reintento y un 429 en la comprobación del destino. Se corrigió el adaptador para que la API y la gestión local reintenten como la aplicación. El exportador mantiene su cliente separado y aplica sus propias pausas. Se mantuvieron 400 RU/s simuladas por contenedor.
 - Pasaron la compilación y los controles sin conexión, CosmosChecks, ImportChecks, 169 comprobaciones de analítica, 176 de respaldo y recuperación, 30 de Node y las pruebas locales de integración visual y recuperación en memoria. La prueba sin emulador falló de forma controlada antes de abrir la API. Las mediciones de escala de analítica se ejecutaron en memoria.
+
+## Resultado sobre el emulador de Windows
+
+Ejecución local satisfactoria el 25 de diciembre de 2026 con la corrección `8d59aa0`. Durante la depuración se mantuvo el emulador encendido para repetir la suite con una base nueva tras cada fallo. La carga paralela de datos sintéticos falló al crecer el historial. La ejecución final espació las escrituras en lotes de 20 y mantuvo la capacidad local.
+
+| Comprobación | Resultado |
+| --- | --- |
+| API y SDK 3.63.0 por Gateway HTTPS | Pasaron autenticación, CSRF, importación, altas, lecturas, bajas, mediciones, caminatas, fuerza, Unicode y sesión tras recrear el host. |
+| Consultas | Pasaron la proyección de nulos, dos JOIN, cancelación, aislamiento por partición, Resumen con empates e índice compuesto y Evolución con fuerza. |
+| Recuperación sintética | Coincidieron las huellas de 257 actividades y una medición. Se rechazó un destino ocupado y la cookie original no sirvió en el contenedor recuperado. El JSON superior a 2 MB permaneció intacto tras eliminar un fragmento en origen. Se detectaron tanto el cambio de inventario como la lectura incompleta. |
+| Escala en el emulador | Identificadores y recuentos exactos a ambos lados de 128 y 256. La consulta de Evolución recorrió 4 páginas con 1.000 actividades y 40 con 10.000. La escala adicional prueba las proyecciones, no una restauración de 10.000 actividades. |
+| Cierre | La base desechable devolvió 404 después de eliminarla. Se comprobó el cierre del proceso y del puerto 8081. Permanecen la instalación y el directorio de trabajo local, excluido de Git. |
+
+Sin acceso a Azure, respaldo personal, publicación de imágenes ni despliegue. Los reintentos y tiempos del emulador no permiten estimar el costo real del servicio.
