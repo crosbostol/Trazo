@@ -119,7 +119,49 @@ type Exercise = {
     PersonalRecord
   >;
 };
+export type FitTrend = {
+  valid: number;
+  latest: Evidence | null;
+  best: Evidence | null;
+  trend: Insight;
+};
+export type FitReport = {
+  sessions: number;
+  pending: number;
+  efficiency: Evidence | null;
+  continuous: FitTrend;
+  drift: FitTrend;
+  halves: { seconds: number; first: number; second: number } | null;
+  recovery: FitTrend;
+  regularity: FitTrend;
+  recoverySeconds: number;
+  minimumDriftSeconds: number;
+  intervals: {
+    run: Evidence;
+    efforts: {
+      ms: number;
+      cm: Maybe;
+      finish: Maybe;
+      after: Maybe;
+      drop: Maybe;
+    }[];
+    regularity: {
+      equalTime: boolean;
+      numbers: number[];
+      spreadPercent: number;
+    } | null;
+  } | null;
+  zones: {
+    bounds: number[];
+    timeMs: number[];
+    belowMs: number;
+    timerMs: number;
+    compatible: number;
+    changed: number;
+  } | null;
+};
 export type Report = {
+  fit?: FitReport | null;
   period: Period;
   totals: Volume;
   sports: { type: ActivityType; totals: Volume }[];

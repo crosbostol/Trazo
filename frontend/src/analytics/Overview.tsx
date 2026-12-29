@@ -1,3 +1,4 @@
+import FitEvolution from "./FitEvolution";
 import Journal from "./Journal";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -187,6 +188,7 @@ export default function Overview({ report: r }: { report: Report }) {
           <Finding key={i.code} item={i} period={r.period} />
         ))}
       </div>
+      {r.fit && <FitEvolution fit={r.fit} insights={r.insights} />}
       <h2 className="ev-title">Explora tus datos</h2>
       <Journal report={r} />
       <h2 className="ev-title">Más análisis</h2>
