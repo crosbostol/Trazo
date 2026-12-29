@@ -1,13 +1,13 @@
 # Trazo v0.4.0 · FIT de running
 
-Desarrollo local en `codex/trazo-fit-v040`. La fase 1 está terminada. Las fases 2 y 3 requieren autorización por separado. La versión publicada sigue siendo v0.3.0.
+Desarrollo local en `codex/trazo-fit-v040`. Las fases 1 y 2 están terminadas. La fase 3 requiere autorización independiente. La versión publicada sigue siendo v0.3.0.
 
 ## Plan y seguimiento
 
 | Fase | Alcance | Estado |
 | --- | --- | --- |
 | 1 · Importación y persistencia | Importar una carrera, adjuntar FIT a un registro, evitar duplicados, respaldar y recuperar | Completada en local |
-| 2 · Gráficos y detalle móvil | Siete gráficos, vueltas, zonas, piques, cursor, zoom y ejes de tiempo y distancia | Pendiente · razonamiento Alto |
+| 2 · Gráficos y detalle móvil | Siete gráficos, vueltas, zonas, piques, cursor, zoom y ejes de tiempo y distancia | Completada en local |
 | 3 · Evolución e integración | Seis análisis, regresiones, medición de costos y revisión previa a la publicación | Pendiente · razonamiento Muy alto |
 
 Cada fase incluye pruebas, commits locales por funcionalidad y actualización de este documento. Un único despliegue requiere autorización independiente tras verificar la integración, la interfaz, la recuperación y el objetivo de USD 0 adicionales.
@@ -56,8 +56,34 @@ foreach ($suite in 'ImportChecks','CosmosChecks','BackupChecks','BackupExportChe
 
 Commits de implementación · `c3b6991` almacenamiento y respaldo, `5a8d8da` API y `58c7039` lector e interfaz.
 
-## Próximas fases
+## Cómo usar la fase 2
 
-**Fase 2.** Leer el detalle por ID y partición solo al abrir los gráficos. Reutilizarlo en el cliente para pulso, ritmo, potencia, cadencia, altitud, movimiento y condición de rendimiento. Identificar el campo 90 como provisional. Añadir zonas de pulso y potencia, selección de piques, zoom de dos minutos y cursor táctil sincronizado. Respetar pausas, datos ausentes, temas y movimiento reducido. Verificar que interactuar no genere nuevas consultas.
+1. En el diario, abrir una carrera con FIT y desplegar **Gráficos de carrera**. Mover el cursor para comparar movimiento, pulso, ritmo, potencia, cadencia, altitud y condición de rendimiento en el mismo instante. Esta última es una interpretación provisional del campo 90.
+2. Alternar **Tiempo** y **Distancia** cuando haya distancia válida. Tocar un pique para examinar el esfuerzo y la recuperación, o usar **2 min** para ampliar alrededor del cursor. Volver con **Todo**. Los huecos por pausas o muestras ausentes se mantienen.
+3. Seleccionar una vuelta en **Vueltas** para explorar su tramo. **Zonas** muestra las distribuciones de pulso y potencia disponibles en el FIT.
+
+Al abrir el panel por primera vez con Cosmos, el navegador solicita `GET /api/activities/fit/{id}` con la huella del resumen en `X-Fit-Hash`. La API exige autenticación, hace una lectura puntual por clave y partición y comprueba el vínculo con la actividad y la integridad del detalle. Reutiliza el gzip almacenado si el navegador lo acepta. La serie queda en memoria mientras la vista siga montada. Cambiar de carrera o recargar puede requerir otra lectura. SQL queda intacto y sin endpoint de gráficos.
+
+## Verificación local de la fase 2
+
+| Evidencia | Resultado |
+| --- | --- |
+| Tres FIT de referencia | Comprobados en memoria en el navegador local, con cinco piques en la sesión de intervalos. En el segundo 54 de la carrera corta coincidieron pulso, ritmo y cadencia con la referencia de Garmin. Sin incluir archivos personales en las capturas ni en Git. |
+| Frontend | TypeScript, Vite y Oxlint correctos. Pasaron 14 pruebas de gráficos, FIT e importación JSON. Se verificaron pausas, distancias repetidas, zoom y conservación de extremos con 86.401 muestras. |
+| Navegador con datos sintéticos | 320, 390, 768 y 1440 px, seis paletas y movimiento reducido. Una sola petición de detalle al abrir correctamente. Ninguna adicional al mover el cursor, cambiar de eje o pestaña, ampliar, cambiar la paleta o reabrir el panel. Se probaron también reintento explícito, métricas ausentes, registros sin FIT y regresión de importación. |
+| API y emulador local de Cosmos | Autenticación, rechazo de vínculos incorrectos, respuestas con y sin gzip y detalle ausente tras borrar. Pasó el ciclo de respaldo y recuperación sintético. Base temporal eliminada y emulador detenido. |
+
+Para repetir las comprobaciones, compilar el frontend y ejecutar las pruebas de la fase 1, incluido el emulador local. Añadir desde la raíz los dos comandos siguientes.
+
+```powershell
+node --test tests/fit-plot.test.mjs
+node tests/fit-charts-ui.mjs
+```
+
+Las capturas sintéticas se regeneran en `artifacts/fit-phase2/`, fuera de Git. Revisar `graficos-390.png`, `pique-390.png`, `vueltas-390.png`, `zonas-390.png` y `graficos-1440.png`.
+
+Commits de implementación · `e0b4d35` API y `3973fb7` gráficos e interfaz. Sin operaciones en Azure, push ni despliegue.
+
+## Próxima fase
 
 **Fase 3.** Calcular y versionar indicadores al importar. Usar resúmenes en Evolución para eficiencia, recuperación tras cada pique, deriva cardíaca, carrera continua, regularidad y zonas. Para archivos incorporados durante el desarrollo, prever cómo completar indicadores sin leer series en cada visita. Mantener mínimos centralizados y mostrar observaciones válidas y faltantes. Medir RU, transferencia, CPU, memoria e índices para 100, 1.000 y 10.000 carreras. Las mediciones locales no demuestran costo cero. La política de índices efectiva y el impacto económico en producción quedan pendientes de autorización.
