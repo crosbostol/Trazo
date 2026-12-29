@@ -1,6 +1,6 @@
 # Trazo v0.4.0 · FIT de running
 
-Desarrollo local en `codex/trazo-fit-v040`. Las fases 1 y 2 están terminadas. La fase 3 requiere autorización independiente. La versión publicada sigue siendo v0.3.0.
+Desarrollo local en `codex/trazo-fit-v040`. Las tres fases están terminadas en local. La publicación requiere autorización independiente. La versión publicada sigue siendo v0.3.0.
 
 ## Plan y seguimiento
 
@@ -8,7 +8,7 @@ Desarrollo local en `codex/trazo-fit-v040`. Las fases 1 y 2 están terminadas. L
 | --- | --- | --- |
 | 1 · Importación y persistencia | Importar una carrera, adjuntar FIT a un registro, evitar duplicados, respaldar y recuperar | Completada en local |
 | 2 · Gráficos y detalle móvil | Siete gráficos, vueltas, zonas, piques, cursor, zoom y ejes de tiempo y distancia | Completada en local |
-| 3 · Evolución e integración | Seis análisis, regresiones, medición de costos y revisión previa a la publicación | Pendiente · razonamiento Muy alto |
+| 3 · Evolución e integración | Seis análisis, regresiones, medición de costos y revisión previa a la publicación | Completada en local |
 
 Cada fase incluye pruebas, commits locales por funcionalidad y actualización de este documento. Un único despliegue requiere autorización independiente tras verificar la integración, la interfaz, la recuperación y el objetivo de USD 0 adicionales.
 
@@ -84,6 +84,60 @@ Las capturas sintéticas se regeneran en `artifacts/fit-phase2/`, fuera de Git. 
 
 Commits de implementación · `e0b4d35` API y `3973fb7` gráficos e interfaz. Sin operaciones en Azure, push ni despliegue.
 
-## Próxima fase
+## Fase 3 · Evolución
 
-**Fase 3.** Calcular y versionar indicadores al importar. Usar resúmenes en Evolución para eficiencia, recuperación tras cada pique, deriva cardíaca, carrera continua, regularidad y zonas. Para archivos incorporados durante el desarrollo, prever cómo completar indicadores sin leer series en cada visita. Mantener mínimos centralizados y mostrar observaciones válidas y faltantes. Medir RU, transferencia, CPU, memoria e índices para 100, 1.000 y 10.000 carreras. Las mediciones locales no demuestran costo cero. La política de índices efectiva y el impacto económico en producción quedan pendientes de autorización.
+En **Evolución → Análisis de carrera**, elegir una métrica. El panel aparece cuando hay alguna carrera FIT en el período. La fecha abre el registro de origen. Los cambios entre tarjetas usan el mismo informe. Para aislar una sesión anterior se puede acotar el período a su fecha.
+
+| Análisis | Interpretación en la versión 1 |
+| --- | --- |
+| Eficiencia | Último valor válido de metros por latido. Se conserva `run.heartRate` para comparar pulso a ritmo similar y `run.efficiency` para la tendencia. Los pares pueden incluir carreras JSON. |
+| Recuperación | Pulso al terminar el pique menos pulso 60 s después. Se muestra cada pique de la última serie y la mediana por carrera. Se excluyen interrupciones, huecos, falta de pulso o un nuevo esfuerzo antes del minuto. Un valor negativo indica que subió el pulso. |
+| Deriva cardíaca | Diferencia en ppm entre la segunda mitad y la primera del tramo estable más largo que cumple los criterios. Se requieren al menos 10 min, en pares de minutos completos, sin piques, pausas ni huecos. Entre los minutos se toleran como máximo 10 s/km de diferencia de ritmo y 1 punto porcentual de pendiente estimada. Es un criterio conservador. |
+| Carrera continua | Mayor tramo observado de carrera sin caminata, parada, pausa ni pérdida de continuidad entre muestras consecutivas. Los minutos totales no acreditan continuidad. |
+| Regularidad | Grupo más numeroso de al menos dos piques con diferencia máxima de 1 s o 2 % de distancia respecto de la menor. En empate se elige igual tiempo. Se compara distancia o duración respectivamente. Dispersión = 100 × rango / mediana. |
+| Zonas cardíacas | Tiempo y porcentaje sobre el cronómetro acumulado de carreras con los mismos límites que la última con zonas. Se separan los tiempos bajo Z1 y sin clasificar. Se informa cuántas sesiones usaban límites diferentes. |
+
+Los criterios están en [AnalyticsOptions](../backend/Analytics/AnalyticsOptions.cs). Los piques siguen la misma definición que los gráficos. Cada sesión aporta como máximo un valor por tendencia. [Trends](../backend/Analytics/Trends.cs) exige por defecto 6 sesiones en al menos 3 semanas completas para la tendencia semanal. El pulso a ritmo similar exige 6 pares y al menos 2 días por ventana. El panel indica cuántos faltan y conserva resultados descriptivos aunque la semana no esté completa. Una medición ausente se excluye.
+
+### Persistencia y recuperación
+
+- [FitMetrics](../backend/Analytics/FitMetrics.cs) se calcula en el servidor al importar o adjuntar. `fitMetrics` v1 conserva cobertura, mediciones y resúmenes de esfuerzos en la misma escritura atómica. Si cambian las reglas de importación se debe versionar el cálculo y conservar la verificación de la versión anterior.
+- [FitReport](../backend/Analytics/FitReport.cs) reutiliza la consulta de actividades de la partición personal. No lee el detalle ni el JSON original. Los FIT de desarrollo sin indicadores siguen aportando al historial y se cuentan como pendientes. No hay relleno automático al visitar el panel.
+- Para regenerar esos indicadores en desarrollo, exportar y verificar con la herramienta actualizada y recuperar en un destino local vacío con `CreateActivityAsync`. Comprobar los ID, las mediciones y el contador de pendientes antes de considerar cualquier sustitución. La exportación verifica que los indicadores se puedan reproducir exactamente. El respaldo conserva la serie. La recuperación de Cosmos vuelve a calcular el resumen. Se probó con datos sintéticos. No se migraron registros personales.
+
+### Medición económica local
+
+[Prueba reproducible](../tests/CosmosLocal/FitScale.cs) en el emulador de Windows. Se compara la proyección de fase 2 con la de fase 3. Se concentran todas las carreras sintéticas en 12 semanas, con cinco piques por carrera. Es una prueba de estrés. Cada conjunto incluye un detalle sintético completo y réplicas solo del resumen para medir el filtro. Ambas proyecciones usan la misma partición y páginas de hasta 256 filas.
+
+| Carreras | Páginas | RU por filtro antes → después | Bytes de Cosmos antes → después | CPU ms antes → después | Asignación MB antes → después |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 1 | 9,64 → 11,21 | 37.250 → 99.350 | 3,12 → 3,12 | 0,54 → 0,74 |
+| 1.000 | 4 | 77,49 → 93,23 | 372.200 → 993.200 | 34,38 → 31,25 | 3,11 → 4,45 |
+| 10.000 | 40 | 771,39 → 928,81 | 3.721.999 → 9.931.999 | 106,25 → 96,88 | 29,41 → 42,70 |
+
+- Mediciones de cuerpos de respuesta antes del transporte HTTP al navegador. El informe JSON final de fase 3 midió 67.149, 67.783 y 68.000 bytes respectivamente. CPU del proceso y bytes asignados en el hilo de cálculo y serialización, media de cinco repeticiones tras calentamiento. No incluyen lectura ni deserialización del proveedor. No se midió el pico de memoria. Las variaciones de CPU no demuestran una mejora.
+- Escritura de ejemplo en cada conjunto, con un detalle de 49.386 bytes. El lote pasó de 43,76 a 60,19 RU. Su lectura puntual mantuvo 4,76 RU. El resumen pasó de 1.217 a 1.824 bytes. A igual composición se estiman 6,07 MB adicionales por 10.000 resúmenes, antes de índices. Varía según el número de esfuerzos.
+- Se comprobó la exclusión de `/data/?` y `/rawPayloadJson/?` en ambos contenedores locales. Los indicadores quedan bajo la política general de indexación. No se midió el tamaño físico del índice. No se ha cambiado la infraestructura. Evitar ampliar la ventana por defecto o leer series al cambiar de métrica.
+- El objetivo de USD 0 adicionales sigue **sin confirmar**. Antes de publicar se necesita autorización independiente para contrastar en solo lectura la política efectiva de producción, sus límites, RU disponibles y máximas, almacenamiento incluido y utilizado, frecuencia de importaciones y filtros y consumo de la aplicación. El emulador no reproduce la facturación.
+
+### Validación y entrega
+
+Se ejecutaron TypeScript, Vite, Oxlint, 36 pruebas de Node y 169 verificaciones de análisis sin SQL. Pasaron las pruebas de importación y Cosmos, 59 de respaldo, 72 de exportación y 52 de recuperación. El emulador validó adjunto sin duplicados, alta, autenticación, otros deportes, exportación y recuperación de 257 actividades y una medición, incluidos los indicadores regenerados. Se verificó el borrado de la base temporal y la detención del emulador.
+
+Los tres FIT de referencia se procesaron en memoria. Se detectaron los cinco esfuerzos comparables y cinco mediciones de recuperación. Las pruebas de navegador cubrieron seis paletas, fondo personalizado, anchos de 320 a 1920 px, muestras escasas y cambios de límites cardíacos. Consultar las seis tarjetas no generó peticiones adicionales. Pasaron las regresiones de las 36 combinaciones predeterminadas de paleta y fondo, el motor procedural y el editor en 320, 390 y 1440 px. Capturas sintéticas locales en `artifacts/fit-phase3/`, incluidas `recuperacion-390.png`, `regularidad-390.png`, `deriva-320.png`, `inicio-320.png` y `zonas-1440.png`.
+
+Tras compilar el frontend y con los requisitos de la fase 1, repetir las suites locales anteriores y ejecutar desde la raíz lo siguiente. Usar `-FitScale` en lugar de repetir el emulador sin parámetros.
+
+```powershell
+dotnet run --project tests/AnalyticsChecks -c Release -- --no-sql
+node --test tests/*.test.mjs
+node tests/evolution-ui.mjs
+node tests/themes-ui.mjs
+node tests/procedural-ui.mjs
+node tests/studio-ui.mjs
+./scripts/Test-CosmosLocal.ps1 -FitScale
+```
+
+Commits locales · `1771703` indicadores y respaldo, `96a361c` mediciones y `4d3d468` interfaz y navegador.
+
+**Publicación pendiente.** El workflow `container.yml` puede construir y publicar en GHCR al enviar estos cambios a `main` o por ejecución manual. Mantiene una verificación que usa SQL Server. No se ejecutó ni se modificó. No hubo operaciones en Azure, push ni despliegue. Mantener la publicación detenida hasta verificar el costo, la imagen de retorno y el respaldo y recibir las autorizaciones independientes.
