@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, FileUp, Watch, CheckCircle2 } from "lucide-react";
+import FitPanel from "./FitPanel";
+import { ChevronRight, FileUp, Watch } from "lucide-react";
 import { api, ApiError } from "../api";
 import { dateLabel, decimal, duration } from "../format";
 import type { Activity } from "../types";
@@ -162,10 +163,12 @@ export default function FitImport({
     !selected?.fitHash;
   if (activity?.fitHash)
     return (
-      <p className="fit-ok">
-        <CheckCircle2 size={17} /> FIT vinculado
-        {activity.commune && " · " + activity.commune}
-      </p>
+      <FitPanel
+        key={activity.fitHash}
+        id={activity.id}
+        hash={activity.fitHash}
+        commune={activity.commune}
+      />
     );
   return (
     <section className="panel fit-box" aria-label="Carrera desde Garmin">

@@ -6,8 +6,7 @@
   margin-bottom: 18px;
 }
 .fit-heading,
-.fit-actions,
-.fit-ok {
+.fit-actions {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -28,17 +27,10 @@
 .fit-heading p,
 .fit-note p,
 .fit-options p,
-.fit-stats dt,
-.fit-ok {
+.fit-stats dt {
   font-size: 13px;
   color: var(--text-muted);
 }
-.fit-ok {
-  gap: 7px;
-  margin-bottom: 16px;
-  overflow-wrap: anywhere;
-}
-.fit-ok svg,
 .fit-box a {
   color: var(--accent);
 }
