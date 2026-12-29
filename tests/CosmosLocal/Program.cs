@@ -13,7 +13,8 @@ using Trazo.CosmosLocal;
 
 if (args is ["--check"]) { Emulator.Check(); return 0; }
 var scale = args is ["--synthetic", "--scale"];
-if ((!scale && args is not ["--synthetic"]) || !Console.IsInputRedirected || !Console.IsOutputRedirected) return 2;
+var fitScale = args is ["--synthetic", "--fit-scale"];
+if ((!scale && !fitScale && args is not ["--synthetic"]) || !Console.IsInputRedirected || !Console.IsOutputRedirected) return 2;
 using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
 var ct = timeout.Token;
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; timeout.Cancel(); };
@@ -34,6 +35,7 @@ try
         await Host("records", "recover");
         await RecoveryChecks.RunAsync(emulator, db, ct);
         await Host("restored", "finish");
+        if (fitScale) await FitScale.Run(db, ct);
         if (scale) await RecoveryChecks.ScaleAsync(emulator, ct);
     }, ct);
     return 0;

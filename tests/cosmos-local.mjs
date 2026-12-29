@@ -8,7 +8,7 @@ import { checkCosmosData } from './cosmos-scenarios.mjs'
 import { checkFit } from './fit-api.mjs'
 
 const args = process.argv.slice(2)
-assert.ok(!args.length || (args.length === 1 && args[0] === '--scale'), 'Only --scale is allowed')
+assert.ok(!args.length || (args.length === 1 && ['--scale', '--fit-scale'].includes(args[0])), 'Expected one local scale mode')
 const key = process.env.TRAZO_EMULATOR_KEY
 assert.ok(key && Buffer.from(key, 'base64').length === 64, 'Missing Windows emulator key')
 const env = Object.fromEntries(

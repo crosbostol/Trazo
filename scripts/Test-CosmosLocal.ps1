@@ -1,6 +1,6 @@
 # Windows only. No Azure identity, connection string or backup path is accepted.
 [CmdletBinding()]
-param([switch]$Scale, [switch]$CheckOnly)
+param([switch]$FitScale, [switch]$Scale, [switch]$CheckOnly)
 
 $ErrorActionPreference = 'Stop'
 $previousDotnet = $env:DOTNET_EXECUTABLE
@@ -56,6 +56,7 @@ try {
         Start-Sleep -Seconds 2
     } until (Test-TrazoEmulatorPort)
     $options = @()
+    if ($FitScale) { $options += '--fit-scale' }
     if ($Scale) { $options += '--scale' }
     & node tests/cosmos-local.mjs @options
     if ($LASTEXITCODE) { throw 'Cosmos local integration failed.' }
