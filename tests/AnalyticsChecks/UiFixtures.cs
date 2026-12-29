@@ -39,7 +39,17 @@ internal static class UiFixtures
                     Ascent = 3 * km, Power = 200 + week, Cadence = 160 + n, Stride = 1.08 });
             }
         }
-        var data = new { empty, full = Report(), strength = Report(detail: true),
+        var steady = FitMetrics.Calculate(FitChecks.Example());
+        var workout = FitMetrics.Calculate(FitChecks.Example(true));
+        var example = new ActivityRow { Id = Guid.NewGuid(), Date = today, Type = ActivityType.Running,
+            DistanceKm = 3, Pace = 400, DurationSeconds = 1200, HeartRate = 150, HasFit = true, FitMetrics = workout };
+        var fit = AnalysisEngine.Calculate(new(AnalysisPeriod.Create(null, null, today, options)!, options,
+            Enumerable.Range(0, 9).Select(i => example with { Id = Guid.NewGuid(), Date = today.AddDays(-7*i),
+                HeartRate = 148 + i, FitMetrics = i % 3 == 0 ? workout : steady with { LongestSeconds = 1200 - 20*i,
+                    Zones = i == 8 ? steady.Zones! with { LowerBounds = [98, 118, 138, 158, 178] } : steady.Zones } }), default));
+        var sparse = AnalysisEngine.Calculate(new(AnalysisPeriod.Create(null, null, today, options)!, options,
+            [example with { FitMetrics = workout with { Zones = null } }], default));
+        var data = new { empty, fit, sparse, full = Report(), strength = Report(detail: true),
             extended = Report("2026-07-06", "2026-12-20"), first = AnalysisEngine.Calculate(new(AnalysisPeriod.Create("2026-12-20", "2026-12-20", today, options)!,
                 options, [rows.Last()], default)),
             partial = Report("2026-12-07", "2026-12-20") };

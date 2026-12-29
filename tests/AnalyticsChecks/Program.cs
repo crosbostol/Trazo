@@ -7,6 +7,20 @@ if (args.Contains("--ui-fixtures"))
     return;
 }
 
+if (args is ["--fit-stdin"])
+{
+    while (Console.ReadLine() is string line)
+    {
+        var series = System.Text.Json.JsonSerializer.Deserialize<FitSeries>(line, FitSeries.Json)!;
+        series.Validate();
+        var summary = Progress.Api.Analytics.FitMetrics.Calculate(series);
+        Console.WriteLine($"samples={summary.Samples} continuous={summary.LongestSeconds != null} " +
+            $"recovery={summary.Efforts.Count(e => e.Drop != null)}/{summary.Efforts.Length} " +
+            $"equivalent={summary.Regularity?.Numbers.Length ?? 0} zones={summary.Zones != null}");
+    }
+    return;
+}
+
 var checks = 0;
 void Check(bool condition, string message)
 {
@@ -51,7 +65,8 @@ StatisticsChecks.Run(Check, today);
 TrainingChecks.Run(Check, today);
 RunningChecks.Run(Check, today);
 CatalogChecks.Run(Check, today);
-await ProjectionChecks.Run(Check, today);
+FitChecks.Run(Check, today);
+if (!args.Contains("--no-sql")) await ProjectionChecks.Run(Check, today);
 await HttpChecks.Run(Check, today);
 Console.WriteLine($"{checks} analytics checks passed.");
 if (args.Contains("--measure")) Measurements.Run(today);

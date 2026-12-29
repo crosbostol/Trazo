@@ -16,4 +16,10 @@ artifacts/
 **/*.key
 **/*.p12
 **/*.clixml
+*.trazo-backup
+*.trazo-backup.partial
 backend/wwwroot/
+
+# Private training files
+garmin-data/
+**/*.[fF][iI][tT]

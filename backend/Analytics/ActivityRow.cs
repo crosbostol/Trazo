@@ -3,9 +3,11 @@ using static Progress.Api.Analytics.Statistics;
 
 namespace Progress.Api.Analytics;
 
-// Only scalars. Both projections populate the same shape, including legacy rows without details.
+// Session summaries only. Older rows have no derived FIT measurements.
 internal sealed record ActivityRow
 {
+    public FitMetrics? FitMetrics { get; init; }
+    public bool HasFit { get; init; }
     public Guid Id { get; init; }
     public DateOnly Date { get; init; }
     public ActivityType Type { get; init; }

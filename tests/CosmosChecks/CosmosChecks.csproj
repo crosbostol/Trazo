@@ -8,6 +8,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Using Include="Microsoft.AspNetCore.Http" />
+    <Compile Include="../../backend/Models/FitSeries.cs" Link="Models/FitSeries.cs" />
     <Compile Include="../../backend/Models/Activity.cs" Link="Models/Activity.cs" />
     <Compile Include="../../backend/Models/WalkingDetails.cs" Link="Models/WalkingDetails.cs" />
     <Compile Include="../../backend/Persistence/CosmosActivityCodec.cs" Link="Persistence/CosmosActivityCodec.cs" />

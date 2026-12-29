@@ -34,6 +34,8 @@ const browser = await chromium.launch({
   channel: process.env.PLAYWRIGHT_CHANNEL || "msedge",
   headless: true,
 });
+const fitOut = path.join(root, "artifacts/fit-phase3");
+await mkdir(fitOut, { recursive: true });
 const shots = [];
 try {
   for (const [index, width] of [1440, 390, 320, 430, 768, 1920].entries()) {
@@ -131,6 +133,8 @@ try {
             "2026-12-07": "partial",
             "2026-07-06": "extended",
           }[params.get("from")] ?? "full");
+      if (mode === "fit" || mode === "sparse")
+        return route.fulfill({ json: reports[mode] });
       if (mode === "slow")
         await new Promise((resolve) => {
           release = resolve;
@@ -337,6 +341,55 @@ try {
       );
       assert.equal(calls.length, 8);
     }
+    const panel = page.locator(".fe");
+    assert.equal(await panel.count(), 0);
+    const readCount = calls.length;
+    mode = "fit";
+    await page.goto(origin);
+    await page.getByRole("link", { name: "Ver evolución" }).click();
+    await panel.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const choose = async (name, expected, key) => {
+      await panel.getByRole("button", { name }).click();
+      assert.match(await panel.locator(".fe-body").innerText(), expected);
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      assert.ok(
+        await panel.evaluate((el) =>
+          [el, ...el.querySelectorAll("button, .fe-bars")].every(
+            (n) => n.scrollWidth <= n.clientWidth + 1,
+          ),
+        ),
+      );
+      if (key && index < 3)
+        await panel.screenshot({
+          path: path.join(fitOut, key + "-" + width + ".png"),
+          animations: "disabled",
+        });
+    };
+    await choose(/Recuperación/, /5 de 5 piques/, "recuperacion");
+    assert.match(await panel.innerText(), /3 de 6 sesiones · faltan 3/);
+    await panel
+      .getByText("Ver carreras de referencia", { exact: true })
+      .click();
+    assert.equal(await panel.locator("details[open] a").count(), 3);
+    await choose(/Regularidad/, /Distancias en esfuerzos/, "regularidad");
+    await choose(/Deriva cardíaca/, /140 → 146 ppm/, "deriva");
+    await choose(/Carrera continua/, /sin parar/);
+    await choose(/Eficiencia/, /3 de 6 pares · faltan 3/);
+    await choose(/Zonas cardíacas/, /otras zonas · 1/, "zonas");
+    assert.equal(calls.length, readCount + 1);
+    mode = "sparse";
+    await page.getByRole("button", { name: "24 semanas" }).click();
+    await page.getByRole("button", { name: "Aplicar", exact: true }).click();
+    await panel.getByText("1 FIT", { exact: true }).waitFor();
+    await choose(/Deriva cardíaca/, /0 de 6 sesiones · faltan 6/, "inicio");
+    await choose(/Zonas cardíacas/, /no incluyen/);
+    assert.equal(calls.length, readCount + 2);
+    assert.ok(!requests.some((p) => p.startsWith("/api/activities/fit")));
     assert.ok(!requests.includes("/api/strength/progress"));
     assert.deepEqual(errors, []);
     await context.close();

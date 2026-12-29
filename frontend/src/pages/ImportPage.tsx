@@ -1,3 +1,4 @@
+import FitImport from "../fit/FitImport";
 import ImportGuide from "./ImportGuide";
 import {
   Fragment,
@@ -197,8 +198,9 @@ export default function ImportPage() {
       <PageTitle
         eyebrow="CADA SESIÓN CUENTA"
         title="Importar actividad"
-        description="Pega tu registro, revisa sus datos y guárdalo en tu diario."
+        description="Elige un FIT de carrera o pega tu registro en JSON."
       />
+      <FitImport disabled={busy || !database} />
       <div className="activity-form import-form">
         <section className="panel">
           <SectionHeading

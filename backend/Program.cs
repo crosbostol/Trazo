@@ -210,6 +210,7 @@ app.MapGet("/health/live", () => Results.Ok(new { Status = "alive" })).AllowAnon
 // Probes test the process only. Database checks are explicit deployment/functional checks,
 // otherwise periodic readiness traffic would prevent Azure SQL serverless auto-pause.
 app.MapGet("/health/ready", () => Results.Ok(new { Status = "ready" })).AllowAnonymous();
+app.MapFitApi(useCosmos);
 if (useCosmos) app.MapCosmosApi();
 else app.MapApi();
 app.Map("/api/{**path}", () => Results.NotFound()).RequireAuthorization();

@@ -2,7 +2,7 @@
 
 Trazo permite registrar entrenamientos y mediciones corporales, importar actividades en JSON y analizar la evolución personal. Usa React, TypeScript, Vite y ASP.NET Core 10. El desarrollo local usa SQL Server. Producción usa Cosmos DB y Azure Container Apps con una réplica mínima.
 
-[Versión v0.3.0](https://github.com/crosbostol/Trazo/releases/tag/v0.3.0) · [Índice documental](docs/README.md) · [Operaciones y recuperación](docs/near-zero-deployment.md) · [Pendientes priorizados](docs/technical-debt.md)
+[Versión v0.3.0](https://github.com/crosbostol/Trazo/releases/tag/v0.3.0) · [Índice documental](docs/README.md) · [Operaciones](docs/near-zero-deployment.md) · [Emergencia de datos](docs/backup-emergency.md) · [Pendientes priorizados](docs/technical-debt.md)
 
 ## Ejecutar localmente
 
@@ -270,6 +270,8 @@ Si generas una migración nueva, vuelve a ejecutar `dotnet build backend` antes 
 ### Pruebas Cosmos
 
 `dotnet run --project tests/CosmosChecks` comprueba codecs y preservación exacta del texto JSON sin nube. CI ejecuta estas regresiones y el smoke SQL; no ejecuta integración contra una cuenta Cosmos.
+
+En Windows, [Cosmos local](docs/cosmos-local.md) permite probar la API y la recuperación con datos sintéticos. Ejecuta `.\scripts\Test-CosmosLocal.ps1` desde la raíz con el emulador instalado y detenido. Usa `-CheckOnly` para validar el aislamiento sin iniciarlo o `-Scale` para incluir 1.000 y 10.000 actividades.
 
 `node tests/cosmos-api-smoke.mjs` requiere backend Debug compilado, una base **desechable precreada** `trazo_test_*` y su contenedor con partición `/ownerId`. Configura `COSMOS_TEST_ENDPOINT`, `COSMOS_TEST_DATABASE` y, si difiere de `records`, `COSMOS_TEST_CONTAINER`. Usa Azure CLI autenticada con permisos de datos y acceso de red al destino, o `COSMOS_TEST_KEY` solo si la cuenta de pruebas admite claves. `DOTNET_EXECUTABLE` permite seleccionar el SDK. El script prueba API local en puerto 5145 por defecto y no crea recursos Azure. Al terminar, el operador elimina la base de pruebas completa, incluidos claves, mediciones y fragmentos. Nunca apuntar al contenedor de producción. La ejecución contra Cosmos se verificó el 08-11-2026; no implica una ejecución en cada commit.
 

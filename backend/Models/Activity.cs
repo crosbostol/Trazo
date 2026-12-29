@@ -23,6 +23,12 @@ public class Activity
     public string? RawPayloadJson => RawPayload?.RootElement.GetRawText();
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? FitHash { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Commune { get; set; }
+    // Only the portable backup contract opts into this field. Never load it in activity queries.
+    public string? FitArchive;
     public RunningDetails? Running { get; set; }
     public WalkingDetails? Walking { get; set; }
     public List<StrengthExercise> Exercises { get; set; } = [];
