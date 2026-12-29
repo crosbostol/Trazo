@@ -2,7 +2,7 @@ namespace Progress.Api.Analytics;
 
 internal sealed record AnalysisReport(AnalysisPeriod Period, Volume Totals, SportVolume[] Sports,
     Week[] Weeks, TrainingSummary Training, Endurance Endurance, StrengthSummary Strength,
-    Coverage[] Coverage, Insight[] Insights, string[] Highlights, string[] Limitations);
+    Coverage[] Coverage, Insight[] Insights, string[] Highlights, string[] Limitations, FitReport? Fit);
 
 internal static class AnalysisEngine
 {
@@ -18,7 +18,7 @@ internal static class AnalysisEngine
             data.Selected.Length == 0 ? [] : insights.Where(x => x.Value != null || x.Evidence.Length > 0).DistinctBy(x => x.Topic)
                 .Take(4).Select(x => x.Code).ToArray(),
             ["Los días sin actividad registrada no confirman descanso. Las asociaciones no demuestran causalidad.",
-             "Las muestras corresponden al historial personal disponible. Un cambio poco claro no demuestra estancamiento."]);
+             "Las muestras corresponden al historial personal disponible. Un cambio poco claro no demuestra estancamiento."], FitReport.Build(data));
     }
 
     private static Insight[] Prioritize(IEnumerable<Insight> insights)

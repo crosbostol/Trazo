@@ -124,6 +124,10 @@ internal static class RecoveryChecks
                 await target.CreateBodyAsync(bodies.Single(), ct);
                 try { await RequireEmpty(destination, ct); throw new Exception("Occupied target accepted."); }
                 catch (InvalidOperationException ex) when (ex.Message == "Target occupied.") { }
+                var projected = await new Progress.Api.Analytics.ReadMetrics().Collect(
+                    new CosmosAnalyticsSource(new CosmosAnalyticsFeed(target)).Activities(range, ct), 257, ct);
+                Require(projected.Single(x => x.Id == run.Id) is { HasFit: true, FitMetrics.Samples: 2 },
+                    "restore regenerates FIT summary");
                 Require((await target.ListActivityIdsAsync(ct)).ToHashSet().SetEquals(expected.Keys), "restored ids");
                 foreach (var (id, hash) in expected)
                 {

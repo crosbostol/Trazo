@@ -113,10 +113,10 @@ public sealed partial class CosmosRecordStore : IDisposable
         if (activity.FitHash is string hash)
         {
             var data = activity.FitArchive ?? throw new InvalidDataException("FIT archive required.");
-            FitSeries.Read(data);
+            var summary = WithMetrics(JsonNode.Parse(encoded.DocumentBytes)!.AsObject(), FitSeries.Read(data));
             foreach (var chunk in encoded.Chunks)
                 await CreateImmutableAsync(chunk.Id, OwnerId, JsonSerializer.SerializeToUtf8Bytes(chunk, JsonOptions), ct);
-            if (!await CommitFitAsync(activity.Id, encoded.DocumentBytes, FitDocument.Create(activity.Id, hash, data), null, ct))
+            if (!await CommitFitAsync(activity.Id, summary, FitDocument.Create(activity.Id, hash, data), null, ct))
                 throw new InvalidDataException("FIT restore conflict.");
             return;
         }

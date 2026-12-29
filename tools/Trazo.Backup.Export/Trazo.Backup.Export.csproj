@@ -11,6 +11,7 @@
     <ProjectReference Include="../Trazo.Backup/Trazo.Backup.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Using Include="Microsoft.AspNetCore.Http" />
+    <Compile Include="../../backend/Analytics/AnalyticsOptions.cs;../../backend/Analytics/Statistics.cs;../../backend/Analytics/FitMetrics.cs" Link="Analytics/%(Filename)%(Extension)" />
     <Compile Include="../../backend/Persistence/CosmosActivityCodec.cs" Link="Persistence/CosmosActivityCodec.cs" />
     <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.63.0" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />

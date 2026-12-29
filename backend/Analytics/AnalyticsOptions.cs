@@ -32,6 +32,16 @@ internal sealed record AnalyticsOptions
     public double OutlierFactor { get; init; } = 1.5;
     public double DirectionAgreement { get; init; } = 2.0 / 3;
 
+    // Changing an import rule requires a new FitMetrics version.
+    public const int RecoverySeconds = 60;
+    public const int DriftMinimumSeconds = 600;
+    public const int DriftBlockSeconds = 60;
+    public const double DriftPaceTolerance = 10; // seconds/km
+    public const double DriftGradeTolerance = 1; // percentage points
+    public const int EquivalentTimeMs = 1000;
+    public const double EquivalentDistanceFraction = .02;
+    public const int MinimumEfforts = 2;
+
     public const int PageSize = 256;
     public const int MaxSessions = 12000;
     public const int MaxSets = 24000;

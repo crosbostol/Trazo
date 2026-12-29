@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Azure.Cosmos;
 using Progress.Api.Models;
+using Progress.Api.Analytics;
 
 namespace Progress.Api.Persistence;
 
@@ -18,12 +19,11 @@ public sealed partial class CosmosRecordStore
         return (root.Deserialize<Activity>(JsonOptions)!, root);
     }
 
-    internal Task<bool> SaveFitAsync(Activity activity, JsonObject? original, string data, CancellationToken ct)
+    internal Task<bool> SaveFitAsync(Activity activity, JsonObject? original, FitSeries series, string data, CancellationToken ct)
     {
         string? etag = null;
-        byte[] bytes;
         if (original is null)
-            bytes = CosmosActivityCodec.Encode(activity).DocumentBytes;
+            original = JsonNode.Parse(CosmosActivityCodec.Encode(activity).DocumentBytes)!.AsObject();
         else
         {
             etag = original["_etag"]?.GetValue<string>() ?? throw new InvalidDataException("ETag missing.");
@@ -33,9 +33,15 @@ public sealed partial class CosmosRecordStore
             original["fitHash"] = activity.FitHash;
             original["commune"] = activity.Commune;
             original["updatedAt"] = activity.UpdatedAt.ToString("O");
-            bytes = JsonSerializer.SerializeToUtf8Bytes(original, JsonOptions);
         }
+        var bytes = WithMetrics(original, series);
         return CommitFitAsync(activity.Id, bytes, FitDocument.Create(activity.Id, activity.FitHash!, data), etag, ct);
+    }
+
+    internal static byte[] WithMetrics(JsonObject root, FitSeries series)
+    {
+        root["fitMetrics"] = JsonSerializer.SerializeToNode(FitMetrics.Calculate(series), JsonOptions);
+        return JsonSerializer.SerializeToUtf8Bytes(root, JsonOptions);
     }
 
     private async Task<bool> CommitFitAsync(Guid id, byte[] bytes, FitDocument fit, string? etag, CancellationToken ct)

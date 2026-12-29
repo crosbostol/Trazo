@@ -137,6 +137,12 @@ try
         new[] { fitRun }.ToAsyncEnumerable(), Array.Empty<BodyMeasurement>().ToAsyncEnumerable());
     Check(fitExpected == fitResult, "FIT detail preserved without GPS or raw file");
     File.Delete(path);
+    await Invalid(s =>
+    {
+        s.Add(fitRun)["fitMetrics"] = new JsonObject { ["version"] = 1, ["longestSeconds"] = 300 };
+        s.Add(FitRow());
+    }, "irreproducible FIT metrics", false);
+    await Invalid(s => s.Items.Values.First()["fitMetrics"] = new JsonObject(), "metrics without FIT");
     await Invalid(s => s.Add(FitRow()), "orphan FIT");
     await Invalid(s => s.Add(fitRun), "missing FIT", false);
     await Invalid(s => { s.Add(fitRun); var bad = FitRow(); bad["data"] = "invalid"; s.Add(bad); }, "damaged FIT", false);

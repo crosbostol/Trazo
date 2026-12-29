@@ -40,10 +40,21 @@ internal sealed class LogicalRecords(ReadSession session, SourceInventory invent
                 var fit = detail.RootElement.Deserialize<FitDocument>(CosmosActivityCodec.JsonOptions)
                     ?? throw new InvalidDataException("Missing FIT document.");
                 activity.FitArchive = fit.Verify(activity.Id, hash);
+                if (root.TryGetProperty("fitMetrics", out var derived))
+                    VerifyMetrics(derived, activity.FitArchive);
             }
             yield return activity;
         }
         if (inventory.Fits.Count != 0) throw new InvalidDataException("Orphan FIT document.");
+    }
+
+    // Backups retain the series and regenerate the derived summary on restore.
+    // Never silently discard fields we cannot reproduce exactly.
+    private static void VerifyMetrics(JsonElement stored, string archive)
+    {
+        var expected = Progress.Api.Analytics.FitMetrics.Calculate(FitSeries.Read(archive));
+        if (!JsonElement.DeepEquals(stored, JsonSerializer.SerializeToElement(expected, CosmosActivityCodec.JsonOptions)))
+            throw new InvalidDataException("FIT metrics differ from the verified series.");
     }
 
     private async Task<List<CosmosPayloadChunk>> ReadChunksAsync(CosmosPayloadReference manifest, Stamp parent,
@@ -131,6 +142,8 @@ internal sealed class LogicalRecords(ReadSession session, SourceInventory invent
                 continue;
             if (model == typeof(BodyMeasurement) && field.Name == "measurementId" ||
                 model == typeof(Activity) && field.Name == "payloadReference") continue;
+            if (model == typeof(Activity) && field.Name == "fitMetrics" &&
+                row.TryGetProperty("fitHash", out var hash) && hash.ValueKind == JsonValueKind.String) continue;
             if (field.Name == "rawPayload" || !properties.Any(p => p.Name == field.Name))
                 throw new InvalidDataException("Unexpected source field.");
         }

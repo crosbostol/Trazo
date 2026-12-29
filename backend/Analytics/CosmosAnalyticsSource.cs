@@ -30,7 +30,7 @@ internal sealed class CosmosAnalyticsFeed(CosmosRecordStore store) : IAnalyticsF
 
 internal sealed class CosmosAnalyticsSource(IAnalyticsFeed feed) : IAnalyticsSource
 {
-    private const string ActivitySql = """
+    internal const string ActivitySql = """
         SELECT c.id, c.date, c.type, c.durationSeconds, c.energy, c.mood, c.rpe,
           IIF(c.type = "Walking", c.walking.distanceKm, c.running.distanceKm) AS distanceKm,
           IIF(c.type = "Walking", c.walking.trainingLoad, c.running.trainingLoad) AS trainingLoad,
@@ -39,7 +39,8 @@ internal sealed class CosmosAnalyticsSource(IAnalyticsFeed feed) : IAnalyticsSou
           c.running.movingDurationSeconds AS movingSeconds, c.running.runningDurationSeconds AS runningSeconds,
           c.running.walkingDurationSeconds AS walkingSeconds, c.running.averageCadence AS cadence,
           c.running.averageStrideLengthMeters AS stride, c.running.averagePowerWatts AS power,
-          c.running.recoveryHeartRate AS recoveryHeartRate
+          c.running.recoveryHeartRate AS recoveryHeartRate,
+          IS_STRING(c.fitHash) AS hasFit, c.fitMetrics
         FROM c WHERE c.documentType = "activity" AND c.date >= @from AND c.date <= @to
         """;
     private const string StrengthSql = """

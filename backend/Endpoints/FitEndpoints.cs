@@ -114,7 +114,7 @@ public static class FitEndpoints
             }
             if (store != null)
             {
-                if (!await store.SaveFitAsync(activity, root, data, ct)) return Results.Conflict();
+                if (!await store.SaveFitAsync(activity, root, input.Series, data, ct)) return Results.Conflict();
             }
             else
             {

@@ -65,6 +65,8 @@ export async function checkFit(request, client) {
     },
     201,
   );
+  const report = () => request("/api/analytics?from=" + date + "&to=" + date);
+  assert.equal((await report()).fit, null);
   const [match] = await request(path + "/matches", "POST", { hash, date });
   assert.equal(match.id, legacy.id);
   for (const invalid of [
@@ -90,6 +92,15 @@ export async function checkFit(request, client) {
     "POST",
     { ...input, hash: "f".repeat(64), targetId: legacy.id },
     409,
+  );
+  const updated = await report();
+  assert.equal(updated.totals.sessions, 1);
+  assert.equal(updated.fit.sessions, 1);
+  assert.equal(updated.fit.pending, 0);
+  assert.equal(updated.fit.continuous.valid, 0);
+  assert.doesNotMatch(
+    JSON.stringify(updated),
+    /rawPayload|distanceCm|speedMmS|fitHash|fitArchive/,
   );
   const actual = await request("/api/activities/" + legacy.id);
   assert.equal(actual.notes, "prueba");
@@ -132,6 +143,7 @@ export async function checkFit(request, client) {
   const responses = await Promise.all([send(input), send(input)]);
   assert.deepEqual(responses.map((r) => r.status).sort(), [200, 409]);
   assert.equal((await request("/api/activities")).length, 1);
+  assert.equal((await report()).fit.pending, 0);
   const saved = await responses.find((r) => r.ok).json();
   assert.equal(
     (await request(path + "/matches", "POST", { date: "2025-03-04", hash }))[0]
